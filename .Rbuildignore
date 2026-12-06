@@ -1,0 +1,9 @@
+^\.git($|ignore$|attributes$)
+^\.github$
+^docs$
+^replication$
+^CITATION\.cff$
+^README\.md$
+^.*\.Rproj$
+^\.Rproj\.user$
+

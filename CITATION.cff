@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "UnifiedEIFHCT: Efficient influence functions for randomized, externally controlled, and hybrid trials"
+message: "Please cite this software when using the implementation."
+type: software
+authors:
+  - family-names: Lee
+    given-names: Se Yoon
+version: 0.1.0
+
