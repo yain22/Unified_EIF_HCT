@@ -38,7 +38,6 @@ Write `nT`, `nC`, and `nE` for the realized trial-treated, internal-control, and
 
 | N | Estimator | Bias | RMSE | Coverage (covered/500) | Coverage MCSE | Mean width |
 | ---: | :--- | ---: | ---: | :--- | ---: | ---: |
-
 | 500 | HCT-R | -0.00886 | 0.11455 | 0.940 (470/500) | 0.01062 | 0.42830 |
 | 500 | HCT-U | -0.00951 | 0.11903 | 0.934 (467/500) | 0.01110 | 0.43492 |
 | 500 | RCT | -0.00818 | 0.12825 | 0.946 (473/500) | 0.01011 | 0.49530 |
@@ -56,7 +55,6 @@ The totals below sum counts across all 500 replications at each `N`; means and r
 
 | N | Group or design sample | Total | Mean | Minimum–maximum |
 | ---: | :--- | ---: | ---: | :--- |
-
 | 500 | Trial treated | 64151 | 128.302 | 100–155 |
 | 500 | Internal control | 64103 | 128.206 | 99–161 |
 | 500 | External control | 121746 | 243.492 | 210–279 |
