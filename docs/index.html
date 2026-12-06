@@ -20,15 +20,15 @@
     <div class="intro-text">
       <h1 id="intro-title">Which control mean enters the trial comparison?</h1>
       <p class="lead">Randomized, externally controlled, and hybrid trials draw on different controls. In a hybrid trial, AIPW-U combines the two source-specific means and accounts for uncertainty in the borrowing weights.</p>
-      <a class="action" href="#use">Run the R example <span aria-hidden="true">↗</span></a>
+      <a class="action" href="#use">Run the R example <span aria-hidden="true">↓</span></a>
     </div>
     <div class="weight-box">
       <h2>How the hybrid control mean moves</h2>
-      <p>At one covariate profile, set the trial control mean to 0 and the external mean to 3. Change the external variance below.</p>
+      <p>At one covariate profile, set the trial control mean to 0 and the external mean to 3. The diamond shows the hybrid mean as the external variance changes.</p>
       <fieldset class="experiment"><legend>External control variance</legend>
-        <input type="radio" id="v1" name="variance" checked><label for="v1">1</label>
-        <input type="radio" id="v2" name="variance"><label for="v2">2</label>
-        <input type="radio" id="v4" name="variance"><label for="v4">4</label>
+        <input type="radio" id="v1" name="variance" aria-label="Variance 1, internal share one third, hybrid mean 2.0" checked><label for="v1">1</label>
+        <input type="radio" id="v2" name="variance" aria-label="Variance 2, internal share one half, hybrid mean 1.5"><label for="v2">2</label>
+        <input type="radio" id="v4" name="variance" aria-label="Variance 4, internal share two thirds, hybrid mean 1.0"><label for="v4">4</label>
         <div class="readings">
           <div class="reading r1"><div class="scale" aria-hidden="true" style="--at:66.667%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Trial</span><span>External · 3</span></div><p><strong>2.0</strong> hybrid mean <span>·</span> <b>⅓</b> internal share</p></div>
           <div class="reading r2"><div class="scale" aria-hidden="true" style="--at:50%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Trial</span><span>External · 3</span></div><p><strong>1.5</strong> hybrid mean <span>·</span> <b>½</b> internal share</p></div>
@@ -67,12 +67,12 @@
       <aside class="study-note"><h3>Who contributed?</h3><p>The RCT and HCT analyses average over 442 trial participants, including 229 assigned to CGM and 213 to standard monitoring. The registry contributed 273 external controls. The ECT comparison uses the 228 treated participants who met registry eligibility.</p><p>Across the 442 trial profiles, the fitted mean internal control share was <strong>0.650</strong>.</p></aside>
     </div>
     <p class="table-note">Intervals use 2,000 participant bootstrap resamples. The aggregate download includes all six estimators and their bootstrap standard errors.</p>
-    <div class="resource-links"><a href="downloads/cgm-estimates.csv" download>Aggregate estimates <span>(CSV)</span></a><a href="downloads/cgm-summary.R" download>Recreate the intervals <span>(R)</span></a></div>
+    <div class="resource-links"><a href="downloads/cgm-estimates.csv" download>Aggregate estimates <span>(CSV)</span></a><a href="downloads/cgm-summary.R" download>Recreate the intervals <span>(R)</span></a><a href="downloads/clinical-code.zip" download>Refit from study records <span>(R scripts)</span></a></div>
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
     <p class="context">Download the source package and worked example to the same folder. Start R there and run the following commands.</p>
-    <div class="resource-links install-links"><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>Source package <span>(0.1.0)</span></a><a href="downloads/three-designs.R" download>Worked example <span>(R)</span></a></div>
+    <div class="resource-links install-links"><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>Source package <span>(0.1.0)</span></a><a href="downloads/three-designs.R" download>Worked example <span>(R)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a></div>
     <pre><code>install.packages("UnifiedEIFHCT_0.1.0.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 source("three-designs.R")</code></pre>

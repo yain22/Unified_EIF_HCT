@@ -41,11 +41,11 @@ Here the treated mean is 1, the randomized control mean is 0, and the external c
 
 The CGM study uses randomized trial data in type 1 diabetes with external controls from the T1D Exchange registry. AIPW-U gave a six-month change in HbA1c of −0.278 percentage points for CGM versus its weighted comparator (95% interval −0.374 to −0.182). The corresponding trial-only augmented estimate was −0.228 (−0.330 to −0.126).
 
-Run `Rscript replication/clinical/table.R` from the repository root to reconstruct the reported intervals from the [aggregate estimates and bootstrap standard errors](replication/clinical/cgm-estimates.csv). The standard errors summarize 2,000 refits. Individual patient records are available from their respective data custodians under their access terms. [JDRF data](https://public.jaeb.org/dataset/563) · [T1D Exchange data](https://public.jaeb.org/dataset/536)
+Run `Rscript replication/clinical/table.R` from the repository root to reconstruct the reported intervals from the [aggregate estimates and bootstrap standard errors](replication/clinical/cgm-estimates.csv). The standard errors summarize 2,000 refits. To refit the estimators using authorized patient records, follow the [clinical analysis instructions](replication/clinical/README.md). Individual patient records are available from their respective data custodians under their access terms. [JDRF data](https://public.jaeb.org/dataset/563) · [T1D Exchange data](https://public.jaeb.org/dataset/536)
 
 ## Checking the implementation
 
-Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.1.0.tar.gz`. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical table uses a design-stratified bootstrap.
+Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.1.0.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical table uses a design-stratified bootstrap.
 
 The circle and square in the project mark denote the two conditional control means. The diamond locates their precision-weighted average.
 
