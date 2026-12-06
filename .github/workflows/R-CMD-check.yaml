@@ -16,4 +16,6 @@ jobs:
         run: R CMD build --no-manual .
       - name: Check examples and tests
         run: R CMD check --no-manual UnifiedEIFHCT_*.tar.gz
+      - name: Run the standalone fixed-target simulation
+        run: Rscript --vanilla replication/simulation/refit.R 2
 

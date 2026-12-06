@@ -4,6 +4,7 @@ if (length(args) != 1L) stop("Supply the number of repetitions per enrollment (2
 B <- as.integer(args[1L])
 stopifnot(!is.na(B), B >= 2L, B <= 5000L)
 source("R/precision_share.R")
+source("R/fit_strata.R")
 source("R/estimators.R")
 source("replication/simulation/joint-sandwich.R")
 target <- .15
