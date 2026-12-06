@@ -83,7 +83,10 @@ these analyses, content or conclusions, which are the author's responsibility.
 \code{prepare_cgm_cohort} returns a data frame containing only the eight analysis
 columns listed above. For the study releases used in the manuscript, it has
 229 treated trial records, 213 internal controls and 273 external controls.
-The ECT analysis retains 228 treated records and all 273 external controls.
+The total analyzed sizes are \eqn{n_{\mathrm{HCT}}=715}{n_HCT = 715}
+and \eqn{n_{\mathrm{RCT}}=442}{n_RCT = 442}. The ECT analysis retains 228 treated
+records and all 273 external controls, giving \eqn{n_{\mathrm{ECT}}=501}{n_ECT = 501}.
+The trial counts used for standardization are 442 for HCT and RCT and 228 for ECT.
 
 \code{analyze_cgm} returns five rows in order ANOVA, ANCOVA, AIPW-U, AIPW-R,
 AIPW, with columns \code{design}, \code{estimator}, \code{estimate},

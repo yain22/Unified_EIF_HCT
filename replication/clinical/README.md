@@ -33,7 +33,7 @@ print(results, row.names = FALSE, digits = 4)
 
 These commands work from any working directory. Each source can also be a path to its extracted study directory. No additional R scripts need to be sourced.
 
-The preparation function reads `tblAPtSummary.csv` and `tblALabHbA1c.csv` from the trial, and `VisitsLong.txt` and `Hba1cLong.txt` from the registry's `Registry - Longitudinal/Data Tables/` directory. It selects and constructs the cohort before fitting; the study records are not bundled with the software. The reported cohort contains 229 trial CGM participants, 213 internal controls, and 273 external controls.
+The preparation function reads `tblAPtSummary.csv` and `tblALabHbA1c.csv` from the trial, and `VisitsLong.txt` and `Hba1cLong.txt` from the registry's `Registry - Longitudinal/Data Tables/` directory. It selects and constructs the cohort before fitting; the study records are not bundled with the software. The reported cohort contains 229 trial CGM participants, 213 internal controls, and 273 external controls: `n_HCT = 715` total records and `n_RCT = 442` randomized records. After ECT eligibility restrictions, 228 treated plus 273 external records give `n_ECT = 501`. These total analysis sizes differ from the trial counts used to standardize the contrast: 442 for HCT/RCT and 228 for ECT.
 
 ## Use an already prepared cohort
 
@@ -129,4 +129,3 @@ system2("Rscript", c("replication/clinical/profile-summaries.R",
 The prepared eight-column CSV supplies borrowing, overlap, and within-person change summaries. The full study-cohort RDS also supplies intermediate trial measurements for the observed-outcomes panel. All clinical figures use Times New Roman. The borrowing-profile illustration and paired-comparison outputs are retained additional analyses, not part of the current main-article display.
 
 The source data were provided by the JDRF Continuous Glucose Monitoring Study Group and the T1D Exchange Clinic Network through the Jaeb Center for Health Research. The study groups and the Jaeb Center have not reviewed or approved the analyses, content, or conclusions, which are the author's responsibility.
-

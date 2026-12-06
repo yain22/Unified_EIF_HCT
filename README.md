@@ -26,9 +26,11 @@ head(hybrid_trial)
 demo("four_settings", package = "UnifiedEIFHCT", echo = FALSE)
 ```
 
-The demonstration evaluates HCT-R, HCT-U, RCT, and ECT estimators. [Download the same synthetic records as a CSV](https://raw.githubusercontent.com/yain22/Unified_EIF_HCT/main/docs/downloads/hybrid-trial.csv). The dataset contains no participant records. See the method-specific nuisance inputs below to analyze your own data.
+The demonstration starts with `n_HCT = 4000` synthetic records; RCT and ECT retain their respective subsets. It evaluates HCT-R, HCT-U, RCT, and ECT estimators. [Download the same synthetic records as a CSV](https://raw.githubusercontent.com/yain22/Unified_EIF_HCT/main/docs/downloads/hybrid-trial.csv). The dataset contains no participant records. See the method-specific nuisance inputs below to analyze your own data.
 
 To repeat the four-way comparison on freshly simulated datasets, see the [simulation script and results](replication/four-settings/README.md).
+
+For the fixed-target HCT-U study with unequal control means, see the [replication script and published aggregates](replication/simulation/README.md). Its randomized enrollments of 250 and 500 correspond to hybrid totals of 750 and 1500.
 
 ## Clinical application
 
@@ -66,6 +68,18 @@ The result contains `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `
 | HCT-U | Compare treated outcomes with a precision-weighted average of separate randomized and external control means. | [`aipw_u()`](R/estimators.R) and [`precision_share()`](R/precision_share.R) |
 | HCT-R | Under equal conditional control means, pool the controls for their mean and allow a different variance in each source. | [`aipw_r()`](R/estimators.R) |
 
+## Sample sizes and trial standardization
+
+Write `n_1`, `n_{1,0}`, and `n_0` for the treated trial, internal-control, and external-control counts in the records retained for an analysis.
+
+| Design | Total records analyzed | Trial count dividing the estimating-equation numerator |
+| --- | --- | --- |
+| HCT-R or HCT-U | `n_HCT = n_1 + n_{1,0} + n_0` | `n_1 + n_{1,0}` |
+| RCT | `n_RCT = n_1 + n_{1,0}` | `n_RCT` |
+| ECT | `n_ECT = n_1 + n_0` | `n_1` |
+
+Each scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` is that design's total analyzed sample size, not its trial count. The influence values already include division by the empirical trial fraction. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_HCT = 715`, `n_RCT = 442`, and `n_ECT = 501`; the HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is retained as an alias for the generated `n_HCT`, not the analyzed size of every design.
+
 ## Nuisance-prediction inputs
 
 For your own records, pass an outcome data frame and a nuisance-prediction data frame in the same row order:
@@ -84,4 +98,3 @@ Here `p` is trial membership under the analyzed design, `e` is known randomizati
 Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.0.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
 The circle and square in the project mark denote the two conditional control means. The diamond locates their precision-weighted average.
-

@@ -50,6 +50,17 @@
         <tr><th scope="row">HCT-R <span>Hybrid trial, common control mean</span></th><td>Common mean across control sources<br><span class="math"><i>m</i><sub>1,0</sub>(<i>x</i>) = <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_r()</code></td></tr>
       </tbody>
     </table></div>
+    <h3>Total analysis size and trial count</h3>
+    <p>Let <i>n</i><sub>1</sub>, <i>n</i><sub>1,0</sub>, and <i>n</i><sub>0</sub> count treated trial, internal-control, and external-control records after eligibility restrictions.</p>
+    <div class="table-wrap"><table><caption class="sr">Analyzed sample sizes and trial-standardization counts</caption>
+      <thead><tr><th scope="col">Design</th><th scope="col">Total records analyzed</th><th scope="col">Trial count in the estimating equation</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">HCT-R / HCT-U</th><td><i>n</i><sub>HCT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub> + <i>n</i><sub>0</sub></td><td><i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub></td></tr>
+        <tr><th scope="row">RCT</th><td><i>n</i><sub>RCT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub></td><td><i>n</i><sub>RCT</sub></td></tr>
+        <tr><th scope="row">ECT</th><td><i>n</i><sub>ECT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>0</sub></td><td><i>n</i><sub>1</sub></td></tr>
+      </tbody>
+    </table></div>
+    <p>The scorer standard error is the standard deviation of its normalized influence values divided by the square root of that design's total analyzed size. The influence values already account for the trial fraction.</p>
     <div class="notes">
       <div><h3>What the weight uses</h3><p>The internal share, λ(<i>x</i>), depends on how many controls each source contributes at that profile and how variable their outcomes are. The hybrid analysis uses the randomized control mean alone where only trial participants are observed.</p></div>
       <div><h3>What the estimate means</h3><p>Randomization identifies the trial treatment effect. AIPW-R pools control information under a common conditional mean; unequal control variances are allowed. AIPW-U uses the efficient influence function (EIF) for the precision-share contrast with separate means. If those means differ, that contrast need not equal the trial treatment effect. The ECT contrast needs its own external-control identification assumptions.</p><a class="text-link" href="downloads/control-means.pdf">Compare the two control-mean models <span>(PDF)</span></a></div>
@@ -69,7 +80,7 @@
         <tr><th scope="row">ECT <span>AIPW</span></th><td>-0.347</td><td>-0.466 to -0.228</td></tr>
         </tbody>
       </table></div>
-      <aside class="study-note"><h3>Who contributed?</h3><p>The RCT and HCT analyses average over 442 trial participants, including 229 assigned to CGM and 213 to standard monitoring. The registry contributed 273 external controls. The ECT comparison uses the 228 treated participants who met registry eligibility.</p><p>Across the 442 trial profiles, the fitted mean internal control share was <strong>0.650</strong>.</p></aside>
+      <aside class="study-note"><h3>Who contributed?</h3><p>The RCT and HCT analyses average over 442 trial participants, including 229 assigned to CGM and 213 to standard monitoring. The registry contributed 273 external controls. The ECT comparison uses the 228 treated participants who met registry eligibility. The analyzed totals are <i>n</i><sub>HCT</sub> = 715, <i>n</i><sub>RCT</sub> = 442, and <i>n</i><sub>ECT</sub> = 501; the corresponding trial counts are 442, 442, and 228.</p><p>Across the 442 trial profiles, the fitted mean internal control share was <strong>0.650</strong>.</p></aside>
     </div>
     <p class="table-note">The 95% Wald intervals use HC2 standard errors for the two randomized comparisons and joint sandwich standard errors for the three AIPW estimators. HCT conditions on the three original group counts; ECT conditions on its two eligible group counts. The refit scripts use analytic inference by default and retain the participant bootstrap as an explicit option. These contrasts use different controls and target populations.</p>
     <h3>Fit the clinical comparisons</h3>
@@ -81,7 +92,7 @@ analyze_cgm(cohort)</code></pre>
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
-    <p class="context">Install the package from R. The demonstration fits all four estimators to 4,000 simulated observations and prints their estimates, standard errors, and 95% confidence intervals.</p>
+    <p class="context">Install the package from R. The demonstration starts with <i>n</i><sub>HCT</sub> = 4,000 simulated observations. The RCT retains <i>n</i><sub>RCT</sub> = 2,075 trial records and the ECT retains <i>n</i><sub>ECT</sub> = 3,005 treated-trial and external records. It prints estimates, standard errors, and 95% confidence intervals.</p>
     <pre><code>if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("yain22/Unified_EIF_HCT")
 library(UnifiedEIFHCT)

@@ -27,6 +27,8 @@ for (k in 1:2) {
 }
 
 # Restrict records and source probabilities for each design.
+# Total analyzed sizes: n_HCT = nrow(d), n_RCT = sum(trial), n_ECT = sum(ect).
+# The HCT/RCT trial count is sum(trial); the ECT trial count is sum(d$A).
 trial <- d$R == 1
 ect <- d$A == d$R
 eta_E <- data.frame(p = eta$pE[ect], m0 = eta$m0[ect])

@@ -35,6 +35,17 @@ function of the observed-data law. The unrestricted influence function accounts
 for its dependence on trial membership and both control-group variances.
 }
 \details{
+Let \eqn{n_1}, \eqn{n_{1,0}}, and \eqn{n_0} be the treated trial,
+internal-control, and external-control counts after any eligibility restriction.
+The total analyzed sizes are
+\eqn{n_{\mathrm{HCT}}=n_1+n_{1,0}+n_0}{n_HCT = n_1 + n_10 + n_0},
+\eqn{n_{\mathrm{RCT}}=n_1+n_{1,0}}{n_RCT = n_1 + n_10}, and
+\eqn{n_{\mathrm{ECT}}=n_1+n_0}{n_ECT = n_1 + n_0}.
+The estimating-equation numerator is divided by the trial count:
+\eqn{n_1+n_{1,0}} in HCT, all \eqn{n_{\mathrm{RCT}}} records in RCT,
+and \eqn{n_1} in ECT. The empirical trial fraction is this count divided
+by the design's total size. It is already incorporated into \code{influence}.
+
 Write \eqn{E_R} for expectation over the trial covariates.
 RCT estimates \eqn{E_R(m_1-m_{1,0})}{E_R(m1 - m10)}.
 ECT estimates \eqn{E_R(m_1-m_0)}{E_R(m1 - m0)} under the single-arm trial
@@ -85,8 +96,10 @@ The runnable installed example fits all nuisance functions on synthetic data:
 A list with scalar \code{estimate} and \code{se}, the vector \code{influence}
 of estimated centered influence values, and a data frame \code{components}
 whose row sums equal \code{influence}. \code{se} is the sample standard
-deviation of \code{influence} divided by the square root of the sample size
-(\code{NA} for a single observation). Both HCT functions also return the internal precision
+deviation of \code{influence} divided by \eqn{\sqrt{n_d}}{sqrt(n_d)},
+where \eqn{n_d=\mathrm{nrow}(data)}{n_d = nrow(data)} is the total analyzed
+size for that function's design (\code{NA} for a single observation).
+It is not divided by the square root of the trial count again. Both HCT functions also return the internal precision
 share \code{lambda}. Under HCT-U, \code{source_probability},
 \code{internal_variance}, and \code{external_variance} are the corrections
 for the estimated borrowing weight.

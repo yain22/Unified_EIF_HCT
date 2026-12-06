@@ -1,11 +1,11 @@
-"N","sample","repetitions","total","mean","minimum","maximum"
-500,"Trial treated",500,64151,128.302,100,155
-500,"Internal control",500,64103,128.206,99,161
-500,"External control",500,121746,243.492,210,279
-500,"RCT sample / HCT target",500,128254,256.508,221,290
-500,"ECT sample",500,185897,371.794,339,401
-1000,"Trial treated",500,128360,256.72,214,300
-1000,"Internal control",500,128223,256.446,222,298
-1000,"External control",500,243417,486.834,437,539
-1000,"RCT sample / HCT target",500,256583,513.166,461,563
-1000,"ECT sample",500,371777,743.554,702,778
+"N","n_HCT","sample","sample_notation","repetitions","total","mean","minimum","maximum"
+500,500,"Trial treated","n_1",500,64151,128.302,100,155
+500,500,"Internal control","n_{1,0}",500,64103,128.206,99,161
+500,500,"External control","n_0",500,121746,243.492,210,279
+500,500,"RCT sample / HCT target","n_RCT",500,128254,256.508,221,290
+500,500,"ECT sample","n_ECT",500,185897,371.794,339,401
+1000,1000,"Trial treated","n_1",500,128360,256.72,214,300
+1000,1000,"Internal control","n_{1,0}",500,128223,256.446,222,298
+1000,1000,"External control","n_0",500,243417,486.834,437,539
+1000,1000,"RCT sample / HCT target","n_RCT",500,256583,513.166,461,563
+1000,1000,"ECT sample","n_ECT",500,371777,743.554,702,778

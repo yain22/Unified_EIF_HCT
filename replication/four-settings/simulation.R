@@ -1,6 +1,7 @@
 library(UnifiedEIFHCT)
 
 # Fresh iid records and two-fold nuisance fits, as in demo("four_settings").
+# sizes supplies n_HCT, the generated total. CSV N is its compatibility alias.
 simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
                                   seed = 20261206L, output = ".") {
   set.seed(seed, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
@@ -20,7 +21,7 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
   }
 
   for (s in seq_along(sizes)) {
-    N <- sizes[s]
+    N <- sizes[s]  # N = n_HCT; RCT and ECT retain different numbers of records.
     estimates <- ses <- matrix(NA_real_, reps, length(methods),
                                dimnames = list(NULL, methods))
     group_n <- matrix(NA_integer_, reps, 3L,
@@ -56,20 +57,25 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
     error <- estimates - 1
     covered <- colSums(abs(error) <= critical * ses)
     coverage <- covered / reps
-    summaries[[s]] <- data.frame(N, estimator = methods, repetitions = reps,
+    summaries[[s]] <- data.frame(N, n_HCT = N, estimator = methods, repetitions = reps,
       successful = colSums(valid), failed = reps - colSums(valid),
       covered, coverage_denominator = reps,
       bias = colMeans(error), rmse = sqrt(colMeans(error^2)),
       coverage, coverage_mcse = sqrt(coverage * (1 - coverage) / reps),
-      mean_width = colMeans(2 * critical * ses), row.names = NULL)
+      mean_width = colMeans(2 * critical * ses),
+      mean_n_analyzed = c(N, N, mean(group_n[, 1] + group_n[, 2]),
+                          mean(group_n[, 1] + group_n[, 3])),
+      mean_n_trial = c(rep(mean(group_n[, 1] + group_n[, 2]), 3L), mean(group_n[, 1])),
+      row.names = NULL)
 
-    # RCT sample size is also the HCT target denominator; ECT targets trial treated.
+    # n_RCT is also the HCT trial count. ECT uses n_ECT records and n_1 trial records.
     sample_n <- cbind(group_n, "RCT sample / HCT target" = group_n[, 1] + group_n[, 2],
                      "ECT sample" = group_n[, 1] + group_n[, 3])
-    counts[[s]] <- data.frame(N, sample = colnames(sample_n), repetitions = reps,
+    counts[[s]] <- data.frame(N, n_HCT = N, sample = colnames(sample_n),
+      sample_notation = c("n_1", "n_{1,0}", "n_0", "n_RCT", "n_ECT"), repetitions = reps,
       total = colSums(sample_n), mean = colMeans(sample_n),
       minimum = apply(sample_n, 2, min), maximum = apply(sample_n, 2, max), row.names = NULL)
-    message("Completed ", reps, " replications at N = ", N, "; no failures.")
+    message("Completed ", reps, " replications at n_HCT = ", N, "; no failures.")
   }
   results <- do.call(rbind, summaries)
   sample_counts <- do.call(rbind, counts)

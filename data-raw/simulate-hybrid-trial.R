@@ -1,6 +1,6 @@
 # Run from the package root to regenerate the simulated data in the article.
 set.seed(10423)
-n <- 4000
+n <- 4000  # n_HCT: total generated records before selecting a design.
 x <- rbinom(n, 1, 0.5)
 R <- rbinom(n, 1, plogis(0.3 - 0.5 * x))
 A <- R * rbinom(n, 1, 0.5)

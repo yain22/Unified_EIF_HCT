@@ -248,7 +248,7 @@ clinical_estimates <- function(d) {
 
 analytic_cgm <- function(d) {
   point <- clinical_estimates(d)
-  N <- nrow(d)
+  N <- nrow(d)  # n_HCT: total prepared cohort; the HCT trial count is sum(R).
   R <- as.numeric(d$R == 1)
   T <- R * d$A
   C <- R - T
@@ -378,7 +378,7 @@ analytic_cgm <- function(d) {
   xe <- x[ect, , drop = FALSE]
   Re <- R[ect]
   Ee <- 1 - Re
-  ne <- sum(ect)
+  ne <- sum(ect)  # n_ECT: eligible treated plus external records; trial count is sum(Re).
   qe <- mean(Re)
   pe_raw <- source_probability(xe, Re)
   pe <- pmin(.99, pmax(.01, pe_raw))

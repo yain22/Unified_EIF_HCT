@@ -7,7 +7,7 @@ library(UnifiedEIFHCT)
 # fits here. Outer cross-fitting plus these conditions justify the EIF SEs
 # asymptotically; cross-fitting alone gives no general coverage guarantee.
 set.seed(10423)
-n <- 4000
+n <- 4000  # n_HCT: generated total; retained RCT and ECT totals differ.
 x <- rbinom(n, 1, 0.5)
 r <- rbinom(n, 1, plogis(0.3 - 0.5 * x))
 a <- r * rbinom(n, 1, 0.5)
@@ -54,6 +54,8 @@ for (setting in c("Common control means", "Different control means")) {
   # restricted-model EIF interval is not presented there as a trial-effect CI.
   trial <- d$R == 1
   ect <- d$A == d$R
+  # n_RCT = sum(trial), n_ECT = sum(ect); each SE uses its analyzed total.
+  # HCT/RCT numerator divisor = sum(trial); ECT numerator divisor = sum(d$A).
   fit$RCT <- aipw_rct(d[trial, ], eta[trial, ])
   fit$ECT <- aipw_ect(d[ect, ], data.frame(p = p_ect[ect], m0 = eta$m0[ect]))
 
@@ -69,4 +71,3 @@ print(results, row.names = FALSE, digits = 4)
 # RCT/HCT average over both trial arms. ECT uses treated trial profiles and
 # its own source probabilities. With different control means their targets
 # differ; a narrower interval is not evidence of a better common estimand.
-
