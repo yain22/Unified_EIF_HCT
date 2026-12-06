@@ -28,6 +28,8 @@ demo("four_settings", package = "UnifiedEIFHCT", echo = FALSE)
 
 The demonstration evaluates HCT-R, HCT-U, RCT, and ECT estimators. [Download the same synthetic records as a CSV](https://raw.githubusercontent.com/yain22/Unified_EIF_HCT/main/docs/downloads/hybrid-trial.csv). The dataset contains no participant records. See the method-specific nuisance inputs below to analyze your own data.
 
+To repeat the four-way comparison on freshly simulated datasets, see the [simulation script and results](replication/four-settings/README.md).
+
 ## Clinical application
 
 The installed package prepares the six-month CGM cohort and fits RCT ANOVA, RCT ANCOVA, HCT AIPW-U, HCT AIPW-R, and ECT AIPW with analytic standard errors.
