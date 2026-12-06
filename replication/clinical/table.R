@@ -1,8 +1,7 @@
-# Run from the repository root with Rscript replication/clinical/table.R.
-tab <- read.csv("replication/clinical/cgm-estimates.csv")
-half_width <- qnorm(0.975) * tab$bootstrap_se
-tab$lower <- round(tab$estimate - half_width, 3)
-tab$upper <- round(tab$estimate + half_width, 3)
-tab$estimate <- round(tab$estimate, 3)
-print(tab[c("design", "estimator", "estimate", "lower", "upper")], row.names = FALSE)
-
+# Five six-month contrasts with analytic 95% Wald intervals.
+est <- read.csv("replication/clinical/cgm-analytic-estimates.csv")
+margin <- qnorm(.975) * est$analytic_se
+est$lower <- est$estimate - margin
+est$upper <- est$estimate + margin
+print(est[c("design", "estimator", "estimate", "analytic_se", "lower", "upper")],
+      row.names = FALSE, digits = 4)

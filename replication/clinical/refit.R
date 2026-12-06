@@ -1,5 +1,6 @@
-# Primary six-month CGM analysis. Run from the package repository root.
-# Rscript replication/clinical/refit.R cohort.rds [number of bootstrap samples]
+# Primary six-month CGM analysis with analytic standard errors by default.
+# From the package root: Rscript replication/clinical/refit.R cohort.rds
+# An explicit final 0 returns point estimates; B >= 2 requests B bootstrap draws.
 library(UnifiedEIFHCT)
 
 clinical_fields <- c("R", "A", "Y", "hba1c0", "age", "duration", "male", "pump")
@@ -121,7 +122,13 @@ clinical_estimates <- function(d) {
     "AIPW-R" = common, "AIPW-U" = hct)
 }
 
-refit_cgm <- function(d, B = 2000L) {
+refit_cgm <- function(d, B = NULL, return_covariance = FALSE) {
+  if (is.null(B)) {
+    if (return_covariance) stop("Specify B >= 2 to request bootstrap covariance.")
+    if (!exists("analytic_cgm", mode = "function"))
+      source("replication/clinical/analytic-se.R")
+    return(analytic_cgm(d))
+  }
   if (length(B) != 1L || !is.finite(B) || B != floor(B) || !(B == 0 || B >= 2))
     stop("Use 0 or an integer of at least 2 for the number of bootstrap samples.")
   estimate <- clinical_estimates(d)
@@ -144,13 +151,21 @@ refit_cgm <- function(d, B = 2000L) {
     clinical_estimates(d[ids, , drop = FALSE])
   }, numeric(length(estimate)))
   result$bootstrap_se <- apply(draws, 1L, sd)
+  if (return_covariance) {
+    rownames(draws) <- names(estimate)
+    attr(result, "bootstrap_covariance") <- cov(t(draws))
+  }
   result
 }
 
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
   if (!length(args) || length(args) > 2L) stop("Usage: refit.R cohort.rds [bootstrap_reps]")
-  B <- if (length(args) == 2L) as.numeric(args[2L]) else 2000L
+  B <- if (length(args) == 2L) as.numeric(args[2L]) else NULL
+  if (is.null(B)) {
+    script <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
+    source(file.path(dirname(normalizePath(script)), "analytic-se.R"))
+  }
   print(refit_cgm(read_cohort(args[1L]), B), row.names = FALSE, digits = 10)
 }
 

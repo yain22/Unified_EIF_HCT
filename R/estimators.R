@@ -119,3 +119,32 @@ aipw_u <- function(data, nuisance) {
   result$lambda <- lambda
   result
 }
+
+# Restricted common-control-mean score, with a positive working variance ratio.
+aipw_r <- function(data, nuisance) {
+  check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "mP", "rho"))
+  trial <- data$R == 1
+  treated <- trial & data$A == 1
+  internal <- trial & data$A == 0
+  p <- nuisance$p
+  e <- nuisance$e
+  check_source(p, trial)
+  shared <- p > 0 & p < 1
+  external <- !trial & shared
+  if (any(!is.finite(nuisance$m1[trial])) ||
+      any(!is.finite(nuisance$mP[trial | shared])))
+    stop("HCT-R requires finite treated and common control means on their support.", call. = FALSE)
+  shares <- share_probabilities(p, e, nuisance$rho, 1)
+  terms <- matrix(0, nrow(data), 4L, dimnames = list(NULL, c(
+    "standardization", "treated", "internal_control", "external_control")))
+  terms[trial, 1L] <- nuisance$m1[trial] - nuisance$mP[trial]
+  terms[treated, 2L] <- (data$Y[treated] - nuisance$m1[treated]) / e[treated]
+  terms[internal, 3L] <- -shares$internal[internal] /
+    (1 - e[internal]) * (data$Y[internal] - nuisance$mP[internal])
+  terms[external, 4L] <- -p[external] / (1 - p[external]) *
+    shares$external[external] * (data$Y[external] - nuisance$mP[external])
+  result <- finish_score(terms, trial)
+  result$lambda <- shares$internal
+  result
+}
+

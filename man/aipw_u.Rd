@@ -1,10 +1,12 @@
 \name{aipw_u}
 \alias{aipw_u}
+\alias{aipw_r}
 \alias{aipw_rct}
 \alias{aipw_ect}
 \title{Estimate a trial-standardized contrast under three sampling designs}
 \usage{
 aipw_u(data, nuisance)
+aipw_r(data, nuisance)
 aipw_rct(data, nuisance)
 aipw_ect(data, nuisance)
 }
@@ -15,7 +17,9 @@ aipw_ect(data, nuisance)
   accepts trial rows only and does not require the \code{R} column. The ECT
   function requires \code{A == R}. External controls always have \code{A == 0}.}
   \item{nuisance}{A data frame of numeric predictions, in exactly the same row
-  order as \code{data}. HCT requires \code{p, e, m1, m10, m0, v10, v0}.
+  order as \code{data}. HCT-U requires \code{p, e, m1, m10, m0, v10, v0}.
+  HCT-R requires \code{p, e, m1, mP, rho}, with the pooled conditional control
+  mean \code{mP} and positive working variance ratio \code{rho}.
   RCT requires \code{e, m1, m10}. ECT requires \code{p, m0}.
   Within the retained design, \code{p} denotes the trial membership
   probability given covariates and \code{e} the known trial randomization
@@ -26,7 +30,7 @@ aipw_ect(data, nuisance)
 }
 \description{
 Evaluate the design-specific augmented inverse probability weighted estimate
-with supplied nuisance functions. For HCT the precision share is itself a
+with supplied nuisance functions. For HCT-U the precision share is itself a
 function of the observed-data law. The unrestricted influence function accounts
 for its dependence on trial membership and both control-group variances.
 }
@@ -37,17 +41,28 @@ ECT estimates \eqn{E_R(m_1-m_0)}{E_R(m1 - m0)} under the single-arm trial
 and external control sampling law. The \code{p} predictions must represent this
 law when internal trial controls are removed. External control support is
 required throughout the ECT trial population.
-HCT estimates
+HCT-U estimates
 \eqn{E_R[m_1-\lambda m_{1,0}-(1-\lambda)m_0]}{E_R[m1 - lambda*m10 - (1-lambda)*m0]}.
-See \code{\link{precision_share}} for the weight. If the two control means
-differ, the HCT and ECT contrasts can differ from the treatment effect in the
+See \code{\link{precision_share}} for the weight.
+HCT-R assumes equal conditional means for internal and external controls on
+shared support, and estimates the trial effect using their common regression
+\code{mP}. The ratio \code{rho} gives internal variance divided by external
+variance. It may be specified (for example, one) or consistently estimated;
+efficient weighting requires the true ratio. The restricted score equals the
+unrestricted score evaluated at \code{m10 = m0 = mP}; it contains only
+standardization and the three outcome-residual components. Unequal true control means violate this restriction; the
+restricted-model standard error then has no automatic trial-effect interpretation. If the two control means
+differ, the HCT-U and ECT contrasts can differ from the treatment effect in the
 trial population.
 
 With trial-only HCT support (\code{p == 1}), the internal share is one
 and the external mean and control variances may be \code{NA_real_}.
 At external-only profiles (\code{p == 0}), HCT and ECT contributions are zero
 and the nuisance columns other than \code{p} may be \code{NA_real_}.
-Where the two sources overlap, both HCT variances must be strictly positive.
+For HCT-R, \code{mP} is the internal control regression at trial-only profiles;
+\code{rho} can be missing there and at external-only profiles.
+Where the two sources overlap, both HCT-U variances and the HCT-R ratio must be
+strictly positive.
 HCT and RCT require \code{0 < e < 1} on trial support.
 
 For cross-fitting, supply each participant's predictions from a training sample
@@ -58,15 +73,21 @@ large-sample justification requires finite influence-function variance,
 consistent nuisance predictions with negligible first-order remainder, and
 valid control of the empirical process (e.g., cross-fitting with suitable
 convergence rates). Fixed arm or source counts, clustering, or a different
-sampling law may call for a design-specific variance calculation.
+sampling law may call for a design-specific variance calculation. For HCT-R,
+a correct common-mean restriction and negligible weighted product of the source
+and common-mean estimation errors are needed in addition to score convergence.
+A positive working ratio need not equal the true ratio for consistency under
+these conditions, but its interval need not attain the efficiency bound.
+The runnable installed example fits all nuisance functions on synthetic data:
+\code{source(system.file("examples", "three-designs.R", package = "UnifiedEIFHCT"))}.
 }
 \value{
 A list with scalar \code{estimate} and \code{se}, the vector \code{influence}
 of estimated centered influence values, and a data frame \code{components}
 whose row sums equal \code{influence}. \code{se} is the sample standard
 deviation of \code{influence} divided by the square root of the sample size
-(\code{NA} for a single observation). HCT also returns the internal precision
-share \code{lambda}. Under HCT, \code{source_probability},
+(\code{NA} for a single observation). Both HCT functions also return the internal precision
+share \code{lambda}. Under HCT-U, \code{source_probability},
 \code{internal_variance}, and \code{external_variance} are the corrections
 for the estimated borrowing weight.
 }
@@ -76,6 +97,8 @@ d <- data.frame(R = c(1, 1, 1, 1, 0, 0), A = c(1, 1, 0, 0, 0, 0),
 eta <- data.frame(p = rep(2/3, 6), e = 0.5, m1 = 4, m10 = 3, m0 = 2,
                   v10 = 1, v0 = 1)
 aipw_u(d, eta)$estimate
+common <- data.frame(p = eta$p, e = eta$e, m1 = eta$m1, mP = 2.5, rho = 1)
+aipw_r(d, common)$estimate
 aipw_rct(d[d$R == 1, ], eta[d$R == 1, ])$estimate
 keep <- d$A == d$R
 aipw_ect(d[keep, ], data.frame(p = rep(0.5, 4), m0 = 2))$estimate

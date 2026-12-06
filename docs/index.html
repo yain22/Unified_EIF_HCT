@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f2">
   <meta name="description" content="A methods guide and R implementation for efficient influence function estimation in randomized, externally controlled, and hybrid trials.">
-  <title>Unified_EIF_HCT · Methods guide</title>
+  <title>UnifiedEIFHCT · Methods guide</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/guide.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="shell mast-inner">
-  <a class="brand" href="./" aria-label="Unified_EIF_HCT home"><img src="assets/mark.svg" width="34" height="34" alt="">Unified_EIF_HCT</a>
+  <a class="brand" href="./" aria-label="UnifiedEIFHCT home"><img src="assets/mark.svg" width="34" height="34" alt="">UnifiedEIFHCT</a>
   <nav aria-label="Page sections"><a href="#designs">Methods</a><a href="#clinical">CGM study</a><a href="#use">Use in R</a></nav>
 </div></header>
 <main id="main" class="shell">
   <section class="intro" aria-labelledby="intro-title">
     <div class="intro-text">
       <h1 id="intro-title">Which control mean enters the trial comparison?</h1>
-      <p class="lead">Randomized, externally controlled, and hybrid trials draw on different controls. In a hybrid trial, AIPW-U combines the two source-specific means and accounts for uncertainty in the borrowing weights.</p>
+      <p class="lead">Randomized, externally controlled, and hybrid trials draw on different controls. The R package implements four estimators: randomized and external comparisons, plus hybrid analyses with separate or common control means.</p>
       <a class="action" href="#use">Run the R example <span aria-hidden="true">↓</span></a>
     </div>
     <div class="weight-box">
@@ -39,39 +39,44 @@
     </div>
   </section>
   <section id="designs" class="chapter">
-    <h2>Three designs, three comparisons</h2>
+    <h2>Three designs, four estimators</h2>
     <p class="context">Each comparison averages over its trial population. At baseline profile <i>x</i>, <i>m</i><sub>1</sub> is the treated trial mean, <i>m</i><sub>1,0</sub> is the randomized control mean, and <i>m</i><sub>0</sub> is the external control mean.</p>
     <div class="table-wrap methods"><table><caption class="sr">Trial design, comparator and R function</caption>
       <thead><tr><th scope="col">Trial design</th><th scope="col">Control mean at <i>x</i></th><th scope="col">R function</th></tr></thead>
       <tbody>
         <tr><th scope="row">RCT <span>Randomized controlled trial</span></th><td>Randomized controls<br><span class="math"><i>m</i><sub>1,0</sub>(<i>x</i>)</span></td><td><code>aipw_rct()</code></td></tr>
         <tr><th scope="row">ECT <span>Externally controlled single-arm trial</span></th><td>External controls<br><span class="math"><i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_ect()</code></td></tr>
-        <tr><th scope="row">HCT <span>Hybrid randomized controlled trial</span></th><td>Precision-weighted controls<br><span class="math">λ(<i>x</i>) <i>m</i><sub>1,0</sub>(<i>x</i>) + {1 − λ(<i>x</i>)} <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_u()</code></td></tr>
+        <tr><th scope="row">HCT-U <span>Hybrid trial, separate control means</span></th><td>Precision-weighted controls<br><span class="math">λ(<i>x</i>) <i>m</i><sub>1,0</sub>(<i>x</i>) + {1 − λ(<i>x</i>)} <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_u()</code></td></tr>
+        <tr><th scope="row">HCT-R <span>Hybrid trial, common control mean</span></th><td>Common mean across control sources<br><span class="math"><i>m</i><sub>1,0</sub>(<i>x</i>) = <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_r()</code></td></tr>
       </tbody>
     </table></div>
     <div class="notes">
       <div><h3>What the weight uses</h3><p>The internal share, λ(<i>x</i>), depends on how many controls each source contributes at that profile and how variable their outcomes are. The hybrid analysis uses the randomized control mean alone where only trial participants are observed.</p></div>
-      <div><h3>What the estimate means</h3><p>Randomization identifies the trial treatment effect. If the source-specific control means differ, an external or hybrid comparison can target a different contrast. AIPW-U uses the efficient influence function (EIF) for the hybrid contrast with separate means.</p><a class="text-link" href="downloads/control-means.pdf">Compare the two control-mean models <span>(PDF)</span></a></div>
+      <div><h3>What the estimate means</h3><p>Randomization identifies the trial treatment effect. AIPW-R pools control information under a common conditional mean; unequal control variances are allowed. AIPW-U uses the efficient influence function (EIF) for the precision-share contrast with separate means. If those means differ, that contrast need not equal the trial treatment effect. The ECT contrast needs its own external-control identification assumptions.</p><a class="text-link" href="downloads/control-means.pdf">Compare the two control-mean models <span>(PDF)</span></a></div>
     </div>
   </section>
   <section id="clinical" class="chapter">
     <h2>Continuous glucose monitoring</h2>
-    <p class="context">The application compares six-month change in HbA1c with continuous glucose monitoring (CGM) versus standard monitoring in type 1 diabetes. It combines randomized data from the JDRF study with external controls from the T1D Exchange registry. Negative values favor CGM.</p>
+    <p class="context">The application compares six-month change in HbA1c with continuous glucose monitoring (CGM) versus standard monitoring in type 1 diabetes. It combines randomized data from the JDRF study with external controls from the T1D Exchange registry. Negative values indicate larger HbA1c reductions in the treated group.</p>
     <div class="cgm-layout"><div class="table-wrap clinical">
       <table><caption>CGM minus control, in HbA1c percentage points</caption>
         <thead><tr><th scope="col">Comparison</th><th scope="col">Estimate</th><th scope="col">95% interval</th></tr></thead>
-        <tbody><tr><th scope="row">RCT <span>Augmented trial contrast</span></th><td>−0.228</td><td>−0.330 to −0.126</td></tr>
-        <tr><th scope="row">ECT <span>AIPW</span></th><td>−0.347</td><td>−0.464 to −0.230</td></tr>
-        <tr><th scope="row">HCT <span>AIPW-U</span></th><td>−0.278</td><td>−0.374 to −0.182</td></tr></tbody>
+        <tbody>
+        <tr><th scope="row">RCT <span>ANOVA</span></th><td>-0.225</td><td>-0.341 to -0.109</td></tr>
+        <tr><th scope="row">RCT <span>ANCOVA</span></th><td>-0.226</td><td>-0.331 to -0.121</td></tr>
+        <tr><th scope="row">HCT <span>AIPW-U</span></th><td>-0.278</td><td>-0.376 to -0.180</td></tr>
+        <tr><th scope="row">HCT <span>AIPW-R</span></th><td>-0.287</td><td>-0.385 to -0.189</td></tr>
+        <tr><th scope="row">ECT <span>AIPW</span></th><td>-0.347</td><td>-0.466 to -0.228</td></tr>
+        </tbody>
       </table></div>
       <aside class="study-note"><h3>Who contributed?</h3><p>The RCT and HCT analyses average over 442 trial participants, including 229 assigned to CGM and 213 to standard monitoring. The registry contributed 273 external controls. The ECT comparison uses the 228 treated participants who met registry eligibility.</p><p>Across the 442 trial profiles, the fitted mean internal control share was <strong>0.650</strong>.</p></aside>
     </div>
-    <p class="table-note">Intervals use 2,000 participant bootstrap resamples. The aggregate download includes all six estimators and their bootstrap standard errors.</p>
-    <div class="resource-links"><a href="downloads/cgm-estimates.csv" download>Aggregate estimates <span>(CSV)</span></a><a href="downloads/cgm-summary.R" download>Recreate the intervals <span>(R)</span></a><a href="downloads/clinical-code.zip" download>Refit from study records <span>(R scripts)</span></a></div>
+    <p class="table-note">The 95% Wald intervals use HC2 standard errors for the two randomized comparisons and joint sandwich standard errors for the three AIPW estimators. HCT conditions on the three original group counts; ECT conditions on its two eligible group counts. The refit scripts use analytic inference by default and retain the participant bootstrap as an explicit option. These contrasts use different controls and target populations.</p>
+    <div class="resource-links"><a href="downloads/cgm-analytic-estimates.csv" download>Aggregate estimates <span>(CSV)</span></a><a href="downloads/cgm-summary.R" download>Recreate the intervals <span>(R)</span></a><a href="downloads/clinical-code.zip" download>Refit from study records <span>(R scripts)</span></a></div>
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
-    <p class="context">Download the source package and worked example to the same folder. Start R there and run the following commands.</p>
+    <p class="context">Download the source package and worked example to the same folder. The example fits nuisance functions on training folds and evaluates held-out records and prints estimates, standard errors, and 95% intervals for all four estimators under a common control mean. A second setting illustrates how the unrestricted hybrid, randomized, and external contrasts differ when control means differ. Start R in the download folder and run:</p>
     <div class="resource-links install-links"><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>Source package <span>(0.1.0)</span></a><a href="downloads/three-designs.R" download>Worked example <span>(R)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a></div>
     <pre><code>install.packages("UnifiedEIFHCT_0.1.0.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
@@ -80,12 +85,12 @@ source("three-designs.R")</code></pre>
     <p class="context">Each estimator takes an outcome data frame and a second data frame of nuisance predictions in the same row order. Use predictions from held-out folds when cross-fitting. For the ECT, estimate trial membership probabilities in the retained sample of trial-treated and external controls.</p>
     <details><summary>Input columns and returned estimates</summary>
       <div class="details-inner"><p><code>Y</code> is the outcome, <code>A</code> indicates active treatment, and <code>R</code> indicates trial participation. An RCT uses trial records only. In an ECT, <code>A == R</code>.</p>
-      <dl><dt><code>aipw_rct()</code></dt><dd><code>e, m1, m10</code></dd><dt><code>aipw_ect()</code></dt><dd><code>p, m0</code></dd><dt><code>aipw_u()</code></dt><dd><code>p, e, m1, m10, m0, v10, v0</code></dd></dl>
-      <p><code>p</code> is the probability of trial participation. <code>e</code> is the trial treatment probability. <code>m1</code>, <code>m10</code>, and <code>m0</code> are the three group means. <code>v10</code> and <code>v0</code> are the internal and external control variances.</p>
-      <p>Each estimator returns the estimate, an influence-function standard error for independent observations, centered influence values, and their components. <code>aipw_u()</code> also returns each participant’s internal precision share.</p></div>
+      <dl><dt><code>aipw_rct()</code></dt><dd><code>e, m1, m10</code></dd><dt><code>aipw_ect()</code></dt><dd><code>p, m0</code></dd><dt><code>aipw_u()</code></dt><dd><code>p, e, m1, m10, m0, v10, v0</code></dd><dt><code>aipw_r()</code></dt><dd><code>p, e, m1, mP, rho</code></dd></dl>
+      <p><code>p</code> is the probability of trial participation. <code>e</code> is the trial treatment probability. <code>m1</code>, <code>m10</code>, and <code>m0</code> are the three group means. <code>v10</code> and <code>v0</code> are the internal and external control variances. For AIPW-R, <code>mP</code> is the shared control mean and <code>rho</code> is a positive working or estimated internal-to-external variance ratio.</p>
+      <p>Each estimator returns the estimate, an influence-function standard error for independent mixture sampling, centered influence values, and their components. Both hybrid estimators also return the internal control share. These standard errors require the model-specific assumptions, finite influence-function variance, and sufficiently accurate nuisance predictions. They differ from the full-sample joint sandwich used in the clinical analysis above.</p></div>
     </details>
   </section>
 </main>
-<footer class="shell foot"><span>Unified_EIF_HCT</span><a href="#main">Back to top ↑</a></footer>
+<footer class="shell foot"><span>UnifiedEIFHCT</span><a href="#main">Back to top ↑</a></footer>
 </body>
 </html>

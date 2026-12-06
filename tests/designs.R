@@ -49,3 +49,42 @@ stopifnot(fails(aipw_rct(d, fits)), fails(aipw_ect(d, fits)),
 stopifnot(near(precision_share(0.5, 0.5, 1, 2), 0.5),
           near(precision_share(0.5, 0.5, 1e300, 1e-300), 0),
           near(precision_share(0.5, 0.5, 1e-300, 1e300), 1))
+
+# HCT-R equals the restricted estimating equation for any positive ratio.
+common <- data.frame(p = fits$p, e = fits$e, m1 = fits$m1, mP = 2.5, rho = 2)
+restricted <- aipw_r(d, common)
+denominator <- common$p * (1 - common$e) + (1 - common$p) * common$rho
+numerator <- d$R * (common$m1 - common$mP) +
+  d$R*d$A * (d$Y - common$m1) / common$e -
+  common$p * (d$R*(1-d$A) + (1-d$R)*common$rho) / denominator * (d$Y-common$mP)
+stopifnot(near(restricted$estimate, sum(numerator)/sum(d$R)),
+          ncol(restricted$components) == 4L)
+equal <- transform(fits, m10 = 2.5, m0 = 2.5, v10 = 2, v0 = 1)
+equal_fit <- aipw_u(d, equal)
+stopifnot(near(restricted$estimate, equal_fit$estimate),
+          near(restricted$se, equal_fit$se),
+          near(restricted$influence, equal_fit$influence),
+          near(restricted$lambda, equal_fit$lambda))
+trial_common <- transform(common[1:4, ], p = 1, rho = NA_real_)
+trial_eta <- transform(fits[1:4, ], m10 = 2.5)
+stopifnot(near(aipw_r(d[1:4, ], trial_common)$influence,
+               aipw_rct(d[1:4, ], trial_eta)$influence))
+outside_common <- data.frame(p = 0, e = NA_real_, m1 = NA_real_, mP = NA_real_, rho = NA_real_)
+extended <- aipw_r(rbind(d, outside), rbind(common, outside_common))
+stopifnot(near(extended$estimate, restricted$estimate), extended$influence[7] == 0,
+          fails(aipw_r(d, transform(common, rho = 0))),
+          fails(aipw_r(d, transform(common, rho = -1))),
+          fails(aipw_r(d, transform(common, mP = NA_real_))),
+          fails(aipw_r(d, common[-1, ])))
+# With equal variances the control residual uses the pooled-control coefficient.
+one <- transform(common, rho = 1)
+pooled <- aipw_r(d, one)
+expected <- d$R * (one$m1-one$mP) + d$R*d$A*(d$Y-one$m1)/one$e -
+  (1-d$A)*one$p/(1-one$p*one$e)*(d$Y-one$mP)
+stopifnot(near(pooled$estimate, sum(expected)/sum(d$R)))
+
+
+# Tiny positive working ratios must not trigger unused squared-residual terms.
+tiny <- aipw_r(d, transform(common, rho = 1e-310))
+stopifnot(is.finite(tiny$estimate), is.finite(tiny$se),
+          all(is.finite(tiny$influence)), all(is.finite(tiny$lambda)))

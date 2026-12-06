@@ -1,5 +1,6 @@
-# Refit from Jaeb study tables obtained under the distributor's access terms.
+# Refit from Jaeb study tables, using analytic standard errors by default.
 # Input directories may contain the unzipped files or one ZIP archive per source.
+# An explicit final 0 returns point estimates; B >= 2 requests bootstrap draws.
 script <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
 if (sys.nframe() == 0L) source(file.path(dirname(normalizePath(script)), "refit.R"))
 
@@ -108,7 +109,8 @@ if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
   if (length(args) < 2L || length(args) > 3L)
     stop("Usage: refit_from_archives.R trial_source registry_source [bootstrap_reps]")
-  B <- if (length(args) == 3L) as.numeric(args[3L]) else 2000L
+  B <- if (length(args) == 3L) as.numeric(args[3L]) else NULL
+  if (is.null(B)) source(file.path(dirname(normalizePath(script)), "analytic-se.R"))
   cohort <- rbind(trial_cohort(args[1L]), registry_cohort(args[2L]))
   print(refit_cgm(cohort, B), row.names = FALSE, digits = 10)
 }

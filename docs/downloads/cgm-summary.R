@@ -1,9 +1,7 @@
-# Save this script beside cgm-estimates.csv and run it from that folder.
-# Intervals use the standard errors from 2,000 participant bootstrap resamples.
-results <- read.csv("cgm-estimates.csv")
-margin <- qnorm(0.975) * results$bootstrap_se
-results$lower <- results$estimate - margin
-results$upper <- results$estimate + margin
-print(results[c("design", "estimator", "estimate", "lower", "upper")],
-      digits = 4, row.names = FALSE)
-
+# Five six-month contrasts with analytic 95% Wald intervals.
+est <- read.csv("cgm-analytic-estimates.csv")
+margin <- qnorm(.975) * est$analytic_se
+est$lower <- est$estimate - margin
+est$upper <- est$estimate + margin
+print(est[c("design", "estimator", "estimate", "analytic_se", "lower", "upper")],
+      row.names = FALSE, digits = 4)
