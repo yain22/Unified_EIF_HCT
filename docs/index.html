@@ -72,15 +72,22 @@
       <aside class="study-note"><h3>Who contributed?</h3><p>The RCT and HCT analyses average over 442 trial participants, including 229 assigned to CGM and 213 to standard monitoring. The registry contributed 273 external controls. The ECT comparison uses the 228 treated participants who met registry eligibility.</p><p>Across the 442 trial profiles, the fitted mean internal control share was <strong>0.650</strong>.</p></aside>
     </div>
     <p class="table-note">The 95% Wald intervals use HC2 standard errors for the two randomized comparisons and joint sandwich standard errors for the three AIPW estimators. HCT conditions on the three original group counts; ECT conditions on its two eligible group counts. The refit scripts use analytic inference by default and retain the participant bootstrap as an explicit option. These contrasts use different controls and target populations.</p>
-    <div class="resource-links"><a href="downloads/cgm-analytic-estimates.csv" download>Aggregate estimates <span>(CSV)</span></a><a href="downloads/cgm-summary.R" download>Recreate the intervals <span>(R)</span></a><a href="downloads/clinical-code.zip" download>Refit from study records <span>(R scripts)</span></a></div>
+    <h3>Fit the clinical comparisons</h3>
+    <p>Obtain the two study ZIP files from the <a href="https://public.jaeb.org/dataset/563">JDRF trial</a> and <a href="https://public.jaeb.org/dataset/536">T1D Exchange Registry</a> access pages. After installing the package, choose the trial ZIP first and the registry ZIP second.</p>
+    <pre><code>trial_file &lt;- file.choose()
+registry_file &lt;- file.choose()
+cohort &lt;- prepare_cgm_cohort(trial_file, registry_file)
+analyze_cgm(cohort)</code></pre>
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
-    <p class="context">Download the source package and worked example to the same folder. The example fits nuisance functions on training folds and evaluates held-out records. It prints estimates, standard errors, and 95% intervals for all four estimators under a common control mean. A second setting illustrates how the unrestricted hybrid, randomized, and external contrasts differ when control means differ. Start R in the download folder and run:</p>
-    <div class="resource-links install-links"><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>Source package <span>(0.1.0)</span></a><a href="downloads/three-designs.R" download>Worked example <span>(R)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a></div>
-    <pre><code>install.packages("UnifiedEIFHCT_0.1.0.tar.gz", repos = NULL, type = "source")
+    <p class="context">Install the package from R. The demonstration fits all four estimators to 4,000 simulated observations and prints their estimates, standard errors, and 95% confidence intervals.</p>
+    <pre><code>if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("yain22/Unified_EIF_HCT")
 library(UnifiedEIFHCT)
-source("three-designs.R")</code></pre>
+data("hybrid_trial")
+demo("four_settings", package = "UnifiedEIFHCT", echo = FALSE)</code></pre>
+    <div class="resource-links install-links"><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.0.tar.gz" download>Package source <span>(0.2.0)</span></a></div>
     <h3>Supply predictions for each participant</h3>
     <p class="context">Each estimator takes an outcome data frame and a second data frame of nuisance predictions in the same row order. Use predictions from held-out folds when cross-fitting. For the ECT, estimate trial membership probabilities in the retained sample of trial-treated and external controls.</p>
     <details><summary>Input columns and returned estimates</summary>

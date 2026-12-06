@@ -2,14 +2,15 @@ Package: UnifiedEIFHCT
 Type: Package
 Title: Efficient Influence Functions for Randomized, Externally Controlled,
     and Hybrid Trials
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Se Yoon", "Lee", email = "seyoonlee.stat.math@gmail.com",
     role = c("aut", "cre"))
 Description: Compute design-specific augmented inverse probability weighted
     estimates and empirical influence functions using supplied nuisance
     predictions. In hybrid trials, internal and external control means may
     differ, and the borrowing weights depend on source probabilities and
-    conditional variances.
+    conditional variances. Includes cohort preparation from authorized CGM
+    study files and the five clinical analyses with analytic intervals.
 License: file LICENSE
 Encoding: UTF-8
-Imports: stats
+Imports: stats, utils

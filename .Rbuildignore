@@ -1,6 +1,7 @@
 ^\.git($|ignore$|attributes$)
 ^\.github$
 ^docs$
+^data-raw$
 ^replication$
 ^CITATION\.cff$
 ^README\.md$
