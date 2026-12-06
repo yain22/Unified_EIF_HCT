@@ -8,25 +8,32 @@ The **Website** link in the repository's About panel opens the illustrated metho
 
 ## Installation
 
-Install directly from R, then load the package:
+Download the [R source package](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz). From the directory containing the file, run:
 
 ```r
-if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-remotes::install_github("yain22/Unified_EIF_HCT")
+install.packages("UnifiedEIFHCT_0.2.1.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
 ## Four-estimator quickstart
 
-Run the standalone demonstration using the included synthetic trial data:
+The simulated trial contains 4,000 records. Both hybrid estimators use all three groups. The RCT retains only the randomized participants. The ECT retains treated trial participants and external controls.
 
 ```r
-data("hybrid_trial", package = "UnifiedEIFHCT")
-head(hybrid_trial)
-demo("four_settings", package = "UnifiedEIFHCT", echo = FALSE)
+data("hybrid_trial")
+trial <- subset(hybrid_trial, R == 1)
+external_comparison <- subset(hybrid_trial, A == 1 | R == 0)
+
+hct_r <- aipw_r(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
+hct_u <- aipw_u(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
+rct   <- aipw_rct(trial, strata = "x", fold = "fold", e = 0.5)
+ect   <- aipw_ect(external_comparison, strata = "x", fold = "fold")
+
+round(rbind("HCT-R" = hct_r$summary, "HCT-U" = hct_u$summary,
+            RCT = rct$summary, ECT = ect$summary), 3)
 ```
 
-The demonstration starts with `n_HCT = 4000` synthetic records; RCT and ECT retain their respective subsets. It evaluates HCT-R, HCT-U, RCT, and ECT estimators. [Download the same synthetic records as a CSV](https://raw.githubusercontent.com/yain22/Unified_EIF_HCT/main/docs/downloads/hybrid-trial.csv). The dataset contains no participant records. See the method-specific nuisance inputs below to analyze your own data.
+The four summaries give estimates, influence-function standard errors and 95% Wald limits. Each nuisance fit uses the other fold at the same baseline covariate value. For continuous covariates, supply fitted nuisance predictions as described below. The same [simulated trial data](docs/downloads/hybrid-trial.csv) are available as a CSV.
 
 To repeat the four-way comparison on freshly simulated datasets, see the [simulation script and results](replication/four-settings/README.md).
 
@@ -91,10 +98,10 @@ For your own records, pass an outcome data frame and a nuisance-prediction data 
 | `aipw_rct(data, nuisance)` | `e, m1, m10`; trial records only |
 | `aipw_ect(data, nuisance)` | `p, m0`; treated trial and external records only |
 
-Here `p` is trial membership under the analyzed design, `e` is known randomization, and `mP` is the common control mean for HCT-R. Its positive `rho` is internal divided by external control variance; set it to one only as an explicit working choice. HCT-U fits the control means and variances separately. ECT refits source membership in its two-group sample. Each function returns `estimate`, `se`, `influence`, and `components`; the hybrid functions also return `lambda`. These scorer APIs do not fit the nuisance regressions. Cross-fitting alone does not establish their rates, positivity, model assumptions, or interval coverage; fixed group counts require a corresponding design-specific variance calculation.
+Here `p` is trial membership under the analyzed design, `e` is known randomization, and `mP` is the common control mean for HCT-R. Its positive `rho` is internal divided by external control variance; set it to one only as an explicit working choice. HCT-U fits the control means and variances separately. ECT refits source membership in its two-group sample. Each function returns `estimate`, `se`, `summary`, `influence`, and `components`; the hybrid functions also return `lambda`. When supplying predictions, fit the nuisance regressions before calling the estimators. Cross-fitting alone does not establish their rates, positivity, model assumptions, or interval coverage; fixed group counts require a corresponding design-specific variance calculation.
 
 ## Checking the implementation
 
-Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.0.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.1.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
 The circle and square in the project mark denote the two conditional control means. The diamond locates their precision-weighted average.

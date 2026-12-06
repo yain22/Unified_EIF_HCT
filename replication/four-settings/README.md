@@ -4,15 +4,15 @@ This experiment generates 500 independent datasets at each generated hybrid samp
 
 ## Run
 
-After [installing the package](../../README.md#installation), run the simulation from an R session:
+After [installing the package](../../README.md), run this from the extracted archive root:
 
 ```r
-source("https://raw.githubusercontent.com/yain22/Unified_EIF_HCT/main/replication/four-settings/simulation.R")
+source("replication/four-settings/simulation.R")
 result <- simulate_four_settings(output = "four-settings-results")
 result$results
 ```
 
-Alternatively, `Rscript path/to/simulation.R` runs the full default experiment and writes `results.csv` and `sample-counts.csv` beside the script. The function's defaults are 500 repetitions, generated `n_HCT` sizes 500 then 1,000, and seed `20261206`. The RNG is explicitly Mersenne-Twister with Inversion normal draws and Rejection sampling. The archived run used R 4.5.1 and package version 0.2.0. A failed fit or insufficient training cell stops the run; replications are never discarded or replaced. The completed run had no failures.
+The default experiment uses 500 repetitions at each generated hybrid sample size (500 and 1,000), with seed `20261206`. Running `Rscript replication/four-settings/simulation.R` from the project root writes the two CSV files beside the script. The code uses Mersenne-Twister with Inversion normal draws and Rejection sampling. Package version 0.2.1 reproduces the archived results from version 0.2.0 in R 4.5.1. All 1,000 datasets yielded estimates and intervals for all four settings.
 
 ## Data and fitted nuisances
 

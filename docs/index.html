@@ -92,15 +92,13 @@ analyze_cgm(cohort)</code></pre>
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
-    <p class="context">Install the package from R. The demonstration starts with <i>n</i><sub>HCT</sub> = 4,000 simulated observations. The RCT retains <i>n</i><sub>RCT</sub> = 2,075 trial records and the ECT retains <i>n</i><sub>ECT</sub> = 3,005 treated-trial and external records. It prints estimates, standard errors, and 95% confidence intervals.</p>
-    <pre><code>if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-remotes::install_github("yain22/Unified_EIF_HCT")
+    <p class="context">Download the R source package below and run the first command from the directory containing the file. The example fits both hybrid models to 4,000 simulated records, the RCT to 2,075 randomized participants, and the ECT to 3,005 treated-trial and external records.</p>
+    <pre><code>install.packages("UnifiedEIFHCT_0.2.1.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
-data("hybrid_trial")
-demo("four_settings", package = "UnifiedEIFHCT", echo = FALSE)</code></pre>
-    <div class="resource-links install-links"><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.0.tar.gz" download>Package source <span>(0.2.0)</span></a></div>
+demo("four_settings", package = "UnifiedEIFHCT", ask = FALSE)</code></pre>
+    <div class="resource-links install-links"><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.1.tar.gz" download>Package source <span>(0.2.1)</span></a></div>
     <h3>Supply predictions for each participant</h3>
-    <p class="context">Each estimator takes an outcome data frame and a second data frame of nuisance predictions in the same row order. Use predictions from held-out folds when cross-fitting. For the ECT, estimate trial membership probabilities in the retained sample of trial-treated and external controls.</p>
+    <p class="context">For discrete baseline strata, the four functions fit the nuisances by cross-fitting within strata. For externally fitted models, pass the outcome data and a second data frame of nuisance predictions in the same row order. Use predictions from held-out folds when cross-fitting. For the ECT, estimate trial membership probabilities in the retained sample of trial-treated and external controls.</p>
     <details><summary>Input columns and returned estimates</summary>
       <div class="details-inner"><p><code>Y</code> is the outcome, <code>A</code> indicates active treatment, and <code>R</code> indicates trial participation. An RCT uses trial records only. In an ECT, <code>A == R</code>.</p>
       <dl><dt><code>aipw_rct()</code></dt><dd><code>e, m1, m10</code></dd><dt><code>aipw_ect()</code></dt><dd><code>p, m0</code></dd><dt><code>aipw_u()</code></dt><dd><code>p, e, m1, m10, m0, v10, v0</code></dd><dt><code>aipw_r()</code></dt><dd><code>p, e, m1, mP, rho</code></dd></dl>

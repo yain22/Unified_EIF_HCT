@@ -8,17 +8,6 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
   methods <- c("HCT-R", "HCT-U", "RCT", "ECT")
   critical <- qnorm(.975)
   summaries <- counts <- vector("list", length(sizes))
-  cell_fit <- function(z) {
-    treated <- z$Y[z$A == 1]
-    internal <- z$Y[z$R == 1 & z$A == 0]
-    external <- z$Y[z$R == 0]
-    stopifnot(min(length(treated), length(internal), length(external)) >= 2L)
-    data.frame(e = .5, p = mean(z$R), m1 = mean(treated),
-               m10 = mean(internal), m0 = mean(external),
-               v10 = var(internal), v0 = var(external),
-               mP = mean(z$Y[z$A == 0]), rho = var(internal) / var(external),
-               pE = mean(z$R[z$A == z$R]))
-  }
 
   for (s in seq_along(sizes)) {
     N <- sizes[s]  # N = n_HCT; RCT and ECT retain different numbers of records.
@@ -34,20 +23,14 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
       d <- data.frame(x, R, A, Y, fold = sample(rep(1:2, length.out = N)))
       group_n[b, ] <- c(sum(A), sum(R - A), sum(1 - R))
 
-      # Every method uses the same observations and held-out folds.
-      eta <- data.frame(row.names = seq_len(N))
-      for (k in 1:2) {
-        train <- d[d$fold != k, ]
-        test <- which(d$fold == k)
-        cells <- do.call(rbind, lapply(split(train, train$x), cell_fit))
-        eta[test, names(cells)] <- cells[as.character(d$x[test]), ]
-      }
-      trial <- d$R == 1
-      ect <- d$A == d$R
-      eta_E <- data.frame(p = eta$pE[ect], m0 = eta$m0[ect])
-      fits <- list("HCT-R" = aipw_r(d, eta), "HCT-U" = aipw_u(d, eta),
-                   RCT = aipw_rct(d[trial, ], eta[trial, ]),
-                   ECT = aipw_ect(d[ect, ], eta_E))
+      trial <- subset(d, R == 1)
+      external_comparison <- subset(d, A == 1 | R == 0)
+      fits <- list(
+        "HCT-R" = aipw_r(d, strata = "x", fold = "fold", e = 0.5),
+        "HCT-U" = aipw_u(d, strata = "x", fold = "fold", e = 0.5),
+        RCT = aipw_rct(trial, strata = "x", fold = "fold", e = 0.5),
+        ECT = aipw_ect(external_comparison, strata = "x", fold = "fold")
+      )
       estimates[b, ] <- vapply(fits, function(fit) fit$estimate, numeric(1))
       ses[b, ] <- vapply(fits, function(fit) fit$se, numeric(1))
     }

@@ -1,13 +1,10 @@
-check_inputs <- function(data, nuisance, observations, predictions) {
-  if (!is.data.frame(data) || !is.data.frame(nuisance) || !nrow(data) ||
-      nrow(data) != nrow(nuisance))
-    stop("Supply two data frames with the same, positive number of rows.", call. = FALSE)
-  if (!all(observations %in% names(data)) || !all(predictions %in% names(nuisance)))
-    stop("A required data or nuisance column is missing. See ?aipw_u.", call. = FALSE)
-  numeric_vector <- function(x) is.numeric(x) && is.null(dim(x))
-  if (!numeric_vector(data$Y) || any(!is.finite(data$Y)) ||
-      !all(vapply(nuisance[predictions], numeric_vector, logical(1))))
-    stop("Supply finite numeric outcomes and numeric nuisance prediction columns.", call. = FALSE)
+check_data <- function(data, observations) {
+  if (!is.data.frame(data) || !nrow(data))
+    stop("Supply a nonempty participant data frame.", call. = FALSE)
+  if (!all(observations %in% names(data)))
+    stop("A required participant column is missing. See ?aipw_u.", call. = FALSE)
+  if (!is.numeric(data$Y) || !is.null(dim(data$Y)) || any(!is.finite(data$Y)))
+    stop("Supply finite numeric outcomes.", call. = FALSE)
   for (indicator in intersect(c("A", "R"), names(data))) {
     value <- data[[indicator]]
     if (!(is.numeric(value) || is.logical(value)) || !is.null(dim(value)) ||
@@ -18,13 +15,24 @@ check_inputs <- function(data, nuisance, observations, predictions) {
     stop("The sample needs trial records and external records must be controls.", call. = FALSE)
 }
 
+check_inputs <- function(data, nuisance, observations, predictions) {
+  check_data(data, observations)
+  if (!is.data.frame(nuisance) || nrow(data) != nrow(nuisance))
+    stop("Supply two data frames with the same, positive number of rows.", call. = FALSE)
+  if (!all(predictions %in% names(nuisance)))
+    stop("A required nuisance column is missing. See ?aipw_u.", call. = FALSE)
+  numeric_vector <- function(x) is.numeric(x) && is.null(dim(x))
+  if (!all(vapply(nuisance[predictions], numeric_vector, logical(1))))
+    stop("Supply numeric nuisance prediction columns.", call. = FALSE)
+}
+
 check_source <- function(p, trial) {
   if (any(!is.finite(p) | p < 0 | p > 1) ||
       any((trial & p == 0) | (!trial & p == 1)))
     stop("The source probabilities must agree with the observed source support.", call. = FALSE)
 }
 
-finish_score <- function(terms, trial) {
+finish_score <- function(terms, trial, lambda = NULL) {
   q <- mean(trial)
   estimate <- sum(terms) / sum(trial)
   terms[, 1L] <- terms[, 1L] - trial * estimate
@@ -32,11 +40,17 @@ finish_score <- function(terms, trial) {
   influence <- rowSums(terms)
   if (any(!is.finite(influence)) || !is.finite(estimate))
     stop("Nonfinite score. Inspect overlap and the nuisance predictions.", call. = FALSE)
-  list(estimate = estimate, se = stats::sd(influence) / sqrt(length(influence)),
-       influence = influence, components = as.data.frame(terms))
+  se <- stats::sd(influence) / sqrt(length(influence))
+  half <- stats::qnorm(.975) * se
+  result <- list(estimate = estimate, se = se,
+                 influence = influence, components = as.data.frame(terms))
+  if (!is.null(lambda)) result$lambda <- lambda
+  result$summary <- c(estimate = estimate, se = se, lower = estimate - half, upper = estimate + half)
+  result
 }
 
-aipw_rct <- function(data, nuisance) {
+aipw_rct <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) {
+  nuisance <- resolve_nuisance(data, nuisance, strata, fold, e, "RCT")
   check_inputs(data, nuisance, c("A", "Y"), c("e", "m1", "m10"))
   if ("R" %in% names(data) && any(data$R != 1))
     stop("Supply only randomized trial records to aipw_rct().", call. = FALSE)
@@ -51,7 +65,8 @@ aipw_rct <- function(data, nuisance) {
   finish_score(terms, rep(TRUE, nrow(data)))
 }
 
-aipw_ect <- function(data, nuisance) {
+aipw_ect <- function(data, nuisance = NULL, strata = NULL, fold = NULL) {
+  nuisance <- resolve_nuisance(data, nuisance, strata, fold, NULL, "ECT")
   check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "m0"))
   if (any(data$A != data$R))
     stop("ECT requires treated trial records and untreated external controls.", call. = FALSE)
@@ -70,7 +85,8 @@ aipw_ect <- function(data, nuisance) {
   finish_score(terms, trial)
 }
 
-aipw_u <- function(data, nuisance) {
+aipw_u <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) {
+  nuisance <- resolve_nuisance(data, nuisance, strata, fold, e, "HCT-U")
   check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "m10", "m0", "v10", "v0"))
   trial <- data$R == 1
   treated <- trial & data$A == 1
@@ -115,13 +131,12 @@ aipw_u <- function(data, nuisance) {
   terms[external, 7L] <- -odds * derivative[external] *
     (residual_external^2 / nuisance$v0[external] - 1)
 
-  result <- finish_score(terms, trial)
-  result$lambda <- lambda
-  result
+  finish_score(terms, trial, lambda)
 }
 
 # Restricted common-control-mean score, with a positive working variance ratio.
-aipw_r <- function(data, nuisance) {
+aipw_r <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) {
+  nuisance <- resolve_nuisance(data, nuisance, strata, fold, e, "HCT-R")
   check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "mP", "rho"))
   trial <- data$R == 1
   treated <- trial & data$A == 1
@@ -143,8 +158,5 @@ aipw_r <- function(data, nuisance) {
     (1 - e[internal]) * (data$Y[internal] - nuisance$mP[internal])
   terms[external, 4L] <- -p[external] / (1 - p[external]) *
     shares$external[external] * (data$Y[external] - nuisance$mP[external])
-  result <- finish_score(terms, trial)
-  result$lambda <- shares$internal
-  result
+  finish_score(terms, trial, shares$internal)
 }
-
