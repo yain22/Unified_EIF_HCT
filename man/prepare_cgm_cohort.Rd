@@ -25,7 +25,7 @@ analyze_cgm(cohort)
 }
 \description{
 Construct the prespecified complete-record CGM cohort from authorized study
-tables, then fit ANOVA, ANCOVA, HCT AIPW-U, HCT AIPW-R, and ECT AIPW with
+tables, then fit ANOVA, ANCOVA, HCT AIPW-R, HCT AIPW-U, and ECT AIPW with
 analytic standard errors and 95 percent Wald intervals. Both functions work
 from an installed package without sourcing repository scripts.
 }
@@ -88,7 +88,7 @@ and \eqn{n_{\mathrm{RCT}}=442}{n_RCT = 442}. The ECT analysis retains 228 treate
 records and all 273 external controls, giving \eqn{n_{\mathrm{ECT}}=501}{n_ECT = 501}.
 The trial counts used for standardization are 442 for HCT and RCT and 228 for ECT.
 
-\code{analyze_cgm} returns five rows in order ANOVA, ANCOVA, AIPW-U, AIPW-R,
+\code{analyze_cgm} returns five rows in order ANOVA, ANCOVA, AIPW-R, AIPW-U,
 AIPW, with columns \code{design}, \code{estimator}, \code{estimate},
 \code{analytic_se}, \code{lower}, \code{upper}, and \code{variance_method}.
 Interval endpoints equal the estimate plus or minus

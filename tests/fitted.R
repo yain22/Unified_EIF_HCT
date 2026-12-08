@@ -3,19 +3,20 @@ data("hybrid_trial", package = "UnifiedEIFHCT")
 d <- hybrid_trial
 randomized <- subset(d, R == 1)
 external_comparison <- subset(d, A == 1 | R == 0)
-fits <- list("HCT-R" = aipw_r(d, strata = "x", fold = "fold", e = .5),
+fits <- list(RCT = aipw_rct(randomized, strata = "x", fold = "fold", e = .5),
+             "HCT-R" = aipw_r(d, strata = "x", fold = "fold", e = .5),
              "HCT-U" = aipw_u(d, strata = "x", fold = "fold", e = .5),
-             RCT = aipw_rct(randomized, strata = "x", fold = "fold", e = .5),
              ECT = aipw_ect(external_comparison, strata = "x", fold = "fold"))
 observed <- do.call(rbind, lapply(fits, function(fit) fit$summary))
 # Frozen results from the original explicit-nuisance demonstration, version 0.2.0.
 expected <- matrix(c(
+  .935249509918513, .0435179679679042, .849955860021053, 1.02054315981597,
   .958646390318000, .0381505018524391, .883872780695090, 1.03341999994091,
   .955962155939478, .0381961622093204, .881099053661561, 1.03082525821740,
-  .935249509918513, .0435179679679042, .849955860021053, 1.02054315981597,
   .987477643912359, .0431634113294570, .902878912256735, 1.07207637556798),
   nrow = 4, byrow = TRUE, dimnames = dimnames(observed))
-stopifnot(max(abs(observed - expected)) < 1e-12)
+stopifnot(identical(rownames(observed), c("RCT", "HCT-R", "HCT-U", "ECT")),
+          max(abs(observed - expected)) < 1e-12)
 for (fit in fits) {
   stopifnot(identical(names(fit$summary), c("estimate", "se", "lower", "upper")),
             fit$summary[["estimate"]] == fit$estimate, fit$summary[["se"]] == fit$se)
@@ -23,7 +24,7 @@ for (fit in fits) {
 
 # Changing held-out outcomes must not change that fold's nuisance predictions.
 fit_cells <- getFromNamespace("fit_strata", "UnifiedEIFHCT")
-samples <- list("HCT-R" = d, "HCT-U" = d, RCT = randomized, ECT = external_comparison)
+samples <- list(RCT = randomized, "HCT-R" = d, "HCT-U" = d, ECT = external_comparison)
 for (design in names(samples)) {
   z <- samples[[design]]
   probability <- if (design == "ECT") NULL else .5
@@ -46,7 +47,7 @@ stopifnot(fails(aipw_rct(d, strata = "x", fold = "fold", e = .5), "only randomiz
           fails(aipw_rct(randomized, strata = "x", fold = "fold", e = 0), "known randomization"),
           fails(aipw_u(transform(d, fold = 1), strata = "x", fold = "fold", e = .5), "two folds"),
           fails(aipw_u(transform(d, x = NA), strata = "x", fold = "fold", e = .5), "complete finite"))
-functions <- list("HCT-R" = aipw_r, "HCT-U" = aipw_u, RCT = aipw_rct, ECT = aipw_ect)
+functions <- list(RCT = aipw_rct, "HCT-R" = aipw_r, "HCT-U" = aipw_u, ECT = aipw_ect)
 for (design in names(samples)) {
   z <- samples[[design]]
   z$x <- seq_len(nrow(z))
