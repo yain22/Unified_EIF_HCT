@@ -3,10 +3,9 @@
 The installed package reproduces five comparisons of six-month change in HbA1c: RCT ANOVA, RCT ANCOVA, HCT AIPW-R, HCT AIPW-U, and ECT AIPW. All five use analytic uncertainty calculations.
 
 ## Install directly from R
-
+Download the current source package from the project website and run the following commands in the download directory.
 ```r
-if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-remotes::install_github("yain22/Unified_EIF_HCT")
+install.packages("UnifiedEIFHCT_0.2.2.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
