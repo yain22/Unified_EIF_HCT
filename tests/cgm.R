@@ -53,7 +53,7 @@ cohort$Y <- cohort$Y - .3*cohort$A + .1*(cohort$hba1c0-7)
 result <- analyze_cgm(cohort)
 treated <- cohort$Y[cohort$A==1]
 control <- cohort$Y[cohort$R==1 & cohort$A==0]
-stopifnot(identical(result$estimator,c("ANOVA","ANCOVA","AIPW-R","AIPW-U","AIPW")),
+stopifnot(identical(result$estimator,c("ANOVA","ANCOVA","AIPW","AIPW-R","AIPW-U")),
           abs(result$estimate[1]-(mean(treated)-mean(control)))<1e-12,
           abs(result$analytic_se[1]^2-var(treated)/length(treated)-var(control)/length(control))<1e-12,
           all(is.finite(as.matrix(result[c("estimate","analytic_se","lower","upper")]))),

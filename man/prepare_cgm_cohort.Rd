@@ -25,7 +25,7 @@ analyze_cgm(cohort)
 }
 \description{
 Construct the prespecified complete-record CGM cohort from authorized study
-tables, then fit ANOVA, ANCOVA, HCT AIPW-R, HCT AIPW-U, and ECT AIPW with
+tables, then fit ANOVA, ANCOVA, ECT AIPW, HCT AIPW-R, and HCT AIPW-U with
 analytic standard errors and 95 percent Wald intervals. Both functions work
 from an installed package without sourcing repository scripts.
 }
@@ -53,21 +53,22 @@ The functions do not save analysis records or results.
 \code{analyze_cgm} uses the same fixed clinical specifications as the accompanying
 replication scripts. The three outcome means are fitted separately by linear
 regression on baseline HbA1c, age, diabetes duration, sex and pump use.
+ECT uses the eligible treated trial participants and external controls. Its fitted
+source probabilities are clipped to [0.01, 0.99]. HCT-R pools eligible controls,
+uses a working variance ratio of one, and clips source probabilities to
+[0.000001, 0.999999].
 HCT-U fits trial membership on registry-eligible profiles and separate log-link
 quasi-Gamma variance regressions using HC2-adjusted squared training residuals.
 Its target equation uses the raw squared residuals. Trial-only profiles use
 internal share one. The nominal trial assignment probability is fixed at 0.5,
 which is a working assumption after complete-record selection.
 
-HCT-R pools eligible controls, uses working variance ratio one, and clips source
-probabilities to [0.000001, 0.999999]. ECT retains eligible treated and external
-records and fits its own source probability, clipped to [0.01, 0.99]. RCT and
-HCT standardize to the retained trial profiles; ECT uses its eligible treated
-profiles. Different controls or populations can define different contrasts.
+RCT and HCT standardize to the retained trial profiles. ECT uses its eligible
+treated profiles. Different controls or populations can define different contrasts.
 
-ANOVA and ANCOVA use HC2 standard errors. HCT uses a joint sandwich conditional
-on the three original group counts; ECT conditions on the two eligible group
-counts. Scores are centered within those groups with the finite-sample factor
+ANOVA and ANCOVA use HC2 standard errors. ECT conditions on its two eligible
+group counts for the joint sandwich variance. Both HCT fits condition on their
+three original group counts. Scores are centered within groups with the finite-sample factor
 \eqn{n_g/(n_g-1)}. These are full-sample parametric fits, not cross-fitted
 machine-learning inference. Regularity includes nonsingular estimating equations,
 appropriate moments, and no limiting probability at a clipping threshold.
@@ -83,13 +84,14 @@ these analyses, content or conclusions, which are the author's responsibility.
 \code{prepare_cgm_cohort} returns a data frame containing only the eight analysis
 columns listed above. For the study releases used in the manuscript, it has
 229 treated trial records, 213 internal controls and 273 external controls.
-The total analyzed sizes are \eqn{n_{\mathrm{HCT}}=715}{n_HCT = 715}
-and \eqn{n_{\mathrm{RCT}}=442}{n_RCT = 442}. The ECT analysis retains 228 treated
-records and all 273 external controls, giving \eqn{n_{\mathrm{ECT}}=501}{n_ECT = 501}.
-The trial counts used for standardization are 442 for HCT and RCT and 228 for ECT.
+The randomized analysis uses \eqn{n_{\mathrm{RCT}}=442}{n_RCT = 442} trial records.
+The ECT analysis retains 228 eligible treated records and all 273 external controls,
+giving \eqn{n_{\mathrm{ECT}}=501}{n_ECT = 501}. The two hybrid analyses use
+all \eqn{n_{\mathrm{HCT}}=715}{n_HCT = 715} records. The standardization counts
+are 442 for RCT, 228 for ECT, and 442 for both hybrid fits.
 
-\code{analyze_cgm} returns five rows in order ANOVA, ANCOVA, AIPW-R, AIPW-U,
-AIPW, with columns \code{design}, \code{estimator}, \code{estimate},
+\code{analyze_cgm} returns five rows in order ANOVA, ANCOVA, AIPW,
+AIPW-R, AIPW-U, with columns \code{design}, \code{estimator}, \code{estimate},
 \code{analytic_se}, \code{lower}, \code{upper}, and \code{variance_method}.
 Interval endpoints equal the estimate plus or minus
 \code{qnorm(0.975) * analytic_se}.

@@ -1,11 +1,11 @@
 # Six-month CGM worked example
 
-The installed package reproduces five comparisons of six-month change in HbA1c: RCT ANOVA, RCT ANCOVA, HCT AIPW-R, HCT AIPW-U, and ECT AIPW. All five use analytic uncertainty calculations.
+The installed package reproduces five comparisons of six-month change in HbA1c: RCT ANOVA and ANCOVA, ECT AIPW, HCT AIPW-R, and HCT AIPW-U. All five use analytic uncertainty calculations.
 
 ## Install directly from R
 Download the current source package from the project website and run the following commands in the download directory.
 ```r
-install.packages("UnifiedEIFHCT_0.2.2.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.2.3.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
@@ -32,7 +32,7 @@ print(results, row.names = FALSE, digits = 4)
 
 These commands work from any working directory. Each source can also be a path to its extracted study directory. No additional R scripts need to be sourced.
 
-The preparation function reads `tblAPtSummary.csv` and `tblALabHbA1c.csv` from the trial, and `VisitsLong.txt` and `Hba1cLong.txt` from the registry's `Registry - Longitudinal/Data Tables/` directory. It selects and constructs the cohort before fitting; the study records are not bundled with the software. The reported cohort contains 229 trial CGM participants, 213 internal controls, and 273 external controls: `n_HCT = 715` total records and `n_RCT = 442` randomized records. After ECT eligibility restrictions, 228 treated plus 273 external records give `n_ECT = 501`. These total analysis sizes differ from the trial counts used to standardize the contrast: 442 for HCT/RCT and 228 for ECT.
+The preparation function reads `tblAPtSummary.csv` and `tblALabHbA1c.csv` from the trial, and `VisitsLong.txt` and `Hba1cLong.txt` from the registry's `Registry - Longitudinal/Data Tables/` directory. It selects and constructs the cohort before fitting; the study records are not bundled with the software. The trial contributes `n_RCT = 442` randomized records (229 treated and 213 controls). ECT eligibility leaves 228 treated records and 273 external controls, giving `n_ECT = 501`. Both hybrid analyses use all `n_HCT = 715` records. Standardization uses 442 trial participants for RCT, 228 for ECT, and 442 for each hybrid analysis.
 
 ## Use an already prepared cohort
 
@@ -62,9 +62,9 @@ The seven result columns are `design`, `estimator`, `estimate`, `analytic_se`, `
 
 The ANOVA and ANCOVA intervals use HC2 regression standard errors. The HCT and ECT calculations use the joint sandwich for their fitted nuisance and target equations, center scores within their respective fixed groups, and apply each group's finite-sample factor `n_g / (n_g - 1)`. The `variance_method` column identifies the calculation for each row.
 
-ANOVA is the difference between trial-arm means; ANCOVA adjusts the treatment coefficient for the five covariates. AIPW-R pools eligible controls and uses variance ratio one, with source-probability bounds of 0.000001 and 0.999999. RCT and HCT standardize to all 442 retained trial profiles. AIPW-U fits separate linear outcome regressions in the three groups using baseline HbA1c, age, diabetes duration, sex, and pump use. Its source logistic regression uses the 440 registry-eligible trial records and 273 registry controls. Each control variance uses a log-link quasi-Gamma regression of leverage-adjusted squared residuals, with the original squares entering the estimating equation. The two trial profiles with HbA1c of at least 10% have internal share one. The nominal allocation probability 0.5 is a working assumption for the complete-record trial cohort.
+ANOVA is the difference between trial-arm means; ANCOVA adjusts the treatment coefficient for the five covariates. ECT standardizes to 228 eligible treated profiles and bounds its own source probability at 0.01 and 0.99. AIPW-R pools eligible controls and uses variance ratio one, with source-probability bounds of 0.000001 and 0.999999. RCT and HCT standardize to all 442 retained trial profiles. AIPW-U fits separate linear outcome regressions in the three groups using baseline HbA1c, age, diabetes duration, sex, and pump use. Its source logistic regression uses the 440 registry-eligible trial records and 273 registry controls. Each control variance uses a log-link quasi-Gamma regression of leverage-adjusted squared residuals, with the original squares entering the estimating equation. The two trial profiles with HbA1c of at least 10% have internal share one. The nominal allocation probability 0.5 is a working assumption for the complete-record trial cohort.
 
-ECT standardizes to 228 eligible treated profiles and bounds its own source probability at 0.01 and 0.99. The analytic standard errors describe the fitted procedures under their stated regularity and sampling assumptions. They do not remove model bias or establish control-mean transportability.
+The analytic standard errors describe the fitted procedures under their stated regularity and sampling assumptions. They do not remove model bias or establish control-mean transportability.
 
 ## Reproduce the reported results from aggregates
 
@@ -75,7 +75,7 @@ est <- read.csv(file.choose())  # select cgm-analytic-estimates.csv
 print(est, row.names = FALSE, digits = 4)
 ```
 
-The columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The five estimators appear in the order ANOVA, ANCOVA, AIPW-R, AIPW-U, and AIPW. Intervals use the original estimate plus or minus `qnorm(.975)` times its analytic standard error. Reading this file reproduces the reported summaries, not the calculation from patient records.
+The columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The five estimators appear in the order ANOVA, ANCOVA, AIPW, AIPW-R, and AIPW-U. Intervals use the original estimate plus or minus `qnorm(.975)` times its analytic standard error. Reading this file reproduces the reported summaries, not the calculation from patient records.
 
 ## Published JDRF comparisons
 

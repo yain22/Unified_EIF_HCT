@@ -22,10 +22,10 @@ for (setting in c("Common control means", "Different control means")) {
   external_comparison <- subset(d, A == 1 | R == 0)
 
   fits <- list(RCT = aipw_rct(randomized, strata = "x", fold = "fold", e = 0.5))
+  fits$ECT <- aipw_ect(external_comparison, strata = "x", fold = "fold")
   if (setting == "Common control means")
     fits[["HCT-R"]] <- aipw_r(d, strata = "x", fold = "fold", e = 0.5)
   fits[["HCT-U"]] <- aipw_u(d, strata = "x", fold = "fold", e = 0.5)
-  fits$ECT <- aipw_ect(external_comparison, strata = "x", fold = "fold")
 
   values <- do.call(rbind, lapply(fits, function(fit) fit$summary))
   results[[setting]] <- data.frame(setting = setting, estimator = names(fits),

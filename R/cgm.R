@@ -241,8 +241,8 @@ clinical_estimates <- function(d) {
   anova <- mean(d$Y[active]) - mean(d$Y[internal])
   ancova <- lm.fit(cbind(x[trial, , drop = FALSE], A = d$A[trial]), d$Y[trial])
   c(ANOVA = anova, ANCOVA = unname(ancova$coefficients["A"]),
-    "Augmented trial contrast" = augmented, "AIPW-R" = common,
-    "AIPW-U" = hct, AIPW = single_arm)
+    "Augmented trial contrast" = augmented, AIPW = single_arm,
+    "AIPW-R" = common, "AIPW-U" = hct)
 }
 
 
@@ -399,13 +399,13 @@ analytic_cgm <- function(d) {
                     drop(equations_e %*% adjustment_e)) / qe
   se_e <- fixed_se(influence_e, Re)
 
-  methods <- c("ANOVA", "ANCOVA", "AIPW-R", "AIPW-U", "AIPW")
-  result <- data.frame(design = c("RCT", "RCT", "HCT", "HCT", "ECT"),
+  methods <- c("ANOVA", "ANCOVA", "AIPW", "AIPW-R", "AIPW-U")
+  result <- data.frame(design = c("RCT", "RCT", "ECT", "HCT", "HCT"),
                        estimator = methods, estimate = unname(point[methods]),
-                       analytic_se = c(se_anova, se_ancova, se_r, se_u, se_e),
-                       variance_method = c("HC2", "HC2", "Joint sandwich: 3 fixed groups",
+                       analytic_se = c(se_anova, se_ancova, se_e, se_r, se_u),
+                       variance_method = c("HC2", "HC2", "Joint sandwich: 2 fixed eligible groups",
                                            "Joint sandwich: 3 fixed groups",
-                                           "Joint sandwich: 2 fixed eligible groups"))
+                                           "Joint sandwich: 3 fixed groups"))
   result$lower <- result$estimate - qnorm(.975) * result$analytic_se
   result$upper <- result$estimate + qnorm(.975) * result$analytic_se
   result[c("design", "estimator", "estimate", "analytic_se", "lower", "upper", "variance_method")]

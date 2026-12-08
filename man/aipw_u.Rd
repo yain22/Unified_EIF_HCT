@@ -1,14 +1,14 @@
 \name{aipw_u}
-\alias{aipw_u}
-\alias{aipw_r}
 \alias{aipw_rct}
 \alias{aipw_ect}
+\alias{aipw_r}
+\alias{aipw_u}
 \title{Estimate a trial-standardized contrast under three sampling designs}
 \usage{
 aipw_rct(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL)
+aipw_ect(data, nuisance = NULL, strata = NULL, fold = NULL)
 aipw_r(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL)
 aipw_u(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL)
-aipw_ect(data, nuisance = NULL, strata = NULL, fold = NULL)
 }
 \arguments{
   \item{data}{One row per participant. \code{Y} is the numeric outcome.
@@ -17,10 +17,10 @@ aipw_ect(data, nuisance = NULL, strata = NULL, fold = NULL)
   accepts trial rows only and does not require the \code{R} column. The ECT
   function requires \code{A == R}. External controls always have \code{A == 0}.}
   \item{nuisance}{Optional data frame of numeric predictions, in exactly the same row
-  order as \code{data}. RCT requires \code{e, m1, m10}.
+  order as \code{data}. RCT requires \code{e, m1, m10}. ECT requires \code{p, m0}.
   HCT-R requires \code{p, e, m1, mP, rho}, with the pooled conditional control
   mean \code{mP} and positive working variance ratio \code{rho}.
-  HCT-U requires \code{p, e, m1, m10, m0, v10, v0}. ECT requires \code{p, m0}.
+  HCT-U requires \code{p, e, m1, m10, m0, v10, v0}.
   Within the retained design, \code{p} denotes the trial membership
   probability given covariates and \code{e} the known trial randomization
   probability. \code{m1}, \code{m10}, and \code{m0} are the respective
@@ -53,30 +53,31 @@ Let \eqn{n_1}, \eqn{n_{1,0}}, and \eqn{n_0} be the treated trial,
 internal-control, and external-control counts after any eligibility restriction.
 The total analyzed sizes are
 \eqn{n_{\mathrm{RCT}}=n_1+n_{1,0}}{n_RCT = n_1 + n_10},
-\eqn{n_{\mathrm{HCT}}=n_1+n_{1,0}+n_0}{n_HCT = n_1 + n_10 + n_0}, and
-\eqn{n_{\mathrm{ECT}}=n_1+n_0}{n_ECT = n_1 + n_0}.
+\eqn{n_{\mathrm{ECT}}=n_1+n_0}{n_ECT = n_1 + n_0}, and
+\eqn{n_{\mathrm{HCT}}=n_1+n_{1,0}+n_0}{n_HCT = n_1 + n_10 + n_0}.
 The estimating-equation numerator is divided by the trial count:
-all \eqn{n_{\mathrm{RCT}}} records in RCT, \eqn{n_1+n_{1,0}} in HCT,
-and \eqn{n_1} in ECT. The empirical trial fraction is this count divided
+all \eqn{n_{\mathrm{RCT}}} records in RCT, \eqn{n_1} in ECT, and
+\eqn{n_1+n_{1,0}} in HCT. The empirical trial fraction is this count divided
 by the design's total size. It is already incorporated into \code{influence}.
 
 Write \eqn{E_R} for expectation over the trial covariates.
 RCT estimates \eqn{E_R(m_1-m_{1,0})}{E_R(m1 - m10)}.
+ECT estimates \eqn{E_R(m_1-m_0)}{E_R(m1 - m0)} under the single-arm trial
+and external control sampling law. The \code{p} predictions must represent this
+law when internal trial controls are removed. External control support is
+required throughout the ECT trial population.
 HCT-R assumes equal conditional means for internal and external controls on
 shared support, and estimates the trial effect using their common regression
 \code{mP}. The ratio \code{rho} gives internal variance divided by external
 variance. It may be specified (for example, one) or consistently estimated;
-efficient weighting requires the true ratio. The restricted score equals the
-unrestricted score evaluated at \code{m10 = m0 = mP}; it contains only
+efficient weighting requires the true ratio. With the same variance ratio,
+the restricted score equals the unrestricted score evaluated at
+\code{m10 = m0 = mP}. It contains only
 standardization and the three outcome-residual components. Unequal true control means violate this restriction; the
 restricted-model standard error then has no automatic trial-effect interpretation.
 HCT-U estimates
 \eqn{E_R[m_1-\lambda m_{1,0}-(1-\lambda)m_0]}{E_R[m1 - lambda*m10 - (1-lambda)*m0]}.
 See \code{\link{precision_share}} for the weight.
-ECT estimates \eqn{E_R(m_1-m_0)}{E_R(m1 - m0)} under the single-arm trial
-and external control sampling law. The \code{p} predictions must represent this
-law when internal trial controls are removed. External control support is
-required throughout the ECT trial population.
 If the two control means differ, the HCT-U and ECT contrasts can differ from
 the treatment effect in the trial population.
 
@@ -91,16 +92,16 @@ strictly positive.
 HCT and RCT require \code{0 < e < 1} on trial support.
 
 When \code{nuisance = NULL}, each held-out stratum is predicted from that
-stratum's other-fold records. RCT fits its two arm means. HCT-R pools the control
+stratum's other-fold records. RCT fits its two arm means. ECT fits its external
+control mean and its own two-group source proportion. HCT-R pools the control
 mean, retains separate control variances for their ratio, and fits the treated
 mean and HCT source proportion. HCT-U fits separate group means, separate
-sample control variances, and the HCT source proportion. ECT fits its external
-mean and its own two-group source proportion. The input must already
+sample control variances, and the HCT source proportion. The input must already
 be restricted to the chosen design, as in the example below.
 
-The convenience fit requires complete training cells: at least one treated
-record and two records in each control group for HCT, one record in each arm
-for RCT, and one treated trial record and one external control for ECT.
+Each RCT training cell requires one record in each arm. Each ECT cell requires
+one treated trial record and one external control. Both HCT fits require at
+least one treated record and two records in each control group.
 HCT sample control variances must be positive and finite; HCT-R also requires
 a positive finite ratio.
 Strata and folds cannot have missing values. These requirements apply to
@@ -148,11 +149,11 @@ data("hybrid_trial", package = "UnifiedEIFHCT")
 randomized <- subset(hybrid_trial, R == 1)
 external_comparison <- subset(hybrid_trial, A == 1 | R == 0)
 rct <- aipw_rct(randomized, strata = "x", fold = "fold", e = 0.5)
+ect <- aipw_ect(external_comparison, strata = "x", fold = "fold")
 hct_r <- aipw_r(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
 hct_u <- aipw_u(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
-ect <- aipw_ect(external_comparison, strata = "x", fold = "fold")
-rbind(RCT = rct$summary, "HCT-R" = hct_r$summary,
-      "HCT-U" = hct_u$summary, ECT = ect$summary)
+rbind(RCT = rct$summary, ECT = ect$summary,
+      "HCT-R" = hct_r$summary, "HCT-U" = hct_u$summary)
 
 # Supplied nuisance predictions remain supported.
 d <- data.frame(R = c(1, 1, 1, 1, 0, 0), A = c(1, 1, 0, 0, 0, 0),
@@ -161,9 +162,9 @@ eta <- data.frame(p = rep(2/3, 6), e = 0.5, m1 = 4, m10 = 3, m0 = 2,
                   v10 = 1, v0 = 1)
 common <- data.frame(p = eta$p, e = eta$e, m1 = eta$m1, mP = 2.5, rho = 1)
 aipw_rct(d[d$R == 1, ], eta[d$R == 1, ])$estimate
-aipw_r(d, common)$estimate
-aipw_u(d, eta)$estimate
 keep <- d$A == d$R
 aipw_ect(d[keep, ], data.frame(p = rep(0.5, 4), m0 = 2))$estimate
+aipw_r(d, common)$estimate
+aipw_u(d, eta)$estimate
 }
 \seealso{\code{\link{precision_share}}}

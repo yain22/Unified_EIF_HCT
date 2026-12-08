@@ -65,6 +65,26 @@ aipw_rct <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL
   finish_score(terms, rep(TRUE, nrow(data)))
 }
 
+aipw_ect <- function(data, nuisance = NULL, strata = NULL, fold = NULL) {
+  nuisance <- resolve_nuisance(data, nuisance, strata, fold, NULL, "ECT")
+  check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "m0"))
+  if (any(data$A != data$R))
+    stop("ECT requires treated trial records and untreated external controls.", call. = FALSE)
+  trial <- data$R == 1
+  p <- nuisance$p
+  check_source(p, trial)
+  if (any(p[trial] == 1))
+    stop("Every ECT trial profile needs external control support.", call. = FALSE)
+  if (any(!is.finite(nuisance$m0[p > 0])))
+    stop("ECT requires a finite external control mean on trial support.", call. = FALSE)
+  terms <- matrix(0, nrow(data), 2L, dimnames = list(NULL, c("trial", "external_control")))
+  terms[trial, 1L] <- data$Y[trial] - nuisance$m0[trial]
+  shared_external <- !trial & p > 0
+  terms[shared_external, 2L] <- -p[shared_external] / (1 - p[shared_external]) *
+    (data$Y[shared_external] - nuisance$m0[shared_external])
+  finish_score(terms, trial)
+}
+
 # Restricted common-control-mean score, with a positive working variance ratio.
 aipw_r <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) {
   nuisance <- resolve_nuisance(data, nuisance, strata, fold, e, "HCT-R")
@@ -139,24 +159,4 @@ aipw_u <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) 
     (residual_external^2 / nuisance$v0[external] - 1)
 
   finish_score(terms, trial, lambda)
-}
-
-aipw_ect <- function(data, nuisance = NULL, strata = NULL, fold = NULL) {
-  nuisance <- resolve_nuisance(data, nuisance, strata, fold, NULL, "ECT")
-  check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "m0"))
-  if (any(data$A != data$R))
-    stop("ECT requires treated trial records and untreated external controls.", call. = FALSE)
-  trial <- data$R == 1
-  p <- nuisance$p
-  check_source(p, trial)
-  if (any(p[trial] == 1))
-    stop("Every ECT trial profile needs external control support.", call. = FALSE)
-  if (any(!is.finite(nuisance$m0[p > 0])))
-    stop("ECT requires a finite external control mean on trial support.", call. = FALSE)
-  terms <- matrix(0, nrow(data), 2L, dimnames = list(NULL, c("trial", "external_control")))
-  terms[trial, 1L] <- data$Y[trial] - nuisance$m0[trial]
-  shared_external <- !trial & p > 0
-  terms[shared_external, 2L] <- -p[shared_external] / (1 - p[shared_external]) *
-    (data$Y[shared_external] - nuisance$m0[shared_external])
-  finish_score(terms, trial)
 }
