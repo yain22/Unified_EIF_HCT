@@ -22,7 +22,7 @@ standard deviation is 1 in the trial and \eqn{1.2+0.3x} externally.
 The realized counts are 1,080 treated trial, 995 internal controls and 1,925
 external controls. Thus the RCT subset has \eqn{n_{\mathrm{RCT}}=2075}{n_RCT = 2075}
 and the ECT subset has \eqn{n_{\mathrm{ECT}}=3005}{n_ECT = 3005} records.
-The HCT and RCT trial-standardization counts are 2,075; the ECT trial count is 1,080.}
+Trial-standardization counts are 2,075 for RCT, 1,080 for ECT, and 2,075 for both hybrid fits.}
 \examples{
 data("hybrid_trial")
 with(hybrid_trial, table(R, A))

@@ -7,11 +7,11 @@ d <- data.frame(R = c(1, 1, 1, 1, 0, 0), A = c(1, 1, 0, 0, 0, 0),
 fits <- data.frame(p = rep(2/3, 6), e = 0.5, m1 = 4, m10 = 3, m0 = 2,
                    v10 = 1, v0 = 1)
 rct <- aipw_rct(d[1:4, ], fits[1:4, ])
-hct <- aipw_u(d, fits)
 ect <- aipw_ect(d[c(1, 2, 5, 6), ], data.frame(p = rep(0.5, 4), m0 = 2))
-stopifnot(near(rct$estimate, 1), near(hct$estimate, 1.5), near(ect$estimate, 2),
+hct <- aipw_u(d, fits)
+stopifnot(near(rct$estimate, 1), near(ect$estimate, 2), near(hct$estimate, 1.5),
           near(hct$lambda, rep(0.5, 6)))
-for (result in list(rct, hct, ect)) {
+for (result in list(rct, ect, hct)) {
   phi <- result$influence
   stopifnot(abs(mean(phi)) < 1e-14, near(phi, rowSums(result$components)),
             near(result$se, sd(phi) / sqrt(length(phi))))

@@ -15,8 +15,8 @@ if (length(args) == 0L) {
   values <- setNames(fit$estimate, fit$estimator)
   covariance <- attr(fit, "bootstrap_covariance")
 }
-first <- c("ANCOVA", "AIPW-U", "AIPW-U", "AIPW")
-second <- c("ANOVA", "Augmented trial contrast", "AIPW-R", "Augmented trial contrast")
+first <- c("ANCOVA", "AIPW", "AIPW-U", "AIPW-U")
+second <- c("ANOVA", "Augmented trial contrast", "Augmented trial contrast", "AIPW-R")
 variance <- diag(covariance)
 difference <- unname(values[first] - values[second])
 paired_covariance <- covariance[cbind(match(first, rownames(covariance)),
@@ -27,4 +27,3 @@ stopifnot(all(is.finite(c(difference, se))))
 table <- data.frame(first, second, difference, paired_se = se,
                     lower = difference - half_width, upper = difference + half_width)
 print(table, row.names = FALSE, digits = 5)
-

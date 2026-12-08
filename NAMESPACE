@@ -1,7 +1,7 @@
 export(aipw_rct)
+export(aipw_ect)
 export(aipw_r)
 export(aipw_u)
-export(aipw_ect)
 export(precision_share)
 export(prepare_cgm_cohort)
 export(analyze_cgm)

@@ -118,8 +118,8 @@ clinical_estimates <- function(d) {
   anova <- mean(d$Y[active]) - mean(d$Y[internal])
   ancova <- lm.fit(cbind(x[trial, , drop = FALSE], A = d$A[trial]), d$Y[trial])
   c(ANOVA = anova, ANCOVA = unname(ancova$coefficients["A"]),
-    "Augmented trial contrast" = augmented,
-    "AIPW-R" = common, "AIPW-U" = hct, AIPW = single_arm)
+    "Augmented trial contrast" = augmented, AIPW = single_arm,
+    "AIPW-R" = common, "AIPW-U" = hct)
 }
 
 refit_cgm <- function(d, B = NULL, return_covariance = FALSE) {
@@ -132,7 +132,7 @@ refit_cgm <- function(d, B = NULL, return_covariance = FALSE) {
   if (length(B) != 1L || !is.finite(B) || B != floor(B) || !(B == 0 || B >= 2))
     stop("Use 0 or an integer of at least 2 for the number of bootstrap samples.")
   estimate <- clinical_estimates(d)
-  result <- data.frame(design = c("RCT", "RCT", "RCT", "HCT", "HCT", "ECT"),
+  result <- data.frame(design = c("RCT", "RCT", "RCT", "ECT", "HCT", "HCT"),
                        estimator = names(estimate), estimate = unname(estimate))
   if (!B) return(result)
   group <- factor(ifelse(d$R == 0, "E", ifelse(d$A == 1, "T", "C")),
