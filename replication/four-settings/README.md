@@ -1,6 +1,6 @@
 # Four-estimator simulation
 
-This experiment generates 500 independent datasets at each generated hybrid sample size `n_HCT = 500, 1000`. Each dataset is analyzed by HCT-R, HCT-U, RCT, and ECT using the installed package. All four population contrasts equal one outcome unit. The script generates fresh data and nuisance fits; it does not read precomputed results. Only aggregate tables are saved.
+This experiment generates 500 independent datasets at each generated hybrid sample size `n_HCT = 500, 1000`. Each dataset is analyzed by RCT, HCT-R, HCT-U, and ECT using the installed package. All four population contrasts equal one outcome unit. The script generates fresh data and nuisance fits; it does not read precomputed results. Only aggregate tables are saved.
 
 ## Run
 
@@ -12,7 +12,7 @@ result <- simulate_four_settings(output = "four-settings-results")
 result$results
 ```
 
-The default experiment uses 500 repetitions at each generated hybrid sample size (500 and 1,000), with seed `20261206`. Running `Rscript replication/four-settings/simulation.R` from the project root writes the two CSV files beside the script. The code uses Mersenne-Twister with Inversion normal draws and Rejection sampling. Package version 0.2.1 reproduces the archived results from version 0.2.0 in R 4.5.1. All 1,000 datasets yielded estimates and intervals for all four settings.
+The default experiment uses 500 repetitions at each generated hybrid sample size (500 and 1,000), with seed `20261206`. Running `Rscript replication/four-settings/simulation.R` from the project root writes the two CSV files beside the script. The code uses Mersenne-Twister with Inversion normal draws and Rejection sampling. Package version 0.2.2 reproduces the archived results from version 0.2.0 in R 4.5.1. All 1,000 datasets yielded estimates and intervals for all four settings.
 
 ## Data and fitted nuisances
 
@@ -38,13 +38,13 @@ Write `n_1`, `n_{1,0}`, and `n_0` for the realized trial-treated, internal-contr
 
 | Generated n_HCT | Estimator | Bias | RMSE | Coverage (covered/500) | Coverage MCSE | Mean width |
 | ---: | :--- | ---: | ---: | :--- | ---: | ---: |
+| 500 | RCT | -0.00818 | 0.12825 | 0.946 (473/500) | 0.01011 | 0.49530 |
 | 500 | HCT-R | -0.00886 | 0.11455 | 0.940 (470/500) | 0.01062 | 0.42830 |
 | 500 | HCT-U | -0.00951 | 0.11903 | 0.934 (467/500) | 0.01110 | 0.43492 |
-| 500 | RCT | -0.00818 | 0.12825 | 0.946 (473/500) | 0.01011 | 0.49530 |
 | 500 | ECT | -0.01119 | 0.13640 | 0.934 (467/500) | 0.01110 | 0.49837 |
+| 1000 | RCT | -0.00735 | 0.09186 | 0.952 (476/500) | 0.00956 | 0.34708 |
 | 1000 | HCT-R | -0.00841 | 0.07958 | 0.940 (470/500) | 0.01062 | 0.29990 |
 | 1000 | HCT-U | -0.00831 | 0.08058 | 0.952 (476/500) | 0.00956 | 0.30205 |
-| 1000 | RCT | -0.00735 | 0.09186 | 0.952 (476/500) | 0.00956 | 0.34708 |
 | 1000 | ECT | -0.00919 | 0.09022 | 0.942 (471/500) | 0.01045 | 0.34620 |
 
 There were 500 successful fits and zero failures in every row (4,000 fits across 1,000 datasets). The coverage Monte Carlo SEs are about 0.01, so small differences between coverage estimates should not be overinterpreted.

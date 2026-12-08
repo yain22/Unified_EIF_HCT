@@ -1,6 +1,6 @@
 # Six-month CGM worked example
 
-The installed package reproduces five comparisons of six-month change in HbA1c: RCT ANOVA, RCT ANCOVA, HCT AIPW-U, HCT AIPW-R, and ECT AIPW. All five use analytic uncertainty calculations.
+The installed package reproduces five comparisons of six-month change in HbA1c: RCT ANOVA, RCT ANCOVA, HCT AIPW-R, HCT AIPW-U, and ECT AIPW. All five use analytic uncertainty calculations.
 
 ## Install directly from R
 
@@ -63,9 +63,9 @@ The seven result columns are `design`, `estimator`, `estimate`, `analytic_se`, `
 
 The ANOVA and ANCOVA intervals use HC2 regression standard errors. The HCT and ECT calculations use the joint sandwich for their fitted nuisance and target equations, center scores within their respective fixed groups, and apply each group's finite-sample factor `n_g / (n_g - 1)`. The `variance_method` column identifies the calculation for each row.
 
-RCT and HCT standardize to all 442 retained trial profiles. AIPW-U fits separate linear outcome regressions in the three groups using baseline HbA1c, age, diabetes duration, sex, and pump use. Its source logistic regression uses the 440 registry-eligible trial records and 273 registry controls. Each control variance uses a log-link quasi-Gamma regression of leverage-adjusted squared residuals, with the original squares entering the estimating equation. The two trial profiles with HbA1c of at least 10% have internal share one. The nominal allocation probability 0.5 is a working assumption for the complete-record trial cohort.
+ANOVA is the difference between trial-arm means; ANCOVA adjusts the treatment coefficient for the five covariates. AIPW-R pools eligible controls and uses variance ratio one, with source-probability bounds of 0.000001 and 0.999999. RCT and HCT standardize to all 442 retained trial profiles. AIPW-U fits separate linear outcome regressions in the three groups using baseline HbA1c, age, diabetes duration, sex, and pump use. Its source logistic regression uses the 440 registry-eligible trial records and 273 registry controls. Each control variance uses a log-link quasi-Gamma regression of leverage-adjusted squared residuals, with the original squares entering the estimating equation. The two trial profiles with HbA1c of at least 10% have internal share one. The nominal allocation probability 0.5 is a working assumption for the complete-record trial cohort.
 
-AIPW-R pools eligible controls and uses variance ratio one, with source-probability bounds of 0.000001 and 0.999999. ECT standardizes to 228 eligible treated profiles and bounds its own source probability at 0.01 and 0.99. ANOVA is the difference between trial-arm means; ANCOVA adjusts the treatment coefficient for the five covariates. The analytic standard errors describe the fitted procedures under their stated regularity and sampling assumptions. They do not remove model bias or establish control-mean transportability.
+ECT standardizes to 228 eligible treated profiles and bounds its own source probability at 0.01 and 0.99. The analytic standard errors describe the fitted procedures under their stated regularity and sampling assumptions. They do not remove model bias or establish control-mean transportability.
 
 ## Reproduce the reported results from aggregates
 
@@ -76,7 +76,7 @@ est <- read.csv(file.choose())  # select cgm-analytic-estimates.csv
 print(est, row.names = FALSE, digits = 4)
 ```
 
-The columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The five estimators appear in the order ANOVA, ANCOVA, AIPW-U, AIPW-R, and AIPW. Intervals use the original estimate plus or minus `qnorm(.975)` times its analytic standard error. Reading this file reproduces the reported summaries, not the calculation from patient records.
+The columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The five estimators appear in the order ANOVA, ANCOVA, AIPW-R, AIPW-U, and AIPW. Intervals use the original estimate plus or minus `qnorm(.975)` times its analytic standard error. Reading this file reproduces the reported summaries, not the calculation from patient records.
 
 ## Published JDRF comparisons
 

@@ -5,7 +5,7 @@ library(UnifiedEIFHCT)
 simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
                                   seed = 20261206L, output = ".") {
   set.seed(seed, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
-  methods <- c("HCT-R", "HCT-U", "RCT", "ECT")
+  methods <- c("RCT", "HCT-R", "HCT-U", "ECT")
   critical <- qnorm(.975)
   summaries <- counts <- vector("list", length(sizes))
 
@@ -26,9 +26,9 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
       trial <- subset(d, R == 1)
       external_comparison <- subset(d, A == 1 | R == 0)
       fits <- list(
+        RCT = aipw_rct(trial, strata = "x", fold = "fold", e = 0.5),
         "HCT-R" = aipw_r(d, strata = "x", fold = "fold", e = 0.5),
         "HCT-U" = aipw_u(d, strata = "x", fold = "fold", e = 0.5),
-        RCT = aipw_rct(trial, strata = "x", fold = "fold", e = 0.5),
         ECT = aipw_ect(external_comparison, strata = "x", fold = "fold")
       )
       estimates[b, ] <- vapply(fits, function(fit) fit$estimate, numeric(1))
@@ -46,7 +46,7 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
       bias = colMeans(error), rmse = sqrt(colMeans(error^2)),
       coverage, coverage_mcse = sqrt(coverage * (1 - coverage) / reps),
       mean_width = colMeans(2 * critical * ses),
-      mean_n_analyzed = c(N, N, mean(group_n[, 1] + group_n[, 2]),
+      mean_n_analyzed = c(mean(group_n[, 1] + group_n[, 2]), N, N,
                           mean(group_n[, 1] + group_n[, 3])),
       mean_n_trial = c(rep(mean(group_n[, 1] + group_n[, 2]), 3L), mean(group_n[, 1])),
       row.names = NULL)
