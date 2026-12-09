@@ -65,3 +65,17 @@ The totals below sum counts across all 500 replications at each generated `n_HCT
 | 1000 | External control | 243417 | 486.834 | 437–539 |
 | 1000 | n_RCT / HCT trial count | 256583 | 513.166 | 461–563 |
 | 1000 | n_ECT | 371777 | 743.554 | 702–778 |
+
+## Allocation and external control mean
+
+Run the second experiment from the extracted archive root after installing the same package:
+
+~~~sh
+Rscript replication/four-settings/allocation-simulation.R
+~~~
+
+The script writes the 32 rows of `allocation-results.csv` beside the script. Each enrollment setting uses 1,000 independent repetitions. Expected enrollment is 500 randomized participants and either 1,000 or 2,000 external controls (seeds `20261209` and `20261210`, respectively). For each of the 1,500 or 2,500 records, source membership is sampled independently with trial probability `500 / n_HCT`. Conditional on source, the binary covariate follows the distribution from the original experiment. Observed trial and external group counts fluctuate across repetitions.
+
+Within each repetition, the four combinations of allocation and mean shift share baseline covariates, source membership, allocation uniforms, outcome noise, and two folds. Treatment-to-control allocations are 1:1 and 2:1. The external control mean is either unchanged or lowered by 0.5 at both covariate levels. The trial means and all variances follow the original experiment.
+
+The trial effect is 1 throughout. For a decrement `d`, the ECT statistical target is `1 + d` and the HCT-U statistical target is `1 + d * mean_external_share`. The script uses Bayes' rule to calculate the trial participation probability at each covariate level for each enrollment setting. It then averages the external precision share over the two levels using their probabilities among trial participants. Coverage, bias, and RMSE use the reference printed in each row. HCT-R always uses the trial effect as its reference, and the CSV flags violation of its common-mean assumption when `d = 0.5`. A separate column reports coverage of the trial effect for every estimator. An unusable fit stops the run.
