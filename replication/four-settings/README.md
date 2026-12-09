@@ -68,7 +68,17 @@ The totals below sum counts across all 500 replications at each generated `n_HCT
 
 ## Allocation and external control mean
 
-Run the second experiment from the extracted archive root after installing the same package:
+All four enrollment settings use treatment-to-control allocations of 1:1 and 2:1. The external control mean is either unchanged or lowered by 0.5 at both covariate levels. The trial means, covariate distributions within source, and conditional outcome variances are shared across settings. Run both R scripts from the extracted archive root after installing the package.
+
+### Original enrollment
+
+~~~sh
+Rscript replication/four-settings/original-allocation-simulation.R
+~~~
+
+At generated totals of 500 and 1,000, the original source probability is `plogis(0.3 - 0.5*x)`. Each total uses 500 independent repetitions with the original random-number stream (seed `20261206`). Each repetition shares the same patients, allocation uniforms, outcome noise, and two folds across both ratios and mean shifts. A participant assigned to treatment at 1:1 remains assigned to treatment at 2:1. The 1:1 equal-mean cells reproduce the original experiment. `original-allocation-results.csv` contains 32 estimator rows. `original-allocation-sample-counts.csv` gives group counts for each total and allocation. Both mean shifts use the same counts.
+
+### Expanded external enrollment
 
 ~~~sh
 Rscript replication/four-settings/allocation-simulation.R
@@ -76,6 +86,8 @@ Rscript replication/four-settings/allocation-simulation.R
 
 The script writes the 32 rows of `allocation-results.csv` beside the script. Each enrollment setting uses 1,000 independent repetitions. Expected enrollment is 500 randomized participants and either 1,000 or 2,000 external controls (seeds `20261209` and `20261210`, respectively). For each of the 1,500 or 2,500 records, source membership is sampled independently with trial probability `500 / n_HCT`. Conditional on source, the binary covariate follows the distribution from the original experiment. Observed trial and external group counts fluctuate across repetitions.
 
-Within each repetition, the four combinations of allocation and mean shift share baseline covariates, source membership, allocation uniforms, outcome noise, and two folds. Treatment-to-control allocations are 1:1 and 2:1. The external control mean is either unchanged or lowered by 0.5 at both covariate levels. The trial means and all variances follow the original experiment.
+Within each repetition, the four combinations of allocation and mean shift share baseline covariates, source membership, allocation uniforms, outcome noise, and two folds.
 
-The trial effect is 1 throughout. For a decrement `d`, the ECT statistical target is `1 + d` and the HCT-U statistical target is `1 + d * mean_external_share`. The script uses Bayes' rule to calculate the trial participation probability at each covariate level for each enrollment setting. It then averages the external precision share over the two levels using their probabilities among trial participants. Coverage, bias, and RMSE use the reference printed in each row. HCT-R always uses the trial effect as its reference, and the CSV flags violation of its common-mean assumption when `d = 0.5`. A separate column reports coverage of the trial effect for every estimator. An unusable fit stops the run.
+### Interval targets
+
+The trial effect is 1 throughout. For a decrement `d`, the ECT statistical target is `1 + d` and the HCT-U statistical target is `1 + d * mean_external_share`. Both scripts average the external precision share over the two covariate levels using their probabilities among trial participants. For expanded external enrollment, Bayes' rule gives the trial participation probability at each covariate level. Coverage, bias, and RMSE use the reference printed in each row. HCT-R always uses the trial effect as its reference, and both results files flag violation of its common-mean assumption when `d = 0.5`. A separate column reports coverage of the trial effect for every estimator. An unusable fit stops the run.
