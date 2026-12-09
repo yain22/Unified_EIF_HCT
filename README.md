@@ -4,18 +4,30 @@
 
 **UnifiedEIFHCT** is an R package for randomized controlled trials (RCTs), externally controlled single-arm trials (ECTs), and hybrid randomized controlled trials (HCTs). Its hybrid estimator, AIPW-U, allows randomized and external controls with the same baseline characteristics to have different mean outcomes. It estimates the treatment contrast defined by their precision-weighted control mean.
 
-The **Website** link in the repository's About panel opens the illustrated methods guide. To use R directly, start with the [four-estimator quickstart](#four-estimator-quickstart) or [refit the CGM analysis](#clinical-application).
+This repository accompanies *A Review of a Unified Semiparametric Framework for Randomized, Externally Controlled, and Hybrid Trials*, prepared for *Statistics in Medicine*. [Explore the illustrated guide](https://yain22.github.io/Unified_EIF_HCT/#lessons) · [Fit four estimators in R](#four-estimator-quickstart) · [Reproduce the review](#reproduce-the-sim-review).
+
+## Interactive lessons
+
+| Question | Explore in the browser | Reproduce in R |
+| --- | --- | --- |
+| How does adjustment change the randomized comparison? | [RCT ANOVA and ANCOVA](https://yain22.github.io/Unified_EIF_HCT/lessons/designs/rct.html) | [Randomized comparison](docs/lessons/designs/examples/rct.R) |
+| Who supplies the control outcomes in a single-arm trial? | [ECT comparison and source odds](https://yain22.github.io/Unified_EIF_HCT/lessons/designs/ect.html) | [External comparison](docs/lessons/designs/examples/ect.R) |
+| How do the control means and variances affect borrowing? | [HCT-R and HCT-U side by side](https://yain22.github.io/Unified_EIF_HCT/lessons/designs/hct.html) | [Hybrid borrowing](docs/lessons/designs/examples/hct.R) |
+| How do the target and its uncertainty change across models? | [Four observed-data models](https://yain22.github.io/Unified_EIF_HCT/lessons/eif/eif-models.html) · [Efficiency bounds](https://yain22.github.io/Unified_EIF_HCT/lessons/eif/efficiency-bounds.html) · [Check an influence function](https://yain22.github.io/Unified_EIF_HCT/lessons/eif/eif-lab.html) | [Model reductions](docs/lessons/eif/examples/model-reductions.R) · [Bounds](docs/lessons/eif/examples/efficiency-bounds.R) |
+| What happens to power and false-positive rates at a planned enrollment? | [Planning calculator](https://yain22.github.io/Unified_EIF_HCT/lessons/planning/design-lab.html) · [Protocol-to-analysis walkthrough](https://yain22.github.io/Unified_EIF_HCT/lessons/planning/trial-workflow.html) | [Fixed-weight planning calculation](docs/lessons/planning/planning.Rmd) |
+
+These lessons adapt teaching materials from the [companion project on prospective causal-gap sensitivity analysis](https://github.com/yain22/Unified_Semiparametric_HCT). The planning calculator illustrates a prespecified borrowing weight. The simulations below evaluate the review's estimators.
 
 ## Installation
 
-Download the [R source package](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz). From the directory containing the file, run:
+Download the [R source package](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz). From the directory containing the file, run:
 
 ```r
-install.packages("UnifiedEIFHCT_0.2.3.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.2.4.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
-Earlier source packages are available for [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
+Earlier source packages are available for [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
 ## Four-estimator quickstart
 
@@ -37,9 +49,17 @@ round(rbind(RCT = rct$summary, ECT = ect$summary,
 
 The four summaries give estimates, influence-function standard errors and 95% Wald limits. Each nuisance fit uses the other fold at the same baseline covariate value. For continuous covariates, supply fitted nuisance predictions as described below. The same [simulated trial data](docs/downloads/hybrid-trial.csv) are available as a CSV.
 
-To repeat the four-way comparison on freshly simulated datasets, see the [simulation script and results](replication/four-settings/README.md).
+## Reproduce the SIM review
 
-For the fixed-target HCT-U study with unequal control means, see the [replication script and published aggregates](replication/simulation/README.md). Its randomized enrollments of 250 and 500 correspond to hybrid totals of 750 and 1500.
+| Where in the review | Code and results |
+| --- | --- |
+| Section 6.1 · Precision and interval coverage | [Four-estimator simulations](replication/four-settings/README.md) |
+| Section 6.2 · Worked example | [Four estimators on the same simulated records](#four-estimator-quickstart) |
+| Supporting Information S3.1 · Four-estimator comparison | [Simulation settings, allocation experiments and aggregate results](replication/four-settings/README.md) |
+| S3.2 · Covariate adjustment in the RCT | [ANOVA and ANCOVA simulation](replication/four-settings/rct-adjustment.R) · [Results](replication/four-settings/rct-adjustment-results.csv) |
+| S3.3 · Double robustness in ECT and HCT-R | [Nuisance-model experiments](replication/four-settings/double-robustness.R) · [Results](replication/four-settings/double-robustness-results.csv) |
+| S3.4 · Coverage and local robustness in HCT-U | [Fixed-target coverage](replication/simulation/README.md) · [Local robustness experiment](replication/four-settings/local-robustness.R) · [Local robustness results](replication/four-settings/local-robustness-results.csv) |
+| Clinical application · Continuous glucose monitoring | [Cohorts and refitting instructions](replication/clinical/README.md) · [Five estimates and intervals](replication/clinical/cgm-analytic-estimates.csv) · [Reference-allocation sensitivity](replication/clinical/allocation-sensitivity.R) |
 
 ## Clinical application
 
@@ -102,10 +122,16 @@ For your own records, pass an outcome data frame and a nuisance-prediction data 
 | `aipw_r(data, nuisance)` | `p, e, m1, mP, rho` |
 | `aipw_u(data, nuisance)` | `p, e, m1, m10, m0, v10, v0` |
 
-Here `p` is trial membership under the analyzed design. ECT refits it in the two-group sample. The variable `e` is known randomization, and `mP` is the common control mean for HCT-R. Its positive `rho` is internal divided by external control variance; set it to one only as an explicit working choice. HCT-U fits the control means and variances separately. Each function returns `estimate`, `se`, `summary`, `influence`, and `components`; the hybrid functions also return `lambda`. When supplying predictions, fit the nuisance regressions before calling the estimators. Cross-fitting alone does not establish their rates, positivity, model assumptions, or interval coverage; fixed group counts require a corresponding design-specific variance calculation.
+In the ECT interface, `p` and `m0` denote the review's $p_E(x)$ and $m_{0,E}(x)$ under the two-group ECT law. In the randomized designs, `e` is the protocol allocation probability. In the clinical HCT analysis the reported fits use a reference allocation of 0.5.
+
+For **HCT-R**, `mP` is the common conditional control mean on shared support. The SIM application fits an internal and an external control variance around this mean and supplies their ratio $r(x)=v_{1,0}(x)/v_0(x)$ as `rho`. The ratio determines how efficiently the two sources estimate the common mean.
+
+For **HCT-U**, the estimator uses separate means and both variances. The same variance ratio enters the internal share $\lambda(x)$. The two variances also enter separate corrections for estimating that share. The causal gap (statistical target minus trial effect) is $\mathbb{E}_R[(1-\lambda)(m_{1,0}-m_0)]$, with zero contribution at trial-only profiles.
+
+Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both hybrid functions also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
 
 ## Checking the implementation
 
-Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.3.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.4.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
-The circle and square in the project mark denote the two conditional control means. The diamond locates their precision-weighted average.
+The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.

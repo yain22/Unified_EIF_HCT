@@ -1,0 +1,4 @@
+trial,followup_weeks,design,endpoint,estimate,lower,upper,digits,doi
+DIAMOND,24,parallel,Adjusted difference in HbA1c change from baseline,-0.6,-0.8,-0.3,1,10.1001/jama.2016.19975
+GOLD,26,crossover,Difference in HbA1c at the end of each treatment period,-0.43,-0.57,-0.29,2,10.1001/jama.2016.19976
+CITY,26,parallel,Adjusted difference in HbA1c change from baseline,-0.37,-0.66,-0.08,2,10.1001/jama.2020.6940

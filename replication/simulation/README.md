@@ -1,23 +1,20 @@
-# AIPW-U at a fixed hybrid contrast
+# Fixed-count AIPW-U experiment
 
-Run the following commands from the software root. All scripts use base R and the estimator source provided in this project.
+Run these commands from the software root using base R.
 
-- `Rscript replication/simulation/table.R` reproduces the manuscript table using the fitted AIPW-U rows in `fixed-target-aggregates.csv`.
-- `Rscript replication/simulation/refit.R 2` simulates two patient datasets at each enrollment and fits AIPW-U. Increase the argument to 5000 to reproduce the full experiment. The script prints the results for the requested repetitions.
+- `Rscript replication/simulation/table.R` prints all six scenarios of the fixed-target table in the Supporting Information using the supplied aggregates.
+- `Rscript replication/simulation/refit.R 5000` refits the two original scenarios. `fixed-target-aggregates.csv` preserves their original aggregates. The table uses the rows marked `Estimated`.
+- `Rscript replication/simulation/refit.R 1000 additional 6` refits the four additional scenarios with six workers and writes `fixed-target-additional.csv`. Omitting the worker argument runs sequentially. A smaller repetition count prints a short run without overwriting the published aggregates.
 
-The randomized enrollment is `n_RCT = n_1 + n_{1,0}`; the hybrid total is `n_HCT = n_1 + n_{1,0} + n_0`. Here `n_1` counts treated trial participants, `n_{1,0}` internal controls, and `n_0` external controls. Both printed outputs include `n_RCT` and `n_HCT`.
+| Randomized enrollment | External controls | Treatment to control | Treatment group | Internal controls | Repetitions | Seed base |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 250 | 500 | 1:1 | 125 | 125 | 1,000 | 52661004 |
+| 250 | 500 | 2:1 | 167 | 83 | 5,000 | 52461004 |
+| 500 | 1,000 | 1:1 | 250 | 250 | 1,000 | 52761004 |
+| 500 | 1,000 | 2:1 | 333 | 167 | 5,000 | 52561004 |
+| 500 | 2,000 | 1:1 | 250 | 250 | 1,000 | 52861004 |
+| 500 | 2,000 | 2:1 | 333 | 167 | 1,000 | 52961004 |
 
-| n_RCT | n_HCT | n_1 | n_{1,0} | n_0 |
-| ---: | ---: | ---: | ---: | ---: |
-| 250 | 750 | 167 | 83 | 500 |
-| 500 | 1500 | 333 | 167 | 1000 |
+All group counts are fixed. Repetition \(b\) uses the seed base plus \(b\). The ten independent standard normal baseline covariates have the same law in all groups. The treatment and internal control means are \(f(x)=0.5+0.6\sum_{j=1}^5 x_j/\sqrt{5}+0.25\sum_{j=1}^5 x_j^2/\sqrt{5}\). The external control mean is \(f(x)-a-x_1\). The three conditional variances are \(1,\exp(0.4x_1),\exp(-0.4x_1)\), respectively. With \(h(z)=n_0\exp(0.8z)/[n_{1,0}+n_0\exp(0.8z)]\), the intercept solves \(E[h(Z)(a+Z)]=0.15\) for standard normal \(Z\). Every scenario therefore has HCT-U target 0.15 and trial effect zero.
 
-The estimating-equation numerator uses all `n_HCT` records and is divided by `n_RCT`, the number supplying the trial covariate distribution. The joint sandwich uses all three independent groups and conditions on their displayed counts.
-
-For each group the ten independent covariates are standard normal. The treated and internal control means equal `f(x) = .5 + .6/sqrt(5) * sum(x[1:5]) + .25/sqrt(5) * sum(x[1:5]^2)`. The external mean is `f(x) - a - x[1]`. Conditional on the covariates, Gaussian outcomes have variances 1, `exp(.4*x[1])`, and `exp(-.4*x[1])` in treated, internal control, and external control patients. The counts are (167, 83, 500) and (333, 167, 1000). The internal share is `lambda = n_internal / (n_internal + n_external * exp(.8*x[1]))`. For each enrollment the intercept solves `E[(1-lambda)*(a+X[1])] = .15`. The solutions are .057049433 and .056680859. The hybrid target is .15 at both enrollments, and the trial treatment effect is zero.
-
-Repetition `b = 1, ..., 5000` uses seed `52461004 + b` at 250 randomized patients and `52561004 + b` at 500. AIPW-U uses group-specific outcome regressions on ten linear and ten squared terms, a logistic source model on the ten covariates, and separate log-link quasi-Gamma variance regressions for the two control groups on the first covariate. The variance response is the squared residual divided by one minus its leverage. All fits use the full eligible sample. The standard error uses the joint sandwich for the nuisance parameters and hybrid contrast, centered within the three fixed groups.
-
-Each row of the supplied aggregates summarizes 5,000 datasets. The table script subtracts .15 from the mean estimate to obtain bias, takes the square root of the empirical variance to obtain the empirical SD, and divides the average interval width by twice the .975 standard normal quantile to obtain the average estimated SE. Coverage is the number of intervals containing .15 divided by 5,000.
-
-The original aggregate file also retains two generating-function benchmark rows for provenance. They are excluded from the manuscript table and the current refitting script.
+Separate linear regressions include all ten covariates and their squares for each group mean. The logistic source model uses all ten linear terms. The two log-link variance regressions use an intercept and the first covariate, with squared residuals divided by one minus leverage as responses. AIPW-U and its nuisance regressions use the full sample. Its joint sandwich standard error centers the estimating functions separately within each fixed group. Coverage uses a two-sided 95% Wald interval for the calibrated target. The table gives coverage as a percentage and its Monte Carlo standard error in percentage points.

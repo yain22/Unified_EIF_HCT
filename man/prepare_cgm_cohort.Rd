@@ -54,9 +54,13 @@ The functions do not save analysis records or results.
 replication scripts. The three outcome means are fitted separately by linear
 regression on baseline HbA1c, age, diabetes duration, sex and pump use.
 ECT uses the eligible treated trial participants and external controls. Its fitted
-source probabilities are clipped to [0.01, 0.99]. HCT-R pools eligible controls,
-uses a working variance ratio of one, and clips source probabilities to
-[0.000001, 0.999999].
+source probabilities are clipped to [0.01, 0.99]. HCT-R fits a common mean to
+eligible controls. Each source has its own log-link quasi-Gamma regression of
+HC2-adjusted squared residuals from that common mean on the five baseline
+covariates. The HC2 leverages come from the pooled mean fit. The ratio of the
+internal to the external fitted variance supplies the weight at each eligible
+profile, together with the allocation and source probabilities. The fitted
+source probabilities are clipped to [0.000001, 0.999999].
 HCT-U fits trial membership on registry-eligible profiles and separate log-link
 quasi-Gamma variance regressions using HC2-adjusted squared training residuals.
 Its target equation uses the raw squared residuals. Trial-only profiles use

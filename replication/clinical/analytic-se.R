@@ -118,24 +118,51 @@ analytic_cgm <- function(d) {
   influence_u <- fitted_u$influence - drop(equations %*% adjustment_u) / q
   se_u <- fixed_se(influence_u, group)
 
-  # Common-control fit: differentiate the actual clipped source probabilities.
+  # Restricted fit with source-specific variance regressions about the common mean.
   pr <- p
   pr[shared] <- pmin(1 - 1e-6, pmax(1e-6, p[shared]))
   dp <- shared * p * (1 - p) * (p > 1e-6 & p < 1 - 1e-6)
   mP <- means$bC
   mP[shared] <- means$bP[shared]
   rP <- y - mP
-  control_weight <- (1 - d$A) * pr / (1 - e * pr)
+  shared_C <- C * shared
+  xp <- x[rows$bP, , drop = FALSE]
+  v_internal <- v_external <- rep(1, N)
+  xs <- x[shared, , drop = FALSE]
+  v_internal[shared] <- fit_variance(xp, fits$bP, xs, C[rows$bP] == 1)
+  v_external[shared] <- fit_variance(xp, fits$bP, xs, E[rows$bP] == 1)
+  ratio <- v_internal / v_external
+  den <- a * pr + (1 - pr) * ratio
+  source_factor <- C + E * ratio
+  control_weight <- pr * source_factor / den
   numerator_r <- R * (means$bT - mP) + T / e * rT - control_weight * rP
-  gradient_r <- list(bT = R - T / e,
-                     bC = (!shared) * (-R + control_weight), bE = rep(0, N),
-                     eta = -(1 - d$A) * rP * dp / (1 - e * pr)^2,
-                     gC = rep(0, N), gE = rep(0, N),
-                     bP = shared * (-R + control_weight))
-  derivative_r <- unlist(lapply(gradient_r, function(z) colMeans(x * z)), use.names = FALSE)
-  adjustment_r <- solve(t(J), derivative_r)
+  dw_dp <- source_factor * ratio / den^2
+  dw_dr <- pr * (E * a * pr - C * (1 - pr)) / den^2
+  gradient_log_ratio <- -rP * dw_dr * ratio
+  derivative_r <- c(colMeans(x * (R - T / e)),
+                    colMeans(x * ((!shared) * (control_weight - R))),
+                    colMeans(x * (-rP * dw_dp * dp)),
+                    colMeans(x * (shared * (control_weight - R))),
+                    colMeans(x * gradient_log_ratio), -colMeans(x * gradient_log_ratio))
+  keep <- unlist(index[c("bT", "bC", "eta", "bP")], use.names = FALSE)
+  hP <- numeric(N)
+  hP[rows$bP] <- rowSums(qr.Q(fits$bP$qr)^2)
+  qc <- shared_C * rP^2 / ((1 - hP) * v_internal)
+  qe_r <- E * rP^2 / ((1 - hP) * v_external)
+  equations_r <- cbind(equations[, keep], x * (qc - shared_C), x * (qe_r - E))
+  J_r <- matrix(0, ncol(equations_r), ncol(equations_r))
+  j <- seq_along(keep)
+  jP <- 3L * k + seq_len(k)
+  jvi <- length(keep) + seq_len(k)
+  jve <- length(keep) + k + seq_len(k)
+  J_r[j, j] <- J[keep, keep]
+  J_r[jvi, jvi] <- -crossprod(x, x * qc) / N
+  J_r[jve, jve] <- -crossprod(x, x * qe_r) / N
+  J_r[jvi, jP] <- -2 * crossprod(x, x * (shared_C * rP / ((1 - hP) * v_internal))) / N
+  J_r[jve, jP] <- -2 * crossprod(x, x * (E * rP / ((1 - hP) * v_external))) / N
+  adjustment_r <- solve(t(J_r), derivative_r)
   influence_r <- (numerator_r - R * point["AIPW-R"] -
-                    drop(equations %*% adjustment_r)) / q
+                    drop(equations_r %*% adjustment_r)) / q
   se_r <- fixed_se(influence_r, group)
 
   # The ECT is a separate two-group experiment with its own source regression.

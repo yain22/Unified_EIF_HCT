@@ -1,0 +1,59 @@
+# Six hypothetical records. X is X1. Variances and source probabilities
+# are supplied for this illustration of the two estimating equations.
+hct_example <- function(external_shift = 0, external_variance = 1.5) {
+  dat <- data.frame(
+    id = sprintf("P%02d", 1:6),
+    R = c(1, 1, 1, 1, 0, 0), A = c(1, 1, 0, 0, 0, 0),
+    X = c(0.20, 0.70, 0.30, 0.80, 0.25, 0.65),
+    Y = c(8.4, 10.1, 7.2, 8.5, 6.9, 8.0)
+  )
+  ic <- dat$R * (1 - dat$A)
+  ec <- 1 - dat$R
+  dat$Y <- dat$Y + ec * external_shift
+  e <- 0.5
+  p <- 0.55 + 0.15 * dat$X
+  v10 <- 1
+  v0 <- external_variance
+  r <- v10 / v0
+  d <- p * (1 - e) + (1 - p) * r
+  lambda <- p * (1 - e) / d
+  m1 <- 8 + 2 * dat$X
+  treated <- dat$R * dat$A / e * (dat$Y - m1)
+
+  # HCT-R fits the common mean using both control groups.
+  pooled_fit <- lm(Y ~ X, data = dat, subset = A == 0)
+  mP <- predict(pooled_fit, newdata = dat)
+  restricted <- cbind(standardization = dat$R * (m1 - mP), treated = treated,
+                      pooled = -p * (ic + ec * r) * (dat$Y - mP) / d)
+
+  # In HCT-U, term sums correspond to the precision-weighted target.
+  m10 <- 7 + 1.5 * dat$X
+  m0 <- 6.5 + 1.5 * dat$X
+  m_tilde <- lambda * m10 + (1 - lambda) * m0
+  c_term <- (m10 - m0) * lambda * (1 - lambda)
+  odds <- p / (1 - p)
+  unrestricted <- cbind(
+    standardization = dat$R * (m1 - m_tilde), treated = treated,
+    internal = -ic * lambda / (1 - e) * (dat$Y - m10),
+    external = -ec * odds * (1 - lambda) * (dat$Y - m0),
+    source = -c_term * (dat$R - p) / (1 - p),
+    internal_variance = c_term * ic / (1 - e) * ((dat$Y - m10)^2 / v10 - 1),
+    external_variance = -c_term * ec * odds * ((dat$Y - m0)^2 / v0 - 1)
+  )
+  dat$lambda <- lambda
+  dat$common_mean <- mP
+  dat$hybrid_mean <- m_tilde
+  dat$restricted <- rowSums(restricted)
+  dat$unrestricted <- rowSums(unrestricted)
+  n_trial <- sum(dat$R)
+  estimates <- c(AIPW_R = sum(restricted), AIPW_U = sum(unrestricted)) / n_trial
+  list(records = dat, estimates = estimates,
+       restricted_terms = colSums(restricted) / n_trial,
+       unrestricted_terms = colSums(unrestricted) / n_trial)
+}
+
+if (sys.nframe() == 0L) {
+  print(hct_example())
+  cat("\nDoubling the external control variance\n")
+  print(hct_example(external_variance = 3)$estimates)
+}

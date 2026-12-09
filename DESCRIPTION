@@ -2,7 +2,7 @@ Package: UnifiedEIFHCT
 Type: Package
 Title: Efficient Influence Functions for Randomized, Externally Controlled,
     and Hybrid Trials
-Version: 0.2.3
+Version: 0.2.4
 Authors@R: person("Se Yoon", "Lee", email = "seyoonlee.stat.math@gmail.com",
     role = c("aut", "cre"))
 Description: Compute design-specific augmented inverse probability weighted

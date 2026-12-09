@@ -28,10 +28,12 @@ read_cohort <- function(path) {
 
 # Conditional variance fit on HC2 training residuals. Solve the log-link
 # quasi-Gamma score by damped Newton on its convex objective.
-fit_variance <- function(x, fit, x_new) {
+fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x))) {
   leverage <- rowSums(qr.Q(fit$qr)^2)
   if (any(leverage >= 1 - 1e-10)) stop("Unit leverage in the control mean fit.")
   response <- fit$residuals^2 / (1 - leverage)
+  response <- response[rows]
+  x <- x[rows, , drop = FALSE]
   center <- colMeans(x)
   spread <- apply(x, 2L, sd)
   center[1L] <- 0
@@ -106,14 +108,23 @@ clinical_estimates <- function(d) {
   ect_nu$p <- pmin(.99, pmax(.01, ect_p))
   single_arm <- aipw_ect(d[ect, ], ect_nu)$estimate
 
-  # Common-control comparison with the prespecified working variance ratio 1.
-  pooled <- outcome(shared & !active)
+  # Use the pooled control mean and its HC2 leverages for both variance fits.
+  pooled_rows <- shared & !active
+  pooled <- outcome(pooled_rows)
   mP <- nu$m10
   mP[shared] <- drop(xs %*% pooled$coefficients)
   pr <- nu$p
   pr[shared] <- pmin(1 - 1e-6, pmax(1e-6, pr[shared]))
+  residual <- d$Y - mP
+  xp <- x[pooled_rows, , drop = FALSE]
+  v_internal <- fit_variance(xp, pooled, xs, internal[pooled_rows])
+  v_external <- fit_variance(xp, pooled, xs, external[pooled_rows])
+  ratio <- rep(1, n)
+  ratio[shared] <- v_internal / v_external
+  denominator <- pr * (1 - .5) + (1 - pr) * ratio
+  control_weight <- pr * (internal + ratio * external) / denominator
   common <- sum(trial * (nu$m1 - mP) + active * (d$Y - nu$m1) / .5 -
-                  (1 - d$A) * pr / (1 - .5 * pr) * (d$Y - mP)) / sum(trial)
+                  control_weight * residual) / sum(trial)
 
   anova <- mean(d$Y[active]) - mean(d$Y[internal])
   ancova <- lm.fit(cbind(x[trial, , drop = FALSE], A = d$A[trial]), d$Y[trial])
@@ -168,4 +179,3 @@ if (sys.nframe() == 0L) {
   }
   print(refit_cgm(read_cohort(args[1L]), B), row.names = FALSE, digits = 10)
 }
-

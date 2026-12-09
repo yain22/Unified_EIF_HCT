@@ -18,4 +18,6 @@ jobs:
         run: R CMD check --no-manual UnifiedEIFHCT_*.tar.gz
       - name: Run the standalone fixed-target simulation
         run: Rscript --vanilla replication/simulation/refit.R 2
+      - name: Compare the worked examples and clinical table with the guide
+        run: Rscript --vanilla replication/check-lessons.R
 

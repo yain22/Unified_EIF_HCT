@@ -58,6 +58,25 @@ stopifnot(identical(result$estimator,c("ANOVA","ANCOVA","AIPW","AIPW-R","AIPW-U"
           abs(result$analytic_se[1]^2-var(treated)/length(treated)-var(control)/length(control))<1e-12,
           all(is.finite(as.matrix(result[c("estimate","analytic_se","lower","upper")]))),
           all(result$analytic_se>0))
+
+# Recover the restricted estimate independently using the pooled mean and
+# source-specific Gamma fits. All synthetic baseline profiles are eligible.
+x <- model.matrix(~ hba1c0 + age + duration + male + pump, cohort)
+active <- cohort$A == 1
+pooled <- !active
+internal <- cohort$R[pooled] == 1
+mean_fit <- lm.fit(x[pooled, ], cohort$Y[pooled])
+squared <- mean_fit$residuals^2 / (1 - rowSums(qr.Q(mean_fit$qr)^2))
+variance <- function(rows) {
+  fit <- glm.fit(x[pooled, ][rows, ], squared[rows], family = Gamma(link = "log"),
+                 control = glm.control(epsilon = 1e-12))
+  exp(drop(x %*% coef(fit)))
+}
+nu <- data.frame(p = glm.fit(x, cohort$R, family = binomial())$fitted.values, e = .5,
+                 m1 = drop(x %*% coef(lm.fit(x[active, ], cohort$Y[active]))),
+                 mP = drop(x %*% coef(mean_fit)), rho = variance(internal)/variance(!internal))
+stopifnot(diff(range(nu$rho)) > 0.01,
+          abs(aipw_r(cohort, nu)$estimate - result$estimate[4]) < 1e-7)
 bad <- cohort
 bad$male[1] <- 2
 stopifnot(inherits(try(analyze_cgm(bad),silent=TRUE),"try-error"),

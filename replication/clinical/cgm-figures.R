@@ -14,6 +14,8 @@ hybrid_col <- "#006C72"
 registry_col <- "#A9572E"
 pale <- "#DDE3E5"
 cohort_colors <- c("#208744", "#276A9C", "#8A5BA8")
+groups <- c("Trial CGM", "Internal controls", "Registry controls")
+group_names <- c("Trial treatment", "Internal control", "External control")
 
 # Each row contains only aggregate results for an observed covariate stratum.
 s <- read_summary("profiles")
@@ -70,8 +72,7 @@ par(cex = 1, mar = c(4.8, 6.5, 2.15, 1.05))
 plot(NA, xlim = c(0,1), ylim = c(.5,3.45), axes = FALSE, xlab = "", ylab = "")
 y <- 3:1
 axis(1, at = c(0,.25,.50,.75,1), cex.axis = .94)
-axis(2, at = y, labels = sub("Registry controls", "External controls", p$group,
-                            fixed = TRUE), tick = FALSE, cex.axis = 1)
+axis(2, at = y, labels = group_names[match(p$group, groups)], tick = FALSE, cex.axis = 1)
 segments(p$q05, y, p$q95, y, col = cohort_colors, lwd = 1.1)
 segments(p$q25, y, p$q75, y, col = cohort_colors, lwd = 4.1, lend = 1)
 points(p$median, y, pch = 21, bg = "white", col = cohort_colors, cex = .88)
@@ -81,8 +82,6 @@ dev.off()
 
 observed <- read_summary("outcomes")
 changes <- read_summary("change-distribution")
-groups <- c("Trial CGM", "Internal controls", "Registry controls")
-group_names <- c("Trial CGM", "Internal controls", "External controls")
 
 symbols <- c(16, 17, 15)
 changes <- changes[match(groups, changes$group), ]
@@ -183,8 +182,8 @@ edge(rail[2],.321,rail[2],.153,blue)
 edge(rail[3],.321,rail[3],.153,purple)
 exclusion(rail[2],.243,"1 missing baseline HbA1c",blue)
 exclusion(rail[3],.243,"1 with incompatible sex coding",purple)
-node(left,.084,.286,.135,"Trial CGM","229 analyzed",green,TRUE)
-node(mid,.084,.286,.135,"Internal controls","213 analyzed",blue,TRUE)
-node(right,.084,.370,.135,"External controls","273 analyzed",purple,TRUE)
+node(left,.084,.286,.135,"Trial treatment group","229 analyzed",green,TRUE)
+node(mid,.084,.286,.135,"Internal control group","213 analyzed",blue,TRUE)
+node(right,.084,.370,.135,"External control group","273 analyzed",purple,TRUE)
 dev.off()
 

@@ -136,4 +136,12 @@ dd { margin: 0; }
   .cgm-layout, .notes { gap: 1rem; }
   table, .weight-box { break-inside: avoid; }
 }
+.lesson-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.4rem 2.4rem;
+}
+.lesson-list h3 { margin-block: 0 .7rem; }
+.lesson-list ul { margin: 0; padding-left: 1.1rem; }
+.lesson-list li { margin-bottom: .65rem; }
 

@@ -1,0 +1,68 @@
+---
+title: "Planning with internal and external controls"
+output: html_document
+---
+
+An illustrative fixed-weight Gaussian design calculation adapted from the prospective causal-gap study. The SIM review uses a law-dependent precision rule for its unrestricted hybrid estimator.
+
+In this example, all three designs enroll 120 treated children. The hybrid trial (HCT) recruits 60 concurrent controls and borrows 300 external controls. The externally controlled single-arm trial (ECT) uses the same external cohort. The randomized controlled trial (RCT) recruits 120 concurrent controls. Improvement in the negative symptom score is measured in points, with larger values favoring treatment. The planned effect is two points.
+
+## Power when control outcomes agree
+
+The planning model assumes a marginal outcome standard deviation of 7.5 and a common prognostic function explaining 25% of outcome variance. The residual variance is therefore $v=7.5^2(1-0.25)$. With equal residual variances, the HCT assigns $60/(60+300)=1/6$ of its control mean to concurrent controls. The calculation uses fixed weights and independent arm means. For RCT ANCOVA, it uses the known prognostic function as a planning approximation to fitted regression adjustment.
+
+```{r planning-calculation}
+treated <- 120
+rct_control <- 120
+hybrid_control <- 60
+external_control <- 300
+residual_variance <- 7.5^2 * (1 - 0.25)
+cutoff <- qnorm(0.975)
+trial_effect <- 2
+
+se <- sqrt(residual_variance * c(
+  HCT = 1 / treated + 1 / (hybrid_control + external_control),
+  ECT = 1 / treated + 1 / external_control,
+  RCT = 1 / treated + 1 / rct_control
+))
+power <- pnorm(trial_effect / se - cutoff)
+
+knitr::kable(
+  data.frame(Design = c("HCT", "ECT", "RCT (ANCOVA)"),
+             "New trial enrollment" = treated + c(hybrid_control, 0, rct_control),
+             "Standard error" = unname(se),
+             "Power" = unname(power), check.names = FALSE),
+  digits = c(0, 0, 3, 3), align = c("l", "r", "r", "r"))
+```
+
+At the two-point effect, both borrowing designs exceed the planned 80% power; the candidate randomized ANCOVA design has approximately 67% power. Those values assume equal internal and external mean control outcomes at the same baseline covariates.
+
+## What if the external controls improve less?
+
+Let $\delta$ be the internal mean control outcome minus the external mean for comparable patients. Under a constant discrepancy, the borrowing contrast minus the trial effect is $(1-\lambda)\delta$, where $\lambda$ is the internal share. Here the HCT gap is $5\delta/6$, the ECT gap is $\delta$, and the RCT gap is zero. The graph uses the **same external discrepancy** for both borrowing designs. When the true trial effect is zero, the probability of declaring benefit is $\Phi(\mathrm{gap}/s-z_{0.975})$, where $s$ is the planning standard error.
+
+```{r common-discrepancy, fig.show='hold', fig.width=7.8, fig.height=3.95, out.width="100%", fig.alt="Under the trial null, rejection increases faster for the externally controlled design than for the hybrid design as the internal minus external difference increases. The randomized design stays at 2.5 percent."}
+external_share <- c(HCT = external_control / (hybrid_control + external_control),
+                    ECT = 1, RCT = 0)
+delta <- seq(-0.5, 0.5, length.out = 201)
+false_positive <- sapply(names(se), function(design) {
+  pnorm(external_share[design] * delta / se[design] - cutoff)
+})
+
+old_par <- par(mar = c(4.2, 4.2, 0.7, 0.8))
+colors <- c("#176CB0", "#C75A18", "#7952A0")
+shapes <- c(16, 1, 17)
+matplot(delta, 100 * false_positive, type = "l", lty = 1,
+        col = colors, lwd = 2.6, xlab = "Internal minus external mean (points)",
+        ylab = "False-positive probability (%)", las = 1, bty = "l")
+for (j in seq_along(shapes)) {
+  at <- seq(40L + 14L * j, length(delta), by = 95L)
+  points(delta[at], 100 * false_positive[at, j], pch = shapes[j], col = colors[j])
+}
+legend("topleft", legend = c("Hybrid trial", "Externally controlled trial",
+       "Randomized trial (ANCOVA)"), col = colors, lty = 1, pch = shapes, lwd = 2.6,
+       bty = "n", cex = 0.85)
+par(old_par)
+```
+
+At an internal-minus-external difference of 0.5 points, the hybrid null rejection probability is about 8.8%, the ECT probability is about 10.6%, and the RCT probability is 2.5%. All three use the same discrepancy and trial null.

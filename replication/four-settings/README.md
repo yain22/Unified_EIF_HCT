@@ -1,4 +1,8 @@
-# Four-estimator simulation
+# Simulations for randomized, externally controlled, and hybrid trials
+
+The [allocation experiments](#allocation-and-external-control-mean) compare all four estimators as randomization and external enrollment vary. Separate experiments examine [RCT covariate adjustment and HCT-U local robustness](#rct-covariate-adjustment-and-local-robustness-of-aipw-u) and [double robustness in ECT and HCT-R](#double-robustness-in-ect-and-hct-r).
+
+## Four-estimator comparison under a common control mean
 
 This experiment generates 500 independent datasets at each generated hybrid sample size `n_HCT = 500, 1000`. Each dataset is analyzed by RCT, ECT, HCT-R, and HCT-U using the installed package. All four population contrasts equal one outcome unit. The script generates fresh data and nuisance fits; it does not read precomputed results. Only aggregate tables are saved.
 
@@ -12,7 +16,7 @@ result <- simulate_four_settings(output = "four-settings-results")
 result$results
 ```
 
-The default experiment uses 500 repetitions at each generated hybrid sample size (500 and 1,000), with seed `20261206`. Running `Rscript replication/four-settings/simulation.R` from the project root writes the two CSV files beside the script. The code uses Mersenne-Twister with Inversion normal draws and Rejection sampling. Package version 0.2.3 reproduces the archived results from version 0.2.0 in R 4.5.1. All 1,000 datasets yielded estimates and intervals for all four settings.
+The default experiment uses 500 repetitions at each generated hybrid sample size (500 and 1,000), with seed `20261206`. Running `Rscript replication/four-settings/simulation.R` from the project root writes the two CSV files beside the script. The code uses Mersenne-Twister with Inversion normal draws and Rejection sampling. Package version 0.2.4 reproduces the archived operating characteristics and group counts. All 1,000 datasets yielded estimates and intervals for all four settings.
 
 ## Data and fitted nuisances
 
@@ -65,3 +69,47 @@ The totals below sum counts across all 500 replications at each generated `n_HCT
 | 1000 | External control | 243417 | 486.834 | 437–539 |
 | 1000 | n_RCT / HCT trial count | 256583 | 513.166 | 461–563 |
 | 1000 | n_ECT | 371777 | 743.554 | 702–778 |
+
+## Allocation and external control mean
+
+All four enrollment settings use treatment-to-control allocations of 1:1 and 2:1. The external control mean is either unchanged or lowered by 0.5 at both covariate levels. The trial means, covariate distributions within source, and conditional outcome variances are shared across settings. Run both R scripts from the extracted archive root after installing the package.
+
+### Original enrollment
+
+~~~sh
+Rscript replication/four-settings/original-allocation-simulation.R
+~~~
+
+At generated totals of 500 and 1,000, the original source probability is `plogis(0.3 - 0.5*x)`. Each total uses 500 independent repetitions with the original random-number stream (seed `20261206`). Each repetition shares the same patients, allocation uniforms, outcome noise, and two folds across both ratios and mean shifts. A participant assigned to treatment at 1:1 remains assigned to treatment at 2:1. The 1:1 equal-mean cells reproduce the original experiment. `original-allocation-results.csv` contains 32 estimator rows. `original-allocation-sample-counts.csv` gives group counts for each total and allocation. Both mean shifts use the same counts.
+
+### Expanded external enrollment
+
+~~~sh
+Rscript replication/four-settings/allocation-simulation.R
+~~~
+
+The script writes the 32 rows of `allocation-results.csv` beside the script. Each enrollment setting uses 1,000 independent repetitions. Expected enrollment is 500 randomized participants and either 1,000 or 2,000 external controls (seeds `20261209` and `20261210`, respectively). For each of the 1,500 or 2,500 records, source membership is sampled independently with trial probability `500 / n_HCT`. Conditional on source, the binary covariate follows the distribution from the original experiment. Observed trial and external group counts fluctuate across repetitions.
+
+Within each repetition, the four combinations of allocation and mean shift share baseline covariates, source membership, allocation uniforms, outcome noise, and two folds.
+
+### Interval targets
+
+The trial effect is 1 throughout. For a decrement `d`, the ECT statistical target is `1 + d` and the HCT-U statistical target is `1 + d * mean_external_share`. Both scripts average the external precision share over the two covariate levels using their probabilities among trial participants. For expanded external enrollment, Bayes' rule gives the trial participation probability at each covariate level. Coverage, bias, and RMSE use the reference printed in each row. HCT-R always uses the trial effect as its reference, and both results files flag violation of its common-mean assumption when `d = 0.5`. A separate column reports coverage of the trial effect for every estimator. An unusable fit stops the run.
+
+### RCT covariate adjustment and local robustness of AIPW-U
+
+From the archive root, run
+
+~~~sh
+Rscript replication/four-settings/rct-adjustment.R
+Rscript replication/four-settings/local-robustness.R
+Rscript Figure/local-robustness.R
+~~~
+
+The simulation scripts write `rct-adjustment-results.csv` and `local-robustness-results.csv` beside the scripts. The figure uses the local robustness summary.
+
+## Double robustness in ECT and HCT-R
+
+The conditional control mean agrees across sources in this experiment. A binary baseline covariate predicts the outcome and differs in prevalence between trial participants and external controls. The four scenarios vary whether the control regression and participation model include this covariate. Each scenario compares outcome standardization, control weighting, and AIPW.
+
+Run `Rscript replication/four-settings/double-robustness.R` to regenerate the summary and simulated estimates, then `Rscript Figure/double-robustness.R` to draw the AIPW distributions for both designs. The dashed line marks the trial effect. The estimates stay near that line when either working model is correct and shift away when both omit the covariate.

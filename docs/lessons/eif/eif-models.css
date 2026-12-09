@@ -1,0 +1,131 @@
+.intro{margin:36px 0 22px;max-width:860px}.intro h1{margin:.16em 0 .28em}.map{margin:18px 0 28px;padding:14px 0;border-block:1px solid var(--rule)}.map img{display:block;width:min(100%,600px);margin:auto}.map figcaption,.note,caption{color:var(--muted);font:14px/1.45 system-ui,sans-serif}.map figcaption{text-align:center;margin:10px auto 0}fieldset{padding:0;border:0;margin:1.5rem 0}legend{font:bold 17px/1.5 system-ui,sans-serif;margin-bottom:.55em}.choices,.controls,.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.choices label{cursor:pointer;display:flex;align-items:center;gap:7px;padding:12px;background:#fff;border:1px solid var(--rule);font:600 15px/1.4 system-ui,sans-serif;border-radius:3px}.choices label:has(:checked){border-color:#127665;background:#e5f3ed}.choices input{accent-color:var(--sea)}.formula-block{overflow-x:auto;margin:.55em 0;padding:.45rem 0}.formula-block math{margin-inline:0;text-align:left;font-size:1.1em}#formula{max-width:100%;min-width:0}#formula p,.experiment>p,main>section>p{max-width:80ch}#formula details{margin:1em 0}summary{cursor:pointer;color:var(--sea)}.experiment{border-top:2px solid var(--rule);margin-top:2.1em;padding-top:1.2em}.controls{grid-template-columns:repeat(3,minmax(0,1fr));background:var(--wash);padding:18px;gap:12px 18px}.controls label{font:600 14px/1.45 system-ui,sans-serif}select{display:block;margin:.35em 0 0;width:100%;max-width:100%;padding:.48em;font-size:15px;border:1px solid var(--rule);background:white;color:var(--ink)}label:has(select:disabled){color:#586966}select:disabled{background:#eff2ef}.results{border-block:1px solid var(--rule);padding:14px 0;margin-top:1em}.results div{color:var(--muted);font:14px/1.5 system-ui,sans-serif}.results strong{display:block;font:700 22px/1.4 Georgia,serif;color:var(--ink);margin-top:.2em}.note{min-height:1.5em}table{border-collapse:collapse;width:min(100%,560px);font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}th,td{padding:.48rem .55rem;border-bottom:1px solid var(--rule);text-align:left}td:last-child,th:last-child{text-align:right}caption{text-align:left;margin:.4rem 0}section:last-of-type{margin-bottom:30px}.skip{position:absolute;top:-150px;padding:5px;background:white}.skip:focus{top:0}@media(max-width:720px){.choices,.controls,.results{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{margin-top:25px}.map{padding:9px 0}.formula-block math{font-size:.98em}}@media(max-width:420px){.choices label{font-size:13px;padding:8px 5px}.controls{padding:10px}.results strong{font-size:19px}}
+.formula-block mtd:first-child{text-align:right}.formula-block mtd:nth-child(2){text-align:left}.formula-block.wide-equation{border-bottom:1px dashed var(--rule);padding-bottom:.7rem}.wide-equation:focus-visible{outline:2px solid var(--sea);outline-offset:-2px}
+:is(#formula,#estimator-formula):has(.wide-equation)::before{content:"Scroll wide equations horizontally to see every term.";display:block;color:var(--muted);font:14px/1.45 system-ui,sans-serif;margin:.3rem 0 .65rem}
+.law-details{margin:1rem 0}.law-details p{max-width:78ch}.controls label[hidden]{display:none}
+.model-map { position:relative; width:min(100%,600px); margin:auto; }
+.model-map img { width:100%; height:auto; }
+#map-regions button {
+  position:absolute; margin:0; padding:0; border:0; background:transparent;
+  cursor:pointer; color:#233f50;
+}
+/* Boundaries follow the colored outlines in the 952 × 596 artwork. */
+#map-regions [data-model="unrestricted"] {
+  left:4.1%; top:5%; width:91.8%; height:59.5%; border-radius:50%; clip-path:ellipse(50% 50%);
+}
+#map-regions [data-model="transportable"] {
+  left:12.1%; top:31.5%; width:75.7%; height:28%; border-radius:50%; clip-path:ellipse(50% 50%);
+}
+#map-regions [data-model="rct"], #map-regions [data-model="ect"] {
+  top:77.4%; width:43.7%; height:17%; border-radius:2.4% / 8.5%;
+}
+#map-regions [data-model="rct"] { left:4.8%; }
+#map-regions [data-model="ect"] { left:51.4%; }
+#map-regions button[aria-pressed="true"] { box-shadow:inset 0 0 0 3px currentColor; }
+#map-regions button:focus-visible, #map-regions button:hover {
+  outline:2px dashed currentColor; outline-offset:-5px;
+}
+@media (forced-colors:active) {
+  #map-regions button { forced-color-adjust:none; }
+  #map-regions button[aria-pressed="true"] { border:3px solid currentColor; }
+}
+#map-descriptions { max-width:70ch; margin:.7rem auto 0; text-align:left; }
+#map-descriptions p { margin:0; padding:.55rem .8rem; background:var(--wash); border-left:3px solid var(--sea); }
+.notation-help, .example-links, #reduction-count, .trace-toolbar, .trace-controls {
+  font: 14px/1.5 system-ui, sans-serif;
+}
+.notation-help, #reduction-count { color: var(--muted); }
+.trace-toolbar, .trace-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.trace-toolbar { margin: .65rem 0 1rem; }
+.trace-toolbar label { font-weight: 600; }
+.trace-toolbar select { width: auto; margin: 0; }
+.trace-toolbar button, .trace-controls button {
+  appearance: none;
+  border: 1px solid #8da39b;
+  border-radius: 3px;
+  padding: .45rem .85rem;
+  background: #fff;
+  color: #153f35;
+  cursor: pointer;
+  font: 600 14px/1.4 system-ui, sans-serif;
+}
+.trace-toolbar button:hover, .trace-controls button:enabled:hover { background: #e8f3ed; }
+.trace-toolbar button:focus-visible, .trace-controls button:focus-visible,
+.trace-toolbar select:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.trace-controls button:disabled { color: #67716c; border-color: #ccc; background: #f3f4f2; cursor: default; }
+.trace-controls #reduction-play { min-width: 5.2em; }
+#reduction-player { border-block: 1px solid var(--rule); padding: 1.1rem 0; margin: 1rem 0; }
+#reduction-count { margin: 0 0 .12rem; font-variant-numeric: tabular-nums; }
+#reduction-title { margin: 0 0 .5rem; }
+#reduction-explanation { margin: .25rem 0 .8rem; }
+#reduction-equation .reduction-emphasized { color: #075a4c; }
+#reduction-equation .reduction-removed { color: #8c3b25; }
+.reduction-key { color: var(--muted); font: 13px/1.45 system-ui, sans-serif; }
+.reduction-key span { display: inline-flex; align-items: center; gap: .35rem; margin-right: 1rem; }
+.reduction-key span[hidden] { display: none; }
+.reduction-key span::before { content: ""; width: .9em; border-top: 3px solid #075a4c; }
+.reduction-key .term-zero-key::before { border-color: #8c3b25; }
+#reduction-equation:has(.wide-equation)::after {
+  content: "Scroll wide equations horizontally to see every term.";
+  display: block; color: var(--muted); font: 14px/1.45 system-ui,sans-serif; margin-block: .4rem;
+}
+.trace-controls { margin-top: .8rem; }
+.example-records { margin-block: 2rem 1rem; border-top: 1px solid var(--rule); padding-top: .6rem; }
+.example-links span { padding-inline: .4em; }
+.equation-choice {
+  display: inline-flex; gap: 0; margin: 0; border: 1px solid #819c94;
+  border-radius: 4px; background: white;
+  font: 600 15px/1.5 system-ui, sans-serif;
+}
+.equation-choice label { padding: .5rem .9rem; cursor: pointer; }
+.equation-choice label + label { border-left: 1px solid #819c94; }
+.equation-choice label:has(:checked) { color: #084b43; background: #e5f3ed; }
+.equation-choice input { accent-color: var(--sea); vertical-align: baseline; margin: 0 .25em 0 0; }
+.estimator-choice { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem;
+  font:600 14px/1.5 system-ui,sans-serif; }
+.estimator-choice select { width:auto; margin:0; }
+.estimator-choice[hidden], .experiment[hidden] { display:none; }
+#fitted-estimator > h3 { margin-top:1rem; }
+#estimator-formula p, .estimator-example p { max-width:80ch; }
+#estimator-formula details { margin:.7rem 0; }
+#estimator-formula h4 { margin:1.1rem 0 .3rem; font:650 1.05rem/1.4 system-ui,sans-serif; }
+#estimator-formula h4 + p { margin-top:.3rem; }
+.trial-case-display { display:flex; align-items:center; gap:.4rem; margin:1.2rem 0 1.6rem; }
+.trial-cases-lhs { flex:none; }
+.trial-cases { flex:1; min-width:0; position:relative; padding-left:1.25rem; }
+.trial-brace { position:absolute; inset:0 auto 0 0; height:100%; width:.75rem; fill:none; stroke:#79958f; stroke-width:1.5; }
+.trial-case + .trial-case { margin-top:1.1rem; }
+#estimator-formula .trial-case h4 { color:var(--muted); margin:0 0 .25rem; font:600 .9rem/1.4 system-ui,sans-serif; }
+.trial-case-equation { display:flex; flex-wrap:wrap; gap:.35rem .22rem; align-items:center; padding:.2rem 0; }
+.trial-case-equation math, .trial-cases-lhs math { font-size:1.1em; }
+@media(max-width:540px){
+  .trial-case-display { flex-direction:column; align-items:stretch; }
+  .trial-cases { padding-left:1.1rem; }
+  .trial-case-equation math, .trial-cases-lhs math { font-size:1em; }
+}
+.trial-choices { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:38rem; }
+#adjustment-control { margin:1rem 0; }
+.estimator-example { margin-top:1.7rem; padding-top:1.2rem; border-top:1px solid var(--rule); }
+.estimator-total { display:flex; align-items:baseline; flex-wrap:wrap; gap:.3rem .8rem;
+  margin:1rem 0; padding:.7rem 0; border-block:1px solid var(--rule); font:600 15px/1.5 system-ui,sans-serif; }
+.estimator-total output { color:var(--sea); font:bold 1.5rem Georgia,serif; }
+#estimator-arithmetic { font-weight:400; }
+.estimator-rows { overflow-x:auto; }
+.estimator-rows table { width:min(100%,760px); }
+.estimator-rows td:nth-child(n+3), .estimator-rows th:nth-child(n+3) { text-align:right; }
+.estimator-rows button { font:inherit; color:var(--sea); background:white; border:1px solid #829d97;
+  border-radius:3px; padding:.2rem .6rem; cursor:pointer; }
+.estimator-rows button[aria-pressed="true"] { background:#e5f3ed; border-color:var(--sea); font-weight:bold; }
+.estimator-parts { margin-top:.9rem; }
+.estimator-parts dl { display:grid; grid-template-columns:minmax(10rem,auto) auto; width:fit-content;
+  gap:.25rem 1.25rem; margin:.6rem 0; font:14px/1.5 system-ui,sans-serif; }
+.estimator-parts dt { font:inherit; color:inherit; letter-spacing:normal; text-transform:none; }
+.estimator-parts dd { text-align:right; margin:0; font-variant-numeric:tabular-nums; }
+.trace-toolbar[hidden], [hidden]#reduction-player, [hidden]#formula, .trace-toolbar [hidden] { display: none; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #reduction-equation .reduction-emphasized { animation: term-emphasis .65s ease-out; }
+  @keyframes term-emphasis { from { color: #12221b; } to { color: #075a4c; } }
+}

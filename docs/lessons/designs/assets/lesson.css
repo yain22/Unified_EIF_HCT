@@ -1,0 +1,34 @@
+:root{color-scheme:light;--ink:#17343d;--accent:#225f60;--line:#c2ccc5;--paper:#fbfaf6;--light:#edf1e8;--sans:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.58 var(--sans)}
+header{border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(100% - 2.2rem,61rem);margin-inline:auto}
+nav,footer{display:flex;align-items:center;gap:.7rem 1.4rem;flex-wrap:wrap;padding:1rem 0}
+nav a:first-child{font-weight:700;margin-right:auto}
+a{color:var(--accent);text-underline-offset:.2em}
+nav a[aria-current]{font-weight:700;text-decoration-thickness:2px}
+a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid #9a5034;outline-offset:3px}
+.skip{position:absolute;top:-8rem;background:white;padding:.45rem}.skip:focus{top:0}
+main{padding:.5rem 0 2.3rem}
+h1,h2{font:500 clamp(2rem,5vw,3.35rem)/1.07 Georgia,serif;letter-spacing:-.04em;margin:2.3rem 0 .9rem}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.025em;margin-top:2rem}
+p{max-width:80ch;margin:.65rem 0 1rem}
+.equation{font:1.12rem/1.6 Georgia,serif}
+sub,sup{line-height:0}
+form{display:flex;align-items:end;flex-wrap:wrap;gap:1rem 2rem;border-top:3px solid var(--accent);background:var(--light);padding:1rem 1.2rem}
+label{display:grid;font-weight:600;gap:.4rem;min-width:min(13rem,100%)}
+label span{display:flex;justify-content:space-between;gap:.5rem}
+input{width:100%;accent-color:var(--accent)}
+select,button{color:var(--ink);font:inherit;background:white;border:1px solid #899e99;border-radius:3px;padding:.35rem .55rem}
+button{cursor:pointer}
+.result{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin:1.1rem 0;padding:.3rem 0;border-bottom:1px solid var(--line)}
+.result strong{font:500 2.2rem Georgia,serif;color:var(--accent)}
+.scroll{overflow-x:auto;margin:.7rem 0}
+table{border-collapse:collapse;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td{white-space:nowrap;text-align:right;padding:.45rem .65rem;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead th{background:var(--light)}
+summary{cursor:pointer;font-weight:600;color:var(--accent);padding:.45rem 0}
+code{font: .96em ui-monospace,monospace}
+footer{border-top:1px solid var(--line);padding-bottom:2rem}
+@media(max-width:560px){nav a:first-child{width:100%}form{gap:.75rem}label{min-width:100%}}
