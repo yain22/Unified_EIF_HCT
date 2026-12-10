@@ -4,7 +4,7 @@
 
 **UnifiedEIFHCT** is an R package for randomized controlled trials (RCTs), externally controlled single-arm trials (ECTs), and hybrid randomized controlled trials (HCTs). Its hybrid estimator, AIPW-U, allows randomized and external controls with the same baseline characteristics to have different mean outcomes. It estimates the treatment contrast defined by their precision-weighted control mean.
 
-This repository accompanies *A Review of a Unified Semiparametric Framework for Randomized, Externally Controlled, and Hybrid Trials*, prepared for *Statistics in Medicine*. [Explore the illustrated guide](https://yain22.github.io/Unified_EIF_HCT/#lessons) · [Fit four estimators in R](#four-estimator-quickstart) · [Reproduce the review](#reproduce-the-sim-review).
+This repository accompanies *A Review of a Unified Semiparametric Framework for Randomized, Externally Controlled, and Hybrid Trials*, prepared for *Statistics in Medicine*. [Explore the illustrated guide](https://yain22.github.io/Unified_EIF_HCT/#lessons) · [Fit the worked example in R](#four-estimator-quickstart) · [Reproduce the review](#reproduce-the-sim-review).
 
 ## Interactive lessons
 
@@ -29,32 +29,35 @@ library(UnifiedEIFHCT)
 
 Earlier source packages are available for [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
-## Four-estimator quickstart
+<a id="four-estimator-quickstart"></a>
 
-The simulated trial contains 4,000 records. The RCT retains the randomized participants. The ECT retains treated trial participants and external controls. Both hybrid estimators use all three groups.
+## Worked example across four settings
+
+The [Section 6.2 R script](replication/four-settings/worked-example.R) compares three analyses of the same 2,075 randomized participants. ANOVA fits `Y ~ A`, ANCOVA adds the baseline covariate `x`, and randomized AIPW fits separate outcome means in the two arms. ECT AIPW uses the 3,005 treated trial participants and external controls. The two hybrid analyses use all 4,000 records.
+
+After installing the package, run the example from the repository root.
 
 ```r
-data("hybrid_trial")
-trial <- subset(hybrid_trial, R == 1)
-external_comparison <- subset(hybrid_trial, A == 1 | R == 0)
-
-rct   <- aipw_rct(trial, strata = "x", fold = "fold", e = 0.5)
-ect   <- aipw_ect(external_comparison, strata = "x", fold = "fold")
-hct_r <- aipw_r(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
-hct_u <- aipw_u(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
-
-round(rbind(RCT = rct$summary, ECT = ect$summary,
-            "HCT-R" = hct_r$summary, "HCT-U" = hct_u$summary), 3)
+source("replication/four-settings/worked-example.R")
 ```
 
-The four summaries give estimates, influence-function standard errors and 95% Wald limits. Each nuisance fit uses the other fold at the same baseline covariate value. For continuous covariates, supply fitted nuisance predictions as described below. The same [simulated trial data](docs/downloads/hybrid-trial.csv) are available as a CSV.
+| Analysis | Estimate | SE | Lower 95% limit | Upper 95% limit |
+| --- | ---: | ---: | ---: | ---: |
+| RCT ANOVA | 0.922 | 0.049 | 0.825 | 1.018 |
+| RCT ANCOVA | 0.936 | 0.044 | 0.850 | 1.021 |
+| RCT AIPW | 0.935 | 0.044 | 0.850 | 1.021 |
+| ECT AIPW | 0.987 | 0.043 | 0.903 | 1.072 |
+| HCT-R AIPW | 0.959 | 0.038 | 0.884 | 1.033 |
+| HCT-U AIPW | 0.956 | 0.038 | 0.881 | 1.031 |
+
+ANOVA and ANCOVA use HC2 standard errors. The four AIPW fits use two-fold cross-fitting within baseline strata and influence-function standard errors. All six intervals are 95% Wald intervals. The [simulated trial data](docs/downloads/hybrid-trial.csv) are also available as a CSV.
 
 ## Reproduce the SIM review
 
 | Where in the review | Code and results |
 | --- | --- |
 | Section 6.1 · Precision and interval coverage | [Four-estimator simulations](replication/four-settings/README.md) |
-| Section 6.2 · Worked example | [Four estimators on the same simulated records](#four-estimator-quickstart) |
+| Section 6.2 · Worked example | [Six estimates on the same simulated records](replication/four-settings/worked-example.R) |
 | Supporting Information S3.1 · Four-estimator comparison | [Simulation settings, allocation experiments and aggregate results](replication/four-settings/README.md) |
 | S3.2 · Covariate adjustment in the RCT | [ANOVA and ANCOVA simulation](replication/four-settings/rct-adjustment.R) · [Results](replication/four-settings/rct-adjustment-results.csv) |
 | S3.3 · Double robustness in ECT and HCT-R | [Nuisance-model experiments](replication/four-settings/double-robustness.R) · [Results](replication/four-settings/double-robustness-results.csv) |

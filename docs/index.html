@@ -114,11 +114,10 @@ analyze_cgm(cohort)</code></pre>
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
-    <p class="context">Download the R source package below and run the first command from the directory containing the file. The example fits the RCT to 2,075 randomized participants, the ECT to 3,005 treated-trial and external records, and both hybrid models to all 4,000 simulated records.</p>
+    <p class="context">The Section 6.2 example fits ANOVA, ANCOVA, and AIPW to the same 2,075 randomized participants. ECT AIPW uses 3,005 treated-trial and external records, and the hybrid analyses use all 4,000 simulated records. Download the R source package and worked example to the same directory, then run these commands there.</p>
     <pre><code>install.packages("UnifiedEIFHCT_0.2.5.tar.gz", repos = NULL, type = "source")
-library(UnifiedEIFHCT)
-demo("four_settings", package = "UnifiedEIFHCT", ask = FALSE)</code></pre>
-    <div class="resource-links install-links"><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.5.tar.gz" download>Package source <span>(0.2.5)</span></a></div>
+source("worked-example.R")</code></pre>
+    <div class="resource-links install-links"><a href="downloads/worked-example.R" download>Section 6.2 worked example <span>(R)</span></a><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.5.tar.gz" download>Package source <span>(0.2.5)</span></a></div>
     <details><summary>Earlier source packages</summary><div class="resource-links"><a href="downloads/UnifiedEIFHCT_0.2.4.tar.gz" download>0.2.4</a><a href="downloads/UnifiedEIFHCT_0.2.3.tar.gz" download>0.2.3</a><a href="downloads/UnifiedEIFHCT_0.2.2.tar.gz" download>0.2.2</a><a href="downloads/UnifiedEIFHCT_0.2.1.tar.gz" download>0.2.1</a><a href="downloads/UnifiedEIFHCT_0.2.0.tar.gz" download>0.2.0</a><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>0.1.0</a></div></details>
     <h3>Supply predictions for each participant</h3>
     <p class="context">For discrete baseline strata, the four functions fit the nuisances by cross-fitting within strata. For externally fitted models, pass the outcome data and a second data frame of nuisance predictions in the same row order. Use predictions from held-out folds when cross-fitting. For the ECT, estimate trial membership probabilities in the retained sample of trial-treated and external controls.</p>
