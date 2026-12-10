@@ -9,13 +9,14 @@
     source: entry('Trial membership R', 'R is one for a trial participant and zero for an external control.', 'It selects the records used to standardize the contrast to the trial population.'),
     treatment: entry('Treatment indicator A', 'A is one for the investigational treatment and zero for the comparator. All external controls have A = 0.', 'In a randomized trial it identifies the assigned arm. In a single-arm trial all trial participants have A = 1.'),
     outcome: entry('Observed outcome Y', 'The measured outcome for this participant under the treatment they received.', 'Subtracting the appropriate group mean from Y gives the outcome residual.'),
-    trialFraction: entry('Trial sampling fraction q', 'The marginal probability of trial membership under the hybrid sampling law, Pr(R = 1).', 'Dividing by q expresses trial-population averages in terms of all hybrid records.'),
+    trialFraction: entry('Marginal trial participation probability π_R', 'The marginal probability of trial membership under the hybrid sampling law, Pr(R = 1).', 'Dividing by π_R expresses trial-population averages in terms of all hybrid records.'),
     trialEffect: entry('Trial treatment effect θ', 'The mean potential outcome under treatment minus that under control in the target trial population.', 'Randomized arms identify this effect under the trial identification assumptions.'),
     indicator1: entry('Trial treatment indicator I₁', 'I₁ equals R times A and is one only for a treated trial participant.', 'Selects the treated-outcome residual.'),
     indicator10: entry('Internal control indicator I₁,₀', 'I₁,₀ equals R times (1 − A) and is one only for a randomized trial control.', 'Selects the internal-control outcome and variance contributions.'),
     indicator0: entry('External control indicator I₀', 'I₀ equals 1 − R and is one only for an external control.', 'Selects the external-control outcome and variance contributions.'),
     indicatorG: entry('Group indicator I_g', 'An indicator that the record belongs to group g, one of trial treatment, internal control, or external control.', 'Conditioning on I_g = 1 selects the group whose outcome law is being described.'),
     sourceProbability: entry('Conditional trial probability p(X)', 'The probability of trial membership given the baseline covariates under the hybrid sampling law.', 'It determines both the external source odds and the relative availability of internal controls.'),
+    sourceOdds: entry('Trial participation odds q(X)', 'The odds p(X)/{1 − p(X)} at baseline profiles with p(X) < 1.', 'Weighting external controls by these odds accounts for differences in baseline profiles between the trial and external controls.'),
     randomization: entry('Randomization probability e(X)', 'The known probability of treatment among randomized trial participants at covariates X.', 'Its inverse and the inverse of 1 − e(X) weight the two randomized arms.'),
     meanG: entry('Group outcome mean m_g(X)', 'The conditional mean of Y given X and membership in group g.', 'It defines the fitted or population mean subtracted from the observed outcome.'),
     mean1: entry('Trial treatment mean m₁(X)', 'The mean outcome at X among treated trial participants.', 'It supplies the treated side of the treatment contrast.'),
@@ -53,7 +54,8 @@
     ectProbability: entry('ECT probability operator Pr_E', 'A probability under the two-source law with only treated trial records and external control records.', 'Conditional and marginal probabilities in the ECT use this sampling law.'),
     ectExpectation: entry('ECT expectation E_E', 'An average under the law of treated trial participants and external controls in the ECT.', 'Conditioning this average on R = 1 standardizes to the ECT trial population.'),
     ectSource: entry('ECT conditional trial probability p_E(X)', 'The probability that a record belongs to the trial given X under the two-source ECT law.', 'Its odds reweight external-control outcome residuals toward the ECT trial population.'),
-    ectFraction: entry('ECT trial sampling fraction q_E', 'The marginal probability that a record in the ECT belongs to its treated trial group.', 'It normalizes the EIF for the two-source ECT sample.'),
+    ectOdds: entry('ECT trial participation odds q_E(X)', 'The odds p_E(X)/{1 − p_E(X)} under the two-group ECT sampling law, where p_E(X) < 1.', 'These odds weight the external control residual in the ECT influence function.'),
+    ectFraction: entry('Marginal ECT trial participation probability π_{R,E}', 'The marginal probability that a record in the ECT belongs to its treated trial group.', 'Its sample counterpart is the observed trial fraction, n₁/(n₁ + n₀).'),
     ectMean1: entry('ECT trial treatment mean m₁(X)', 'The mean outcome at X among treated participants in the ECT trial.', 'It is the treated component of the ECT target.'),
     ectMean0: entry('ECT external control mean m₀,E(X)', 'The mean outcome at X among external controls in the ECT.', 'Standardizing this mean to ECT trial covariates supplies the external comparator.'),
     ectTarget: entry('ECT statistical target θ_E', 'The mean treated-minus-external-control outcome contrast standardized to the ECT trial covariate distribution.', 'A causal interpretation as the trial effect requires an assumption linking the unobserved trial control mean to the external mean.'),
@@ -80,10 +82,10 @@
   const frac = (s, t) => '<mfrac>' + row(s) + row(t) + '</mfrac>';
   const wrap = (s, a = '(', b = ')') => row(op(a) + s + op(b));
   const braces = s => wrap(s, '{', '}');
-  const rawX = id('X'), rawO = id('O'), rawTheta = id('θ'), rawQ = id('q');
+  const rawX = id('X'), rawO = id('O'), rawTheta = id('θ'), rawPi = id('π');
   const X = mark('covariates', rawX), O = mark('record', rawO);
   const R = mark('source', id('R')), A = mark('treatment', id('A')), Y = mark('outcome', id('Y'));
-  const zero = num(0), one = num(1), q = mark('trialFraction', rawQ), theta = mark('trialEffect', rawTheta);
+  const zero = num(0), one = num(1), piR = mark('trialFraction', sub(rawPi, id('R'))), theta = mark('trialEffect', rawTheta);
   const eq = op('='), plus = op('+'), minus = op('−');
   const diff = (s, t) => s + minus + t;
   const complement = s => diff(one, s);
@@ -97,6 +99,7 @@
   const res = g => mark('residual' + g, sub(id('ε'), idx(g)) + wrap(rawO));
   const squaredResidual = g => braces(diff(frac(sup(res(g), num(2)), v(g)), one));
   const p = mark('sourceProbability', term('p', rawX));
+  const odds = mark('sourceOdds', term('q', rawX));
   const e = mark('randomization', term('e', rawX));
   const r = mark('varianceRatio', term('r', rawX));
   const d = mark('weightDenominator', term('d', rawX));
@@ -122,9 +125,9 @@
   const para = s => '<p>' + s + '</p>';
   const disclosure = (label, content) => '<details><summary>' + label + '</summary>' + content + '</details>';
   const subscript = (s, index) => sub(s, roman(index));
-  const trialResidual = frac(I(1), q + e) + res(1);
-  const internalResidual = frac(I('10') + l, q + braces(complement(e))) + res('10');
-  const externalResidual = frac(I(0) + p + braces(complement(l)), q + braces(complement(p))) + res(0);
+  const trialResidual = frac(I(1), piR + e) + res(1);
+  const internalResidual = frac(I('10') + l, piR + braces(complement(e))) + res('10');
+  const externalResidual = frac(I(0) + p + braces(complement(l)), piR + braces(complement(p))) + res(0);
   const cdef = delta + l + braces(complement(l));
   const eg = mark('residualG', sub(id('ε'), id('g')) + wrap(rawO));
   const mg = mark('meanG', atX(sub(id('m'), id('g'))));
@@ -137,7 +140,8 @@
       [I('10'), eq + R + wrap(complement(A))],
       [I(0), eq + complement(R)],
       [p, eq + mark('probability', roman('Pr')) + wrap(R + eq + one + given(X))],
-      [q, eq + mark('probability', roman('Pr')) + wrap(R + eq + one)],
+      [odds, eq + frac(p, complement(p)) + op(',') + p + op('&lt;') + one],
+      [piR, eq + mark('probability', roman('Pr')) + wrap(R + eq + one)],
       [e, eq + mark('probability', roman('Pr')) + wrap(A + eq + one + given(X + op(',') + R + eq + one))],
       [mg, eq + mark('meanOperator', roman('E')) + wrap(Y + groupCondition)],
       [vg, eq + mark('varianceOperator', roman('Var')) + wrap(Y + groupCondition)],
@@ -162,13 +166,13 @@
   const full = para('The target is the treated mean minus the precision-weighted control mean, standardized to trial covariates. Write ' +
     math(k + eq + cdef) + ' and ' + math(eg + eq + diff(Y, mg)) + '.') +
     display('HCT-U efficient influence function', [
-      [hct, eq + frac(R, q) + braces(diff(t, target))],
+      [hct, eq + frac(R, piR) + braces(diff(t, target))],
       ['', plus + trialResidual],
       ['', minus + internalResidual],
       ['', minus + externalResidual],
-      ['', minus + frac(k, q) + frac(diff(R, p), complement(p))],
-      ['', plus + frac(k, q) + frac(I('10'), complement(e)) + squaredResidual('10')],
-      ['', minus + frac(k, q) + frac(I(0) + p, complement(p)) + squaredResidual(0)]
+      ['', minus + frac(k, piR) + frac(diff(R, p), complement(p))],
+      ['', plus + frac(k, piR) + frac(I('10'), complement(e)) + squaredResidual('10')],
+      ['', minus + frac(k, piR) + frac(I(0) + p, complement(p)) + squaredResidual(0)]
     ]) +
     para('The first four terms reflect trial standardization and the three outcome means. The last three arise because the precision share changes with source membership and the internal and external control variances. With an entirely prespecified share, those three derivatives vanish for that fixed-share target.') +
     hctNote +
@@ -177,17 +181,17 @@
       display('Causal gap and its gradient under the HCT law', [
         [gap, eq + expected + braces(braces(complement(l)) + delta)],
         [phi('gap'), eq + diff(hct, trial)],
-        [trial, eq + frac(R, q) + braces(m(1) + minus + m('10') + minus + theta)],
-        ['', plus + trialResidual + minus + frac(I('10'), q + braces(complement(e))) + res('10')]
+        [trial, eq + frac(R, piR) + braces(m(1) + minus + m('10') + minus + theta)],
+        ['', plus + trialResidual + minus + frac(I('10'), piR + braces(complement(e))) + res('10')]
       ]) +
       para('Pair the two gradients for each participant when estimating the gap variance. Their shared trial data induce covariance.'));
 
   const transport = para('Retain the three groups and impose equal conditional control means on shared support, ' +
     math(m('10') + eq + m(0) + eq + pooled) + '. The control variances may differ.') +
     display('HCT-R efficient influence function', [
-      [common, eq + frac(R, q) + braces(m(1) + minus + pooled + minus + theta)],
+      [common, eq + frac(R, piR) + braces(m(1) + minus + pooled + minus + theta)],
       ['', plus + trialResidual],
-      ['', minus + frac(p + braces(I('10') + plus + I(0) + r), q + d) + braces(diff(Y, pooled))]
+      ['', minus + frac(p + braces(I('10') + plus + I(0) + r), piR + d) + braces(diff(Y, pooled))]
     ]) +
     para('The discrepancy and its multiplier c(X) are zero, so all three share-derivative terms vanish. Both control residuals become ' +
       math(diff(Y, pooled)) + '. The two precision identities give their combined coefficient.') +
@@ -200,7 +204,7 @@
       para('For the same hybrid sample, the restricted trial-effect gradient is the projection of the unrestricted trial-effect gradient onto the common-mean tangent space. Its variance cannot exceed the original bound. This comparison holds the sampling law and the number of records fixed.')) +
     hctNote;
 
-  const rct = para('Removing external records leaves a randomized trial. The internal share is fixed at one and the borrowing target equals the trial effect. Each record now belongs to the trial, so R = q = 1.') +
+  const rct = para('Removing external records leaves a randomized trial. The internal share is fixed at one and the borrowing target equals the trial effect. Each record now belongs to the trial, so R = π<sub>R</sub> = 1.') +
     display('RCT efficient influence function', [
       [phi('RCT'), eq + m(1) + minus + m('10') + minus + theta],
       ['', plus + frac(A,e) + res(1)],
@@ -210,13 +214,14 @@
     disclosure('Using only trial outcomes in a hybrid sample',
       para('If all hybrid records are retained but the internal share is fixed at one, the external records contribute zero. The trial contribution still has to be normalized for the hybrid mixture. Conditioning the sample on trial membership gives the pure RCT expression above.') +
       display('Trial-only gradient normalized for HCT mixture sampling', [
-        [trial, eq + frac(R,q) + braces(m(1) + minus + m('10') + minus + theta)],
-        ['', plus + trialResidual + minus + frac(I('10'), q + braces(complement(e))) + res('10')]
+        [trial, eq + frac(R,piR) + braces(m(1) + minus + m('10') + minus + theta)],
+        ['', plus + trialResidual + minus + frac(I('10'), piR + braces(complement(e))) + res('10')]
       ]) +
-      para('Here R indicates trial membership, q is its mixture probability, and the two indicators select randomized treatment and control. The EIF requires both randomized arms on trial support.'));
+      para('Here R indicates trial membership, π<sub>R</sub> is its marginal probability, and the two indicators select randomized treatment and control. The EIF requires both randomized arms on trial support.'));
 
   const pE = mark('ectSource', atX(subscript(id('p'), 'E')));
-  const qE = mark('ectFraction', subscript(rawQ, 'E'));
+  const oddsE = mark('ectOdds', atX(subscript(id('q'), 'E')));
+  const piRE = mark('ectFraction', sub(rawPi, id('R') + op(',') + roman('E')));
   const mE = g => mark('ectMean' + g, atX(sub(id('m'), (g === 1 ? idx(g) : (g === 1 ? idx(g) : idx(g) + op(',') + roman('E'))))));
   const thetaE = mark('ectTarget', subscript(rawTheta,'E'));
   const exE = mark('ectExpectation', subscript(roman('E'),'E'));
@@ -227,8 +232,8 @@
   const ect = para('All trial participants receive treatment, and all observed controls come from the external source. Under this two-group law, the estimand is the trial-standardized external comparison.') +
     display('ECT statistical target and efficient influence function', [
       [thetaE, eq + exE + braces(mE(1) + minus + mE(0) + given(R + eq + one))],
-      [phi('ECT'), eq + frac(R,qE) + braces(Y + minus + mE(0) + minus + thetaE)],
-      ['', minus + frac(wrap(complement(R)) + pE, qE + braces(complement(pE))) + Eres]
+      [phi('ECT'), eq + frac(R,piRE) + braces(Y + minus + mE(0) + minus + thetaE)],
+      ['', minus + frac(wrap(complement(R)) + oddsE, piRE) + Eres]
     ]) +
     para('The internal share is fixed at zero. Under the ECT law the treated residual and trial standardization combine because all trial participants are treated. The external residual is reweighted by the ECT source odds. With no internal control arm, the data identify the external comparison. A causal interpretation requires an assumption linking the unobserved trial control mean to the external mean.') +
     display('Combining the two treated terms', [
@@ -236,20 +241,20 @@
     ]) +
     disclosure('Recomputing the observation law',
       para('Here ' + math(pE + eq + prE + wrap(R + eq + one + given(X))) + ' and ' +
-      math(qE + eq + prE + wrap(R + eq + one)) +
+      math(piRE + eq + prE + wrap(R + eq + one)) + '. The ECT trial participation odds are ' + math(oddsE + eq + frac(pE, complement(pE))) +
       '. If the ECT is formed by deleting internal controls from an HCT, condition the original observation law on retaining a treated trial or external record. This gives') +
       display('Two-source probabilities after deleting internal controls', [
         [pE, eq + frac(p + e, complement(p) + plus + p + e)],
-        [qE, eq + frac(q + expected + braces(e), complement(q) + plus + q + expected + braces(e))],
+        [piRE, eq + frac(piR + expected + braces(e), complement(piR) + plus + piR + expected + braces(e))],
         [fRE, eq + frac(e + fR, expected + braces(e))]
       ]) + para('The last line gives the retained trial covariate density. Constant allocation preserves the original trial covariate distribution. With covariate-dependent allocation, retaining the original trial target requires restandardization. In a separately planned ECT, use its actual two-source law. External controls must cover the target trial support, and the displayed terms must be square-integrable.'));
 
   const panels = Object.freeze({full, transport, rct, ect});
   const helpers = Object.freeze({
     id, num, op, roman, row, sub, sup, frac, wrap, braces, math, display, term, atX, idx, I, m, v, res,
-    squaredResidual, phi, X, O, R, A, Y, zero, one, q, theta, eq, plus, minus, diff, complement,
-    given, p, e, r, d, l, delta, k, t, target, gap, pooled, expected, hct, trial, common,
-    trialResidual, internalResidual, externalResidual, cdef, eg, mg, vg, pE, qE, mE, thetaE, exE,
+    squaredResidual, phi, X, O, R, A, Y, zero, one, piR, theta, eq, plus, minus, diff, complement,
+    given, p, odds, e, r, d, l, delta, k, t, target, gap, pooled, expected, hct, trial, common,
+    trialResidual, internalResidual, externalResidual, cdef, eg, mg, vg, pE, piRE, oddsE, mE, thetaE, exE,
     Eres, fR, fRE, mark
   });
   if (typeof window !== 'undefined') {

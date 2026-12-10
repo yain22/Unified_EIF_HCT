@@ -109,7 +109,7 @@ Write `n_1`, `n_{1,0}`, and `n_0` for the treated trial, internal-control, and e
 | ECT | `n_ECT = n_1 + n_0` | `n_1` |
 | HCT-R or HCT-U | `n_HCT = n_1 + n_{1,0} + n_0` | `n_1 + n_{1,0}` |
 
-Each scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` counts all records analyzed under that design. The influence values already include division by the empirical trial fraction. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_RCT = 442`, `n_ECT = 501`, and `n_HCT = 715`. The HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is an alias for the generated `n_HCT`.
+Each scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` counts all records analyzed under that design. The influence values already include division by the observed trial fraction. For the ECT this fraction is $\widehat{\pi}_{R,E}=n_1/(n_1+n_0)$, where $n_1$ counts trial participants and $n_0$ counts external controls. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_RCT = 442`, `n_ECT = 501`, and `n_HCT = 715`. The HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is an alias for the generated `n_HCT`.
 
 ## Nuisance-prediction inputs
 

@@ -73,7 +73,7 @@
   const p = fittedAt('fittedSource', 'p', '', X, 'Fitted trial probability p̂(Xᵢ)',
     'The estimated probability of trial membership at Xᵢ under the three-group hybrid design.',
     'It determines the source odds and the relative availability of internal and external controls.');
-  const omegaH = fittedAt('fittedOddsH', 'ω', roman('H'), X, 'Hybrid source odds ω̂_H(Xᵢ)',
+  const oddsH = fittedAt('fittedOddsH', 'q', '', X, 'Fitted hybrid participation odds q̂(Xᵢ)',
     'The fitted hybrid probability p̂(Xᵢ) divided by 1 − p̂(Xᵢ) on shared support.',
     'It reweights an external record toward the distribution of trial covariates.');
   const lambda = fittedAt('fittedShare', 'λ', '', X, 'Fitted internal-control share λ̂(Xᵢ)',
@@ -97,7 +97,7 @@
   const mE = fittedAt('fittedExternalECT', 'm', zero + comma + roman('E'), X,
     'Fitted external mean m̂₀,E(Xᵢ)', 'The external control outcome predicted at Xᵢ from the ECT analysis cohort.',
     'Predictions at the treated patients’ covariates standardize the comparator to the treated group.');
-  const oddsE = fittedAt('fittedOddsECT', 'ω', roman('E'), X, 'ECT source odds ω̂_E(Xᵢ)',
+  const oddsE = fittedAt('fittedOddsECT', 'q', roman('E'), X, 'Fitted ECT participation odds q̂_E(Xᵢ)',
     'The fitted trial-membership odds under the treated-plus-external sampling law.',
     'External residuals receive these weights. The clinical fit clips the source probability to [0.01, 0.99] before forming the odds.');
   const resE = fittedAt('fittedResidualECT', 'ε', zero + comma + roman('E'), O, 'ECT residual ε̂₀,E(Oᵢ)',
@@ -130,7 +130,7 @@
     'Its sample variance divided by n_HCT estimates the estimator variance under iid sampling and the stated convergence conditions.');
   const phiMean = symbol('fittedInfluenceMean', bar(hat(id('φ'))), 'Mean fitted influence value',
     'The arithmetic mean of the fitted influence values over all HCT records.', 'Subtract it to form the sample variance.');
-  const qhat = symbol('fittedFraction', hat(id('q')), 'Observed trial fraction q̂',
+  const trialFractionHat = symbol('fittedFraction', sub(hat(id('π')), id('R')), 'Observed trial fraction π̂_R',
     'The number of randomized trial participants divided by the total hybrid sample size.', 'It normalizes the fitted influence values under mixture sampling.');
   const varianceLabel = (key, index, label, definition) => symbol(key, sq(sub(hat(id('s')), roman(index))),
     label, definition, 'Taking the square root gives the estimated standard error.');
@@ -145,19 +145,19 @@
   const hybridSum = frac(one, nR) + sumSet(allRecords);
   const treatedTerm = frac(I1, e) + residual[0];
   const internalTerm = frac(I10 + lambda, complement(e)) + residual[1];
-  const externalTerm = I0 + omegaH + braces(complement(lambda)) + residual[2];
+  const externalTerm = I0 + oddsH + braces(complement(lambda)) + residual[2];
   const multiplier = delta + lambda + braces(complement(lambda));
   const expandedU = display('AIPW-U expanded over all HCT records', [
     [thetaU, eq + hybridSum + op('[') + R + t + plus + treatedTerm],
     ['', minus + internalTerm + minus + externalTerm],
     ['', plus + multiplier + op('(') + minus + frac(diff(R, p), complement(p))],
     ['', plus + frac(I10, complement(e)) + ratioCorrection(1, v10)],
-    ['', minus + I0 + omegaH + ratioCorrection(2, v0) + op(')') + op(']')]
+    ['', minus + I0 + oddsH + ratioCorrection(2, v0) + op(')') + op(']')]
   ]);
   const fitDefinitions = display('Quantities evaluated from the hybrid fits', [
     [t, eq + m[0] + minus + lambda + m[1] + minus + braces(complement(lambda)) + m[2]],
     [delta, eq + diff(m[1], m[2])],
-    [omegaH, eq + frac(p, complement(p))],
+    [oddsH, eq + frac(p, complement(p))],
     [lambda, eq + frac(p + braces(complement(e)),
       p + braces(complement(e)) + plus + braces(complement(p)) + frac(v10, v0))]
   ]);
@@ -167,8 +167,8 @@
     ]) +
     details('Expand the participant sum', expandedU + P('The first four terms use the fitted contrast and the three outcome residuals. The remaining three correct for fitting the source probability and each control variance. The variance corrections use raw squared residuals.') + fitDefinitions) +
     details('Uncertainty and support', display('Plug-in variance under independent mixture sampling', [
-      [phi, eq + frac(diff(H, R + thetaU), qhat)],
-      [qhat, eq + frac(nR, N)],
+      [phi, eq + frac(diff(H, R + thetaU), trialFractionHat)],
+      [trialFractionHat, eq + frac(nR, N)],
       [sU, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(diff(phi, phiMean))]
     ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The interval measures uncertainty around the hybrid statistical target.') +
     P('At trial-only covariate profiles, set the internal share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The paper uses a within-group sandwich for its fixed-count simulations and a within-group joint sandwich for the clinical AIPW intervals.'));

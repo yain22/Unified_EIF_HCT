@@ -22,7 +22,19 @@
 <details open><summary>Which terms enter the estimate?</summary><div class="scroll" role="region" tabindex="0" aria-label="Contribution of each term to the hybrid estimate"><table aria-label="Contribution of each term to the hybrid estimate"><thead><tr><th scope="col">Term</th><th scope="col">Sum divided by trial enrollment</th></tr></thead><tbody id="terms"></tbody></table></div>
 <p>In HCT-U, the participation and control variance terms account for a precision share that depends on the observed-data law. In HCT-R the control groups share one conditional mean, and both groups contribute to a pooled control residual.</p></details>
 <details><summary>Working regressions and the internal share</summary>
-<p>Both fits use <i>p</i>(<i>x</i>) = 0.55 + 0.15<i>x</i>, <i>e</i> = ½, <i>m</i><sub>1</sub>(<i>x</i>) = 8 + 2<i>x</i>, and internal control variance <i>v</i><sub>1,0</sub> = 1. At a given <i>x</i>, write <i>r</i> = <i>v</i><sub>1,0</sub>/<i>v</i><sub>0</sub> and <i>λ</i> = <i>p</i>(1 − <i>e</i>)/[<i>p</i>(1 − <i>e</i>) + (1 − <i>p</i>)<i>r</i>]. At trial-only profiles the internal share is one.</p>
+<p>Both fits use <i>p</i>(<i>x</i>) = 0.55 + 0.15<i>x</i>, <i>e</i> = ½, <i>m</i><sub>1</sub>(<i>x</i>) = 8 + 2<i>x</i>, and internal control variance <i>v</i><sub>1,0</sub> = 1. At a shared baseline profile <i>x</i>, the internal-to-external control variance ratio is</p>
+<math display="block" aria-label="At baseline profile x, r of x is the variance of Y among internal controls divided by the variance of Y among external controls, v one zero of x divided by v zero of x.">
+<mi>r</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo>
+<mfrac>
+  <mrow><mi mathvariant="normal">Var</mi><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>,</mo><mi>R</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>A</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow>
+  <mrow><mi mathvariant="normal">Var</mi><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>,</mo><mi>R</mi><mo>=</mo><mn>0</mn><mo>)</mo></mrow>
+</mfrac><mo>=</mo>
+<mfrac>
+  <mrow><msub><mi>v</mi><mrow><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow>
+  <mrow><msub><mi>v</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow>
+</mfrac><mo>.</mo>
+</math>
+<p>The internal share is <i>λ</i> = <i>p</i>(1 − <i>e</i>)/[<i>p</i>(1 − <i>e</i>) + (1 − <i>p</i>)<i>r</i>]. At trial-only profiles the internal share is one.</p>
 <p>HCT-R fits a common linear control regression to the four control records. HCT-U uses the supplied predictions <i>m</i><sub>1,0</sub>(<i>x</i>) = 7 + 1.5<i>x</i> and <i>m</i><sub>0</sub>(<i>x</i>) = 6.5 + 1.5<i>x</i>. The small dataset illustrates the estimating equations. The input probabilities and variances are specified for this example.</p></details>
 <h2>Reproduce the calculation in R</h2>
 <p><a href="examples/hct.R" download>Download the HCT example</a> and run <code>Rscript hct.R</code>. The script includes the hypothetical records and uses base R. The <a href="examples/observed-records.csv" download>six-record dataset</a> includes both baseline covariates.</p>

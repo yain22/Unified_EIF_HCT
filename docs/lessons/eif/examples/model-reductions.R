@@ -7,26 +7,26 @@ model_example <- function(model = c("unrestricted","transportable","rct","ect"),
             is.finite(external_variance),external_variance>0)
   groups <- switch(model, rct=c("treated","internal"), ect=c("treated","external"),
                    c("treated","internal","external"))
-  q <- switch(model,rct=1,ect=.4,.5)
+  pi_R <- switch(model,rct=1,ect=.4,.5)
   e <- if (model=="ect") 1 else 2/3
   if (model=="transportable") delta <- 0
-  lambda <- switch(model,rct=1,ect=0,q*(1-e)/(q*(1-e)+(1-q)/external_variance))
+  lambda <- switch(model,rct=1,ect=0,pi_R*(1-e)/(pi_R*(1-e)+(1-pi_R)/external_variance))
   obs <- expand.grid(x=0:1, group=groups, atom=-1:1,stringsAsFactors=FALSE)
   with(obs,{
     R <- group!="external"; A <- group=="treated"; I <- group=="internal"
-    weight <- .5 * ifelse(A,q*e,ifelse(I,q*(1-e),1-q)) * ifelse(atom==0,2/3,1/6)
+    weight <- .5 * ifelse(A,pi_R*e,ifelse(I,pi_R*(1-e),1-pi_R)) * ifelse(atom==0,2/3,1/6)
     residual <- atom*sqrt(3*ifelse(R,1,external_variance))
     # The trial covariate contrast is constant at these settings, so its centered
     # standardization contribution is zero for all records.
     score <- numeric(length(x))
-    score[A] <- residual[A]/(q*e)
-    if (any(I)) score[I] <- -lambda*residual[I]/(q*(1-e))
-    if (any(!R)) score[!R] <- -(1-lambda)*residual[!R]/(1-q)
+    score[A] <- residual[A]/(pi_R*e)
+    if (any(I)) score[I] <- -lambda*residual[I]/(pi_R*(1-e))
+    if (any(!R)) score[!R] <- -(1-lambda)*residual[!R]/(1-pi_R)
     if (model=="unrestricted") {
-      correction <- -(R-q)/(1-q)
+      correction <- -(R-pi_R)/(1-pi_R)
       correction[I] <- correction[I]+(residual[I]^2-1)/(1-e)
-      correction[!R] <- correction[!R]-q/(1-q)*(residual[!R]^2/external_variance-1)
-      score <- score+delta*lambda*(1-lambda)*correction/q
+      correction[!R] <- correction[!R]-pi_R/(1-pi_R)*(residual[!R]^2/external_variance-1)
+      score <- score+delta*lambda*(1-lambda)*correction/pi_R
     }
     # For the ECT this directly compares the observed treatment and external
     # regressions 1 + 0.4x and 0.4x - delta. Its causal gap is not identified.

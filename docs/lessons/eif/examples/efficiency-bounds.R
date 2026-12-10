@@ -65,7 +65,7 @@ efficiency_bounds <- function(nT = 100, nI = 50, nE = 150,
       score[!treated] <- -residual[!treated] / (counts[[control]] / N)
       row$target <- means[["treated"]] - means[[control]]
     } else {
-      q <- (nT + nI) / N
+      pi_R <- (nT + nI) / N
       e <- nT / (nT + nI)
       internal_precision <- nI / vI
       external_precision <- nE / vE
@@ -73,16 +73,16 @@ efficiency_bounds <- function(nT = 100, nI = 50, nE = 150,
       external_share <- external_precision / (internal_precision + external_precision)
       row$target <- means[["treated"]] -
         (lambda * means[["internal"]] + external_share * means[["external"]])
-      score[internal] <- -lambda * residual[internal] / (q * (1 - e))
-      score[external] <- -external_share * residual[external] / (1 - q)
+      score[internal] <- -lambda * residual[internal] / (pi_R * (1 - e))
+      score[external] <- -external_share * residual[external] / (1 - pi_R)
       if (model == "unrestricted") {
         # Random source membership and the two estimated control variances
         # contribute even with a single covariate value when delta is nonzero.
         R <- as.integer(!external)
-        correction <- -(R - q) / (1 - q)
+        correction <- -(R - pi_R) / (1 - pi_R)
         correction[internal] <- correction[internal] + (z[internal]^2 - 1) / (1 - e)
-        correction[external] <- correction[external] - q * (z[external]^2 - 1) / (1 - q)
-        score <- score + delta * lambda * external_share * correction / q
+        correction[external] <- correction[external] - pi_R * (z[external]^2 - 1) / (1 - pi_R)
+        score <- score + delta * lambda * external_share * correction / pi_R
       }
     }
     stopifnot(abs(sum(probability) - 1) < 1e-12,

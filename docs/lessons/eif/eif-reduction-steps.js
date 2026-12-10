@@ -4,9 +4,9 @@
   "use strict";
   const h = window.EifMath, panels = window.EifFormulaPanels;
   const { id, op, roman, sub, sup, frac, wrap, braces, I, m, res, mark,
-    R, A, Y, zero, one, q, theta, eq, plus, minus, diff, complement,
-    p, e, r, d, l, delta, k, t, pooled, expected, trial, common,
-    trialResidual, pE, qE, mE, thetaE, Eres, fR, fRE } = h;
+    R, A, Y, zero, one, piR, theta, eq, plus, minus, diff, complement,
+    p, odds, e, r, d, l, delta, k, t, pooled, expected, trial, common,
+    trialResidual, pE, piRE, oddsE, mE, thetaE, Eres, fR, fRE } = h;
 
   function markRows(html, states) {
     let index = 0;
@@ -59,9 +59,9 @@
         [m("10"), eq + m(0) + eq + pooled, emph],
         [t, eq + tP, emph],
         [delta, eq + zero + op(",") + k + eq + zero, gone],
-        [common, eq + frac(R, q) + prediction(m(1), pooled, theta) + plus + trialResidual, keep],
-        ["", minus + frac(I("10") + l, q + braces(complement(e))) + epsP, emph],
-        ["", minus + frac(I(0) + p + braces(complement(l)), q + braces(complement(p))) + epsP, emph]
+        [common, eq + frac(R, piR) + prediction(m(1), pooled, theta) + plus + trialResidual, keep],
+        ["", minus + frac(I("10") + l, piR + braces(complement(e))) + epsP, emph],
+        ["", minus + frac(I(0) + p + braces(complement(l)), piR + braces(complement(p))) + epsP, emph]
       ])
     },
     {
@@ -70,8 +70,8 @@
       html: display("Precision identities and common residual contribution", [
         [frac(l, complement(e)), eq + frac(p, d), emph],
         [frac(p + braces(complement(l)), complement(p)), eq + frac(p + r, d), emph],
-        ["", minus + frac(I("10") + p, q + d) + epsP + minus + frac(I(0) + p + r, q + d) + epsP, keep],
-        ["", eq + minus + frac(p + braces(I("10") + plus + I(0) + r), q + d) + epsP, emph]
+        ["", minus + frac(I("10") + p, piR + d) + epsP + minus + frac(I(0) + p + r, piR + d) + epsP, keep],
+        ["", eq + minus + frac(p + braces(I("10") + plus + I(0) + r), piR + d) + epsP, emph]
       ])
     },
     last("transport", "EIF in HCT-R",
@@ -84,12 +84,12 @@
       [emph, emph, emph, keep, keep, keep, keep]),
     {
       title: "Use the trial-only contrast in the hybrid sample",
-      explanation: "First choose a fixed internal share of one. The target becomes the trial effect. The external residual has coefficient zero, and a fixed share has no derivative. The factor R/q still standardizes over trial participants within the hybrid mixture.",
+      explanation: "First choose a fixed internal share of one. The target becomes the trial effect. The external residual has coefficient zero, and a fixed share has no derivative. The factor R/π_R still standardizes over trial participants within the hybrid mixture.",
       html: display("Trial-only target in a hybrid mixture", [
         [l, op("≡") + one + op(",") + t + eq + tTrial, emph],
         [braces(complement(l)), eq + zero, gone],
-        [trial, eq + frac(R, q) + prediction(m(1), m("10"), theta), keep],
-        ["", plus + trialResidual + minus + meanGroupTerm(I("10"), q + braces(complement(e)), res("10")), emph]
+        [trial, eq + frac(R, piR) + prediction(m(1), m("10"), theta), keep],
+        ["", plus + trialResidual + minus + meanGroupTerm(I("10"), piR + braces(complement(e)), res("10")), emph]
       ])
     },
     {
@@ -97,10 +97,10 @@
       explanation: "Retain only trial records. Every record now has R = 1, the trial fraction is one, and the two arm indicators reduce to A and 1 − A. The trial’s randomization probability at X is unchanged.",
       html: display("From mixture normalization to trial randomization weights", [
         [conditionalTrial, eq + roman("P") + wrap(op("·") + h.given(R + eq + one)), emph],
-        [R, eq + q + eq + one, emph],
-        [frac(R,q), eq + one, keep],
-        [frac(I(1),q + e), eq + frac(A,e), emph],
-        [frac(I("10"),q + braces(complement(e))), eq + frac(complement(A),complement(e)), emph]
+        [R, eq + piR + eq + one, emph],
+        [frac(R,piR), eq + one, keep],
+        [frac(I(1),piR + e), eq + frac(A,e), emph],
+        [frac(I("10"),piR + braces(complement(e))), eq + frac(complement(A),complement(e)), emph]
       ])
     },
     last("rct", "EIF in the RCT",
@@ -113,12 +113,12 @@
       [emph, emph, keep, emph, keep, keep, keep]),
     {
       title: "Define the external comparison in the hybrid population",
-      explanation: "First choose a fixed internal share of zero. The trial-standardized contrast compares the treated mean with the external control mean. Fixed-share derivative terms and the internal residual vanish. At this stage p(X), q, and the randomization probability still refer to the hybrid law.",
+      explanation: "First choose a fixed internal share of zero. The trial-standardized contrast compares the treated mean with the external control mean. Fixed-share derivative terms and the internal residual vanish. At this stage p(X), π_R, and the randomization probability still refer to the hybrid law.",
       html: display("External comparison while all hybrid records are sampled", [
         [l, op("≡") + zero + op(",") + thetaH0 + eq + expected + braces(t0), emph],
-        [phiH0, eq + frac(R,q) + prediction(m(1),m(0),thetaH0), keep],
+        [phiH0, eq + frac(R,piR) + prediction(m(1),m(0),thetaH0), keep],
         ["", plus + trialResidual, emph],
-        ["", minus + meanGroupTerm(I(0) + p, q + braces(complement(p)), res(0)), emph]
+        ["", minus + meanGroupTerm(I(0) + p, piR + braces(complement(p)), res(0)), emph]
       ])
     },
     {
@@ -126,11 +126,12 @@
       explanation: "Retain treated trial records and external controls. Conditioning on retention gives the source weights and trial covariate density below. All retained trial participants receive treatment, so the treated residual combines with trial standardization. A separately planned ECT uses its own sampling law.",
       html: display("Source probabilities and trial density after deleting internal controls", [
         [pE, eq + frac(p + e, complement(p) + plus + p + e), emph],
-        [qE, eq + frac(q + expected + braces(e), complement(q) + plus + q + expected + braces(e)), emph],
+        [oddsE, eq + e + odds, emph],
+        [piRE, eq + frac(piR + expected + braces(e), complement(piR) + plus + piR + expected + braces(e)), emph],
         [fRE, eq + frac(e + fR, expected + braces(e)), emph]
       ]) + display("Combining the two trial contributions and reweighting the external residual", [
-        [frac(R,qE) + braces(tE + minus + thetaE + plus + wrap(diff(Y,mE(1)))), eq + frac(R,qE) + braces(Y + minus + mE(0) + minus + thetaE), emph],
-        ["", minus + frac(wrap(complement(R)) + pE, qE + braces(complement(pE))) + Eres, emph]
+        [frac(R,piRE) + braces(tE + minus + thetaE + plus + wrap(diff(Y,mE(1)))), eq + frac(R,piRE) + braces(Y + minus + mE(0) + minus + thetaE), emph],
+        ["", minus + frac(wrap(complement(R)) + oddsE, piRE) + Eres, emph]
       ])
     },
     last("ect", "EIF in the ECT",

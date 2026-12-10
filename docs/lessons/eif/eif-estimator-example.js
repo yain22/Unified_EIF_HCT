@@ -74,7 +74,7 @@
   const notes = {
     unrestricted: "Evaluate all seven terms at X = X₁. For this illustration, hold the nuisance predictions fixed as you vary the two external outcomes: p(x) = 0.55 + 0.15x, e = 1/2, m₁(x) = 8 + 2x, m₁,₀(x) = 7 + 1.5x, m₀(x) = 6.5 + 1.5x, v₁,₀ = 1, and v₀ = 1.5. The two variance terms use the observed squared control residuals.",
     transportable: "Fit one pooled control regression of Y on an intercept and X₁ using the four control records. This regression is refitted when the external outcomes change. Hold the supplied predictions p(x) = 0.55 + 0.15x and m₁(x) = 8 + 2x fixed, with e = 1/2 and a supplied internal-to-external control variance ratio of 1/1.5.",
-    ect: "Keep the two treated and two external records. Holding the supplied external mean m₀,E(x) = 6.5 + 1.5x fixed, evaluate their residuals at X = X₁. For this record restriction the ECT source odds are e p(x)/{1 − p(x)}, with e = 1/2 and p(x) = 0.55 + 0.15x.",
+    ect: "Keep the two treated and two external records. Holding the supplied external mean m₀,E(x) = 6.5 + 1.5x fixed, evaluate their residuals at X = X₁. For this record restriction the ECT participation odds are q_E(x) = e q(x), where q(x) = p(x)/{1 − p(x)}, with e = 1/2 and p(x) = 0.55 + 0.15x.",
     anova: "There are two participants in each randomized arm. The treated outcomes receive weight +½ each and the control outcomes receive weight −½ each.",
     ancova: "Here the adjustment is for X₁. Fit a least-squares regression of treatment on an intercept and X₁ across the four trial records. The Frisch–Waugh–Lovell formula uses its treatment residuals to give the weights below."
   };
