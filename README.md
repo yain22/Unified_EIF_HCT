@@ -20,20 +20,20 @@ These lessons adapt teaching materials from the [companion project on prospectiv
 
 ## Installation
 
-Download the [R source package](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz). From the directory containing the file, run:
+Download the [R source package](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz). From the directory containing the file, run:
 
 ```r
-install.packages("UnifiedEIFHCT_0.2.5.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.2.6.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
-Earlier source packages are available for [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
+Earlier source packages are available for [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
 <a id="four-estimator-quickstart"></a>
 
 ## Worked example across four settings
 
-The [Section 6.2 R script](replication/four-settings/worked-example.R) compares three analyses of the same 2,075 randomized participants. ANOVA fits `Y ~ A`, ANCOVA adds the baseline covariate `x`, and randomized AIPW fits separate outcome means in the two arms. ECT AIPW uses the 3,005 treated trial participants and external controls. The two hybrid analyses use all 4,000 records.
+The [Section 6.2 R script](replication/four-settings/worked-example.R) compares the four EIF-based AIPW estimators. The RCT uses the 2,075 randomized participants, the ECT uses 3,005 treated-trial and external records, and both HCTs use all 4,000 records.
 
 After installing the package, run the example from the repository root.
 
@@ -43,30 +43,30 @@ source("replication/four-settings/worked-example.R")
 
 | Analysis | Estimate | SE | Lower 95% limit | Upper 95% limit |
 | --- | ---: | ---: | ---: | ---: |
-| RCT ANOVA | 0.922 | 0.049 | 0.825 | 1.018 |
-| RCT ANCOVA | 0.936 | 0.044 | 0.850 | 1.021 |
 | RCT AIPW | 0.935 | 0.044 | 0.850 | 1.021 |
 | ECT AIPW | 0.987 | 0.043 | 0.903 | 1.072 |
 | HCT-R AIPW | 0.959 | 0.038 | 0.884 | 1.033 |
 | HCT-U AIPW | 0.956 | 0.038 | 0.881 | 1.031 |
 
-ANOVA and ANCOVA use HC2 standard errors. The four AIPW fits use two-fold cross-fitting within baseline strata and influence-function standard errors. All six intervals are 95% Wald intervals. The [simulated trial data](docs/downloads/hybrid-trial.csv) are also available as a CSV.
+The four AIPW fits use two-fold cross-fitting within levels of the baseline covariate and influence-function standard errors for the 95% Wald intervals. The [simulated trial data](docs/downloads/hybrid-trial.csv) are also available as a CSV. To reproduce the randomized ANOVA and ANCOVA comparisons in Supporting Information S3.2, run `Rscript replication/four-settings/worked-example.R --rct-comparators`.
+
+For regression-based fits, supply the baseline predictors in `W`. Set `os = "GLM"` for linear outcome regressions and `ps = "GLM"` for logistic trial participation. The hybrid `variance_model` can use within-profile sample variances (`"empirical"`) or a log-link quasi-Gamma regression (`"GLM"`). Each model also accepts a one-sided formula. Use `control_mean = "restricted"` for HCT-R and `"unrestricted"` for HCT-U. With `cross_fitting = TRUE`, nuisance predictions use the other folds. The trial allocation probability `e` is known by design.
 
 ## Reproduce the SIM review
 
 | Where in the review | Code and results |
 | --- | --- |
 | Section 6.1 · Precision and interval coverage | [Four-estimator simulations](replication/four-settings/README.md) |
-| Section 6.2 · Worked example | [Six estimates on the same simulated records](replication/four-settings/worked-example.R) |
+| Section 6.2 · Worked example | [Four EIF-based AIPW estimates](replication/four-settings/worked-example.R) |
 | Supporting Information S3.1 · Four-estimator comparison | [Simulation settings, allocation experiments and aggregate results](replication/four-settings/README.md) |
-| S3.2 · Covariate adjustment in the RCT | [ANOVA and ANCOVA simulation](replication/four-settings/rct-adjustment.R) · [Results](replication/four-settings/rct-adjustment-results.csv) |
+| S3.2 · Covariate adjustment in the RCT | [RCT covariate-adjustment simulation](replication/four-settings/rct-adjustment.R) · [Results](replication/four-settings/rct-adjustment-results.csv) |
 | S3.3 · Double robustness in ECT and HCT-R | [Nuisance-model experiments](replication/four-settings/double-robustness.R) · [Results](replication/four-settings/double-robustness-results.csv) |
 | S3.4 · Coverage and local robustness in HCT-U | [Fixed-target coverage](replication/simulation/README.md) · [Local robustness experiment](replication/four-settings/local-robustness.R) · [Local robustness results](replication/four-settings/local-robustness-results.csv) |
-| Clinical application · Continuous glucose monitoring | [Cohorts and refitting instructions](replication/clinical/README.md) · [Five estimates and intervals](replication/clinical/cgm-analytic-estimates.csv) · [Reference-allocation sensitivity](replication/clinical/allocation-sensitivity.R) |
+| Clinical application · Continuous glucose monitoring | [Cohorts and refitting instructions](replication/clinical/README.md) · [Four AIPW estimates and intervals](replication/clinical/cgm-analytic-estimates.csv) · [Reference-allocation sensitivity](replication/clinical/allocation-sensitivity.R) |
 
 ## Clinical application
 
-The installed package prepares the six-month CGM cohort and fits ANOVA and ANCOVA in the RCT, AIPW in the ECT, AIPW-R in HCT-R, and AIPW-U in HCT-U. The AIPW analyses share a two-fold split. Each participant's predictions come from regressions trained on the opposite fold. Their analytic standard errors account for the fitted regressions and the fixed group counts within each fold.
+The installed package prepares the six-month CGM cohort and fits the four EIF-based AIPW estimators for RCT, ECT, HCT-R, and HCT-U. The AIPW analyses share a two-fold split. Each participant's predictions come from regressions trained on the opposite fold. Their analytic standard errors account for the fitted regressions and the fixed group counts within each fold.
 
 Download these two datasets through their Jaeb access pages. The filenames are listed in the [official diabetes catalog](https://public.jaeb.org/datasets/diabetes).
 
@@ -89,7 +89,7 @@ print(results, row.names = FALSE, digits = 4)
 
 These commands work from any working directory. Each source can also be a path to its extracted study directory. No additional R scripts need to be sourced.
 
-The result contains `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The cross-fitted HCT-U estimate is -0.296 HbA1c percentage points (95% interval -0.410 to -0.181). Randomized ANCOVA gives -0.226 (-0.331 to -0.121). See the [clinical guide](replication/clinical/README.md) for eligibility, fitted models, variance assumptions, and prepared-data input. The [five-row aggregate file](replication/clinical/cgm-analytic-estimates.csv) and [four originally published JDRF intervals](replication/clinical/cgm-published-rct.csv) can be read separately without participant records.
+The result contains `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The cross-fitted HCT-U estimate is -0.296 HbA1c percentage points (95% interval -0.410 to -0.181). RCT AIPW gives -0.227 (-0.333 to -0.122). Supporting Information Section S3.2 gives randomized ANOVA and ANCOVA comparisons with HC2 intervals. See the [clinical guide](replication/clinical/README.md) for eligibility, fitted models, variance assumptions, and prepared-data input. The [four-row aggregate file](replication/clinical/cgm-analytic-estimates.csv) and [four originally published JDRF intervals](replication/clinical/cgm-published-rct.csv) can be read separately without participant records.
 
 ## Methods and guides
 
@@ -97,8 +97,8 @@ The result contains `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `
 | --- | --- | --- |
 | RCT | Compare the two randomized arms, adjusting to the trial covariate distribution. | [`aipw_rct()`](R/estimators.R) |
 | ECT | Compare the treated trial cohort with external controls, standardized to the treated trial population. The source probabilities belong to this two-group design. | [`aipw_ect()`](R/estimators.R) |
-| HCT-R | Under equal conditional control means, pool the controls for their mean and allow a different variance in each source. | [`aipw_r()`](R/estimators.R) |
-| HCT-U | Compare treated outcomes with a precision-weighted average of separate randomized and external control means. | [`aipw_u()`](R/estimators.R) and [`precision_share()`](R/precision_share.R) |
+| HCT-R | Under equal conditional control means, pool the controls for their mean and allow a different variance in each source. | [`aipw_hct(control_mean = "restricted")`](R/estimators.R) |
+| HCT-U | Compare treated outcomes with a precision-weighted average of separate randomized and external control means. | [`aipw_hct(control_mean = "unrestricted")`](R/estimators.R) and [`precision_share()`](R/precision_share.R) |
 
 The control mean depends on the observed groups and their sampling law. An RCT uses the randomized control mean. An ECT estimates the external control mean under its two-group law and averages over its single-arm trial population. Both hybrid analyses use the same three groups. HCT-R assumes a common conditional control mean on shared support. HCT-U allows the two means to differ and weights them by precision.
 
@@ -122,8 +122,8 @@ For your own records, pass an outcome data frame and a nuisance-prediction data 
 | --- | --- |
 | `aipw_rct(data, nuisance)` | `e, m1, m10`; trial records only |
 | `aipw_ect(data, nuisance)` | `p, m0`; treated trial and external records only |
-| `aipw_r(data, nuisance)` | `p, e, m1, mP, rho` |
-| `aipw_u(data, nuisance)` | `p, e, m1, m10, m0, v10, v0` |
+| `aipw_hct(data, nuisance, control_mean = "restricted")` | `p, e, m1, mP, rho` |
+| `aipw_hct(data, nuisance, control_mean = "unrestricted")` | `p, e, m1, m10, m0, v10, v0` |
 
 In the ECT interface, `p` and `m0` denote the review's $p_E(x)$ and $m_{0,E}(x)$ under the two-group ECT law. In the randomized designs, `e` is the protocol allocation probability. In the clinical HCT analysis the reported fits use a reference allocation of 0.5.
 
@@ -131,10 +131,10 @@ For **HCT-R**, `mP` is the common conditional control mean on shared support. Th
 
 For **HCT-U**, the estimator uses separate means and both variances. The same variance ratio enters the internal share $\lambda(x)$. The two variances also enter separate corrections for estimating that share. The causal gap (statistical target minus trial effect) is $\mathbb{E}_R[(1-\lambda)(m_{1,0}-m_0)]$, with zero contribution at trial-only profiles.
 
-Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both hybrid functions also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
+Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both options of `aipw_hct()` also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
 
 ## Checking the implementation
 
-Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.5.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.6.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
 The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.

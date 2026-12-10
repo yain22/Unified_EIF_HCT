@@ -3,7 +3,6 @@ library(grid)
 
 fits <- read.csv("replication/clinical/cgm-analytic-estimates.csv")
 trials <- read.csv("replication/clinical/cgm-independent-trials.csv")
-fits <- fits[match(c("ANOVA", "ANCOVA", "AIPW", "AIPW-R", "AIPW-U"), fits$estimator), ]
 half <- qnorm(0.975) * fits$analytic_se
 estimate <- c(fits$estimate, trials$estimate)
 lower <- c(fits$estimate - half, trials$lower)
@@ -25,7 +24,7 @@ line <- function(x1, y1, x2, y2, color = "#41494C", width = .8, type = 1) {
 
 xlim <- c(-.85, .4)
 x <- function(value) .26 + .46 * (value - xlim[1]) / diff(xlim)
-rows <- c(.862, .785, .708, .631, .554, .390, .313, .236)
+rows <- c(.858, .759, .660, .561, .390, .313, .236)
 color <- c(RCT = "#485665", HCT = "#006A73", ECT = "#9A4E27", Published = "#333333")
 symbol <- c(RCT = 15, HCT = 18, ECT = 17, Published = 1)
 groups <- c(fits$design, rep("Published", nrow(trials)))

@@ -7,10 +7,14 @@ data("hybrid_trial", package = "UnifiedEIFHCT")
 randomized <- subset(hybrid_trial, R == 1)
 external_comparison <- subset(hybrid_trial, A == 1 | R == 0)
 
-rct <- aipw_rct(randomized, strata = "x", fold = "fold", e = 0.5)
-ect <- aipw_ect(external_comparison, strata = "x", fold = "fold")
-hct_r <- aipw_r(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
-hct_u <- aipw_u(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
+rct <- aipw_rct(randomized, W = randomized["x"], cross_fitting = TRUE, e = 0.5,
+      os = "GLM")
+ect <- aipw_ect(external_comparison, W = external_comparison["x"], cross_fitting = TRUE,
+      os = "GLM", ps = "GLM")
+hct_r <- aipw_hct(hybrid_trial, W = hybrid_trial["x"], cross_fitting = TRUE, e = 0.5, control_mean = "restricted",
+      os = "GLM", ps = "GLM", variance_model = "empirical")
+hct_u <- aipw_hct(hybrid_trial, W = hybrid_trial["x"], cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted",
+      os = "GLM", ps = "GLM", variance_model = "empirical")
 
 results <- rbind(RCT = rct$summary, ECT = ect$summary,
                  "HCT-R" = hct_r$summary, "HCT-U" = hct_u$summary)

@@ -4,7 +4,7 @@
 \title{Prepare and analyze the six-month CGM example}
 \usage{
 prepare_cgm_cohort(trial_source, registry_source)
-analyze_cgm(cohort)
+analyze_cgm(cohort, include_comparators = FALSE)
 }
 \arguments{
   \item{trial_source}{Path to an authorized JDRF trial ZIP or tar archive, or a
@@ -16,6 +16,8 @@ analyze_cgm(cohort)
   release, the \file{Registry - Longitudinal/Data Tables/} entries are preferred.
   Supported tar compression suffixes are \file{.tar.gz}, \file{.tgz},
   \file{.tar.bz2}, \file{.tbz2}, \file{.tar.xz}, and \file{.txz}.}
+  \item{include_comparators}{Append randomized ANOVA and common-slope ANCOVA
+  estimates with HC2 standard errors for Supporting Information Section S3.2.}
   \item{cohort}{One complete numeric row per participant, with columns
   \code{R, A, Y, hba1c0, age, duration, male, pump}. Trial membership \code{R},
   treatment assignment \code{A}, male sex and pump use are binary; external
@@ -25,7 +27,7 @@ analyze_cgm(cohort)
 }
 \description{
 Construct the prespecified complete-record CGM cohort from authorized study
-tables, then fit ANOVA, ANCOVA, ECT AIPW, HCT AIPW-R, and HCT AIPW-U with
+tables, then fit RCT AIPW, ECT AIPW, HCT AIPW-R, and HCT AIPW-U with
 analytic standard errors and 95 percent Wald intervals. Both functions work
 from an installed package without sourcing repository scripts.
 }
@@ -50,14 +52,16 @@ No participant identifiers are returned. ZIP inputs are read without extraction;
 selected tar members use temporary files that are removed when reading finishes.
 The functions do not save analysis records or results.
 
-\code{analyze_cgm} uses two-fold cross-fitting for ECT AIPW and both hybrid
+\code{analyze_cgm} uses two-fold cross-fitting for RCT AIPW, ECT AIPW, and both hybrid
 estimators. Within each observed group, participants are randomly assigned to
 two nearly equal folds using seed 9302026 and the prepared cohort's row order.
 All designs use the same assignments before applying eligibility criteria.
 Every participant's nuisance predictions come from models fitted in the other fold.
 
 The adjustment variables are baseline HbA1c, age, diabetes duration, sex and
-pump use. ECT estimates participation by logistic regression in its eligible
+pump use. RCT AIPW fits a separate linear outcome mean in each randomized
+arm and averages the held-out augmented contrasts over all trial records.
+ECT estimates participation by logistic regression in its eligible
 two-group sample and the outcome mean by linear regression in external controls.
 Both hybrid analyses fit participation on registry-eligible profiles. HCT-R
 fits a common linear control mean on shared support. HCT-U fits a separate
@@ -75,7 +79,8 @@ The hybrid analyses use a reference allocation of 0.5.
 ANOVA and ANCOVA use the full randomized cohort and HC2 standard errors.
 The AIPW intervals use a joint sandwich for the training-fold nuisance fits
 and the held-out estimating equation, centering contributions within each
-observed group and fold. ECT conditions on its eligible treated and external
+observed group and fold. RCT conditions on its two arm counts,
+ECT on its eligible treated and external
 counts, and HCT on its three group counts. The calculation concerns the
 population root of the fitted estimating equations and assumes nonsingular
 derivatives, appropriate moments and regularity at the clipping thresholds.
@@ -93,10 +98,11 @@ giving \eqn{n_{\mathrm{ECT}}=501}{n_ECT = 501}. The two hybrid analyses use
 all \eqn{n_{\mathrm{HCT}}=715}{n_HCT = 715} records. The standardization counts
 are 442 for RCT, 228 for ECT, and 442 for both hybrid fits.
 
-\code{analyze_cgm} returns five rows in order ANOVA, ANCOVA, AIPW,
-AIPW-R, AIPW-U, with columns \code{design}, \code{estimator}, \code{estimate},
+\code{analyze_cgm} returns four rows in design order RCT, ECT, HCT-R,
+and HCT-U, with columns \code{design}, \code{estimator}, \code{estimate},
 \code{analytic_se}, \code{lower}, \code{upper}, and \code{variance_method}.
-Interval endpoints equal the estimate plus or minus
+With \code{include_comparators = TRUE}, two further rows give the randomized
+ANOVA and ANCOVA comparisons. Interval endpoints equal the estimate plus or minus
 \code{qnorm(0.975) * analytic_se}.
 }
 \examples{
@@ -110,4 +116,4 @@ cohort <- read.csv("private/cohort.csv")
 analyze_cgm(cohort)
 }
 }
-\seealso{\code{\link{aipw_u}}, \code{\link{aipw_r}}}
+\seealso{\code{\link{aipw_rct}}, \code{\link{aipw_ect}}, \code{\link{aipw_hct}}}

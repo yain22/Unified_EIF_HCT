@@ -25,4 +25,4 @@ where \eqn{p > 0}.}
 \examples{
 precision_share(c(0, 0.5, 1), e = 0.5, v10 = 1, v0 = 2)
 }
-\seealso{\code{\link{aipw_u}}}
+\seealso{\code{\link{aipw_hct}}}

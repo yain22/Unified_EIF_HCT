@@ -21,7 +21,7 @@ external_ss <- rchisq(B, df = n0 - 1)
 
 # Evaluate the seven terms of the manuscript estimator using group moments.
 # The squared residuals are centered at the working means.
-aipw_u <- function(t, joint) {
+hybrid_perturbation_estimate <- function(t, joint) {
   p <- if (joint) plogis(t) else q
   m0 <- if (joint) t / 4 else 0
   v0 <- exp(t)
@@ -45,7 +45,7 @@ aipw_u <- function(t, joint) {
 
 # Exact biases for the two paths obtained by taking expectations under the
 # same generating law. At t = 0 the estimator has expectation target.
-oracle <- aipw_u(0, FALSE)
+oracle <- hybrid_perturbation_estimate(0, FALSE)
 results <- expand.grid(t = t_grid,
                        path = c("External variance", "Joint perturbation"),
                        stringsAsFactors = FALSE)
@@ -65,7 +65,7 @@ for (i in seq_len(nrow(results))) {
     share <- s / (s + 3)
     population_bias <- -0.15 * ((s - 1) / (s + 3))^2
   }
-  shift <- aipw_u(t, joint) - oracle
+  shift <- hybrid_perturbation_estimate(t, joint) - oracle
   results$aipw_population_bias[i] <- population_bias
   results$aipw_paired_bias[i] <- mean(shift)
   results$paired_mcse[i] <- sd(shift) / sqrt(B)

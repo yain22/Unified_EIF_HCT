@@ -16,7 +16,7 @@ if (length(args) == 0L) {
   covariance <- attr(fit, "bootstrap_covariance")
 }
 first <- c("ANCOVA", "AIPW", "AIPW-U", "AIPW-U")
-second <- c("ANOVA", "Augmented trial contrast", "Augmented trial contrast", "AIPW-R")
+second <- c("ANOVA", "RCT-AIPW", "RCT-AIPW", "AIPW-R")
 variance <- diag(covariance)
 difference <- unname(values[first] - values[second])
 paired_covariance <- covariance[cbind(match(first, rownames(covariance)),

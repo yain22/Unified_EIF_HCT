@@ -40,7 +40,7 @@ parameters <- function(w) {
 }
 observed <- data.frame(R = as.integer(trial), A = as.integer(treated), Y = z$y)
 eta <- parameters(baseline)$eta
-fit <- aipw_u(observed[id, ], eta[id, ])
+fit <- aipw_hct(observed[id, ], eta[id, ], control_mean = "unrestricted")
 stopifnot(abs(fit$estimate - parameters(baseline)$target) < 1e-12)
 
 # Perturb the covariate distribution, source membership, and each of the three

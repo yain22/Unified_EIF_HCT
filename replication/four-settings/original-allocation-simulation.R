@@ -29,14 +29,14 @@ simulate_original_allocations <- function(reps = 500L, seed = 20261206L) {
         A <- R * (u > 1 - e)
         dat <- data.frame(x, R, A, Y = 1 + x + A + noise, fold)
         groups[b, , j] <- c(sum(A), sum(R - A), sum(1 - R))
-        randomized <- aipw_rct(dat[R == 1, ], strata = "x", fold = "fold", e = e)
+        randomized <- aipw_rct(dat[R == 1, ], W = x[R == 1], cross_fitting = TRUE, e = e)
         for (k in seq_along(shift)) {
           dat$Y <- 1 + x + A + noise - (1 - R)*shift[k]
           fits <- list(
             randomized,
-            aipw_ect(dat[A == 1 | R == 0, ], strata = "x", fold = "fold"),
-            aipw_r(dat, strata = "x", fold = "fold", e = e),
-            aipw_u(dat, strata = "x", fold = "fold", e = e)
+            aipw_ect(dat[A == 1 | R == 0, ], W = x[A == 1 | R == 0], cross_fitting = TRUE),
+            aipw_hct(dat, W = dat["x"], cross_fitting = TRUE, e = e, control_mean = "restricted"),
+            aipw_hct(dat, W = dat["x"], cross_fitting = TRUE, e = e, control_mean = "unrestricted")
           )
           estimates[b, , j, k] <- vapply(fits, function(fit) fit$estimate, numeric(1))
           ses[b, , j, k] <- vapply(fits, function(fit) fit$se, numeric(1))

@@ -1,4 +1,4 @@
-# Analytic standard errors for the five primary six-month CGM comparisons.
+# Analytic standard errors for the four cross-fitted CGM comparisons.
 # Each participant contributes a held-out target numerator and nuisance scores
 # for the model trained on that participant's fold. Center within group and fold.
 if (!exists("clinical_crossfit", mode = "function"))
@@ -61,7 +61,7 @@ heldout_gradient <- function(d, beta, e) {
   gradient
 }
 
-analytic_cgm <- function(d, fold = clinical_folds(d), e = .5) {
+analytic_cgm <- function(d, fold = clinical_folds(d), e = .5, include_comparators = FALSE) {
   fitted <- clinical_crossfit(d, fold)
   numerator <- clinical_numerators(d, fitted$nuisance, e)
   g <- clinical_groups(d)
@@ -88,29 +88,30 @@ analytic_cgm <- function(d, fold = clinical_folds(d), e = .5) {
     if (any(lengths(parts) < 2L)) stop("Each design group needs two records per fold.")
     sqrt(sum(lengths(parts) * vapply(parts, stats::var, numeric(1)))) / counts[j]
   }
-  # For the ECT, both the training equations and the target depend only on its
-  # two eligible groups. For the hybrids the conditioning includes all groups.
-  se <- c(fixed_se(2L, g$ect), fixed_se(3L, rep(TRUE,nrow(d))),
-          fixed_se(4L, rep(TRUE,nrow(d))))
-
-  y <- d$Y[trial]
-  a <- d$A[trial]
-  arm_fit <- function(design) {
-    fit <- lm.fit(design, y)
-    if (fit$rank < ncol(design)) stop("Trial regression is rank deficient.")
-    leverage <- rowSums(qr.Q(fit$qr)^2)
-    weight <- drop(design %*% solve(crossprod(design))[,ncol(design)])
-    c(estimate=unname(fit$coefficients[ncol(design)]),
-      se=sqrt(sum(weight^2 * fit$residuals^2 / (1-leverage))))
-  }
-  anova <- arm_fit(cbind(1, a))
-  ancova <- arm_fit(cbind(clinical_design(d)[trial,,drop=FALSE], a))
-  methods <- c("ANOVA","ANCOVA","AIPW","AIPW-R","AIPW-U")
-  result <- data.frame(design=c("RCT","RCT","ECT","HCT","HCT"), estimator=methods,
-      estimate=unname(c(anova[1], ancova[1], point[c("AIPW","AIPW-R","AIPW-U")])),
-      analytic_se=unname(c(anova[2], ancova[2], se)),
-      variance_method=c("HC2","HC2","Cross-fitted joint sandwich: 2 fixed eligible groups",
+  all_records <- rep(TRUE,nrow(d))
+  se <- c(fixed_se(1L, trial), fixed_se(2L, g$ect),
+          fixed_se(3L, all_records), fixed_se(4L, all_records))
+  result <- data.frame(design=c("RCT","ECT","HCT","HCT"),
+      estimator=c("AIPW","AIPW","AIPW-R","AIPW-U"),
+      estimate=unname(point), analytic_se=se,
+      variance_method=c("Cross-fitted joint sandwich: 2 fixed randomized arms",
+                        "Cross-fitted joint sandwich: 2 fixed eligible groups",
                         rep("Cross-fitted joint sandwich: 3 fixed groups",2L)))
+  if (include_comparators) {
+    a <- d$A[trial]
+    arm_fit <- function(design, method) {
+      fit <- lm.fit(design, d$Y[trial])
+      if (fit$rank < ncol(design)) stop("Trial regression is rank deficient.")
+      leverage <- rowSums(qr.Q(fit$qr)^2)
+      weight <- drop(design %*% solve(crossprod(design))[,ncol(design)])
+      data.frame(design="RCT", estimator=method,
+                 estimate=unname(fit$coefficients[ncol(design)]),
+                 analytic_se=sqrt(sum(weight^2 * fit$residuals^2 / (1-leverage))),
+                 variance_method="HC2")
+    }
+    result <- rbind(result, arm_fit(cbind(1, a), "ANOVA"),
+                    arm_fit(cbind(clinical_design(d)[trial,,drop=FALSE], a), "ANCOVA"))
+  }
   result$lower <- result$estimate - qnorm(.975) * result$analytic_se
   result$upper <- result$estimate + qnorm(.975) * result$analytic_se
   result[c("design","estimator","estimate","analytic_se","lower","upper","variance_method")]

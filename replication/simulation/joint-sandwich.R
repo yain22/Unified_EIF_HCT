@@ -80,7 +80,7 @@ fit_hybrid_sandwich <- function(data, group) {
   vE <- variance(E == 1, rE)
   nuisance <- data.frame(p = p, e = e, m1 = means$bT, m10 = means$bC, m0 = means$bE,
                          v10 = vC, v0 = vE)
-  fit <- aipw_u(data, nuisance)
+  fit <- aipw_hct(data, nuisance, control_mean = "unrestricted")
 
   # Nuisance equations and their empirical Jacobian.
   basis <- list(bT = z, bC = z, bE = z, eta = g, gC = v, gE = v)

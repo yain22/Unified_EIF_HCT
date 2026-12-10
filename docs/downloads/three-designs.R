@@ -21,11 +21,15 @@ for (setting in c("Common control means", "Different control means")) {
   randomized <- subset(d, R == 1)
   external_comparison <- subset(d, A == 1 | R == 0)
 
-  fits <- list(RCT = aipw_rct(randomized, strata = "x", fold = "fold", e = 0.5))
-  fits$ECT <- aipw_ect(external_comparison, strata = "x", fold = "fold")
+  fits <- list(RCT = aipw_rct(randomized, W = randomized["x"], cross_fitting = TRUE, e = 0.5),
+        os = "GLM")
+  fits$ECT <- aipw_ect(external_comparison, W = external_comparison["x"], cross_fitting = TRUE,
+        os = "GLM", ps = "GLM")
   if (setting == "Common control means")
-    fits[["HCT-R"]] <- aipw_r(d, strata = "x", fold = "fold", e = 0.5)
-  fits[["HCT-U"]] <- aipw_u(d, strata = "x", fold = "fold", e = 0.5)
+    fits[["HCT-R"]] <- aipw_hct(d, W = d["x"], cross_fitting = TRUE, e = 0.5, control_mean = "restricted",
+          os = "GLM", ps = "GLM", variance_model = "empirical")
+  fits[["HCT-U"]] <- aipw_hct(d, W = d["x"], cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted",
+        os = "GLM", ps = "GLM", variance_model = "empirical")
 
   values <- do.call(rbind, lapply(fits, function(fit) fit$summary))
   results[[setting]] <- data.frame(setting = setting, estimator = names(fits),

@@ -3,10 +3,10 @@ data("hybrid_trial", package = "UnifiedEIFHCT")
 d <- hybrid_trial
 randomized <- subset(d, R == 1)
 external_comparison <- subset(d, A == 1 | R == 0)
-fits <- list(RCT = aipw_rct(randomized, strata = "x", fold = "fold", e = .5),
-             ECT = aipw_ect(external_comparison, strata = "x", fold = "fold"),
-             "HCT-R" = aipw_r(d, strata = "x", fold = "fold", e = .5),
-             "HCT-U" = aipw_u(d, strata = "x", fold = "fold", e = .5))
+fits <- list(RCT = aipw_rct(randomized, W = "x", fold = "fold", e = .5),
+             ECT = aipw_ect(external_comparison, W = "x", fold = "fold"),
+             "HCT-R" = aipw_hct(d, W = "x", fold = "fold", e = .5, control_mean = "restricted"),
+             "HCT-U" = aipw_hct(d, W = "x", fold = "fold", e = .5, control_mean = "unrestricted"))
 observed <- do.call(rbind, lapply(fits, function(fit) fit$summary))
 # Frozen results from the original explicit-nuisance demonstration, version 0.2.0.
 expected <- matrix(c(
@@ -39,36 +39,64 @@ fails <- function(expr, text) {
   error <- tryCatch({force(expr); NULL}, error = identity)
   inherits(error, "error") && grepl(text, conditionMessage(error), fixed = TRUE)
 }
-stopifnot(fails(aipw_rct(d, strata = "x", fold = "fold", e = .5), "only randomized"),
-          fails(aipw_ect(d, strata = "x", fold = "fold"), "treated trial records"),
-          fails(aipw_u(d, strata = c("x", "fold"), fold = "fold", e = .5), "one baseline"),
-          fails(aipw_r(d, strata = "Y", fold = "fold", e = .5), "one baseline"),
-          fails(aipw_r(d, strata = "x", fold = "fold"), "known randomization"),
-          fails(aipw_rct(randomized, strata = "x", fold = "fold", e = 0), "known randomization"),
-          fails(aipw_u(transform(d, fold = 1), strata = "x", fold = "fold", e = .5), "two folds"),
-          fails(aipw_u(transform(d, x = NA), strata = "x", fold = "fold", e = .5), "complete finite"))
-functions <- list(RCT = aipw_rct, ECT = aipw_ect, "HCT-R" = aipw_r, "HCT-U" = aipw_u)
+stopifnot(fails(aipw_rct(d, W = "x", fold = "fold", e = .5), "only randomized"),
+          fails(aipw_ect(d, W = "x", fold = "fold"), "treated trial records"),
+          fails(aipw_hct(d, W = c("x", "fold"), fold = "fold", e = .5, control_mean = "unrestricted"), "baseline covariate"),
+          fails(aipw_hct(d, W = "Y", fold = "fold", e = .5, control_mean = "restricted"), "baseline covariate"),
+          fails(aipw_hct(d, W = "x", fold = "fold", control_mean = "restricted"), "known randomization"),
+          fails(aipw_rct(randomized, W = "x", fold = "fold", e = 0), "known randomization"),
+          fails(aipw_hct(transform(d, fold = 1), W = "x", fold = "fold", e = .5, control_mean = "unrestricted"), "two folds"),
+          fails(aipw_hct(transform(d, x = NA), W = "x", fold = "fold", e = .5, control_mean = "unrestricted"), "complete finite"))
+functions <- list(RCT = aipw_rct, ECT = aipw_ect,
+                  "HCT-R" = function(...) aipw_hct(..., control_mean = "restricted"),
+                  "HCT-U" = function(...) aipw_hct(..., control_mean = "unrestricted"))
 for (design in names(samples)) {
   z <- samples[[design]]
   z$x <- seq_len(nrow(z))
-  args <- list(data = z, strata = "x", fold = "fold")
+  args <- list(data = z, W = "x", fold = "fold")
   if (design != "ECT") args$e <- .5
-  stopifnot(fails(do.call(functions[[design]], args), "other-fold training sample"))
+  stopifnot(fails(do.call(functions[[design]], args), "training covariate profile"))
 }
 constant_control <- d
 constant_control$Y[d$R == 1 & d$A == 0] <- 1
-stopifnot(fails(aipw_u(constant_control, strata = "x", fold = "fold", e = .5),
-                "positive finite control variances"))
+stopifnot(fails(aipw_hct(constant_control, W = "x", fold = "fold", e = .5, control_mean = "unrestricted"),
+                "positive finite training variance"))
 varying_e <- rep(.5, nrow(d))
 varying_e[1] <- .4
-stopifnot(fails(aipw_u(d, strata = "x", fold = "fold", e = varying_e), "constant within"),
-          fails(aipw_r(d, strata = "x", fold = "fold", e = varying_e), "constant within"),
-          all(is.finite(aipw_u(d, strata = "x", fold = "fold",
-                               e = ifelse(d$x == 1, .4, .6))$summary)))
+stopifnot(fails(aipw_hct(d, W = "x", fold = "fold", e = varying_e, control_mean = "unrestricted"), "constant within"),
+          fails(aipw_hct(d, W = "x", fold = "fold", e = varying_e, control_mean = "restricted"), "constant within"),
+          all(is.finite(aipw_hct(d, W = "x", fold = "fold",
+                               e = ifelse(d$x == 1, .4, .6), control_mean = "unrestricted")$summary)))
 # Label spelling and an optional R column do not change the cell definitions.
 labels <- transform(d, x = factor(ifelse(x == 1, "a.b", "a")), fold = factor(fold))
-stopifnot(identical(aipw_u(labels, strata = "x", fold = "fold", e = .5)$summary,
+stopifnot(identical(aipw_hct(labels, W = "x", fold = "fold", e = .5, control_mean = "unrestricted")$summary,
                     fits[["HCT-U"]]$summary),
           identical(aipw_rct(randomized[c("A", "Y", "x", "fold")],
-                              strata = "x", fold = "fold", e = rep(.5, nrow(randomized)))$summary,
+                              W = "x", fold = "fold", e = rep(.5, nrow(randomized)))$summary,
                     fits$RCT$summary))
+
+# The previous argument name and the original positional order still select the same fits.
+stopifnot(identical(aipw_rct(randomized, strata = "x", fold = "fold", e = .5), fits$RCT),
+          identical(aipw_ect(external_comparison, NULL, "x", "fold"), fits$ECT),
+          identical(aipw_r(d, strata = "x", fold = "fold", e = .5), fits[["HCT-R"]]),
+          identical(aipw_u(d, strata = "x", fold = "fold", e = .5), fits[["HCT-U"]]),
+          fails(aipw_hct(d, W = "x", strata = "A", fold = "fold", e = .5), "single argument"))
+
+joint <- data.frame(x = d$x, duplicate = factor(d$x))
+stopifnot(identical(aipw_hct(d, W = joint, e = .5, cross_fitting = TRUE), fits[["HCT-U"]]),
+          identical(aipw_hct(d, W = as.matrix(d["x"]), e = .5), fits[["HCT-U"]]),
+          identical(aipw_hct(d, W = d$x, e = .5), fits[["HCT-U"]]))
+full <- aipw_rct(randomized, W = randomized["x"], e = .5, cross_fitting = FALSE)
+means <- tapply(randomized$Y, list(randomized$x, randomized$A), mean)
+pooled_x <- match(randomized$x, rownames(means))
+m1 <- means[pooled_x, "1"]; m10 <- means[pooled_x, "0"]
+expected_full <- aipw_rct(randomized, data.frame(e = .5, m1 = m1, m10 = m10))
+stopifnot(identical(full, expected_full),
+          fails(aipw_rct(randomized, W = randomized$x, fold = "fold", e = .5,
+                         cross_fitting = FALSE), "require cross_fitting"))
+generated <- d[names(d) != "fold"]
+set.seed(21)
+rng_before <- .Random.seed
+h <- aipw_hct(generated, W = generated["x"], e = .5, cross_fitting = TRUE)
+stopifnot(identical(rng_before, .Random.seed),
+          identical(h, aipw_hct(generated, W = generated$x, e = .5)))

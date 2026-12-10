@@ -2,7 +2,7 @@ check_data <- function(data, observations) {
   if (!is.data.frame(data) || !nrow(data))
     stop("Supply a nonempty participant data frame.", call. = FALSE)
   if (!all(observations %in% names(data)))
-    stop("A required participant column is missing. See ?aipw_u.", call. = FALSE)
+    stop("A required participant column is missing. See ?aipw_hct.", call. = FALSE)
   if (!is.numeric(data$Y) || !is.null(dim(data$Y)) || any(!is.finite(data$Y)))
     stop("Supply finite numeric outcomes.", call. = FALSE)
   for (indicator in intersect(c("A", "R"), names(data))) {
@@ -20,7 +20,7 @@ check_inputs <- function(data, nuisance, observations, predictions) {
   if (!is.data.frame(nuisance) || nrow(data) != nrow(nuisance))
     stop("Supply two data frames with the same, positive number of rows.", call. = FALSE)
   if (!all(predictions %in% names(nuisance)))
-    stop("A required nuisance column is missing. See ?aipw_u.", call. = FALSE)
+    stop("A required nuisance column is missing. See ?aipw_hct.", call. = FALSE)
   numeric_vector <- function(x) is.numeric(x) && is.null(dim(x))
   if (!all(vapply(nuisance[predictions], numeric_vector, logical(1))))
     stop("Supply numeric nuisance prediction columns.", call. = FALSE)
@@ -49,8 +49,9 @@ finish_score <- function(terms, trial, lambda = NULL) {
   result
 }
 
-aipw_rct <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) {
-  nuisance <- resolve_nuisance(data, nuisance, strata, fold, e, "RCT")
+aipw_rct <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strata = NULL, cross_fitting = TRUE,
+                     os = "empirical") {
+  nuisance <- resolve_nuisance(data, nuisance, W, fold, e, "RCT", strata, cross_fitting, os)
   check_inputs(data, nuisance, c("A", "Y"), c("e", "m1", "m10"))
   if ("R" %in% names(data) && any(data$R != 1))
     stop("Supply only randomized trial records to aipw_rct().", call. = FALSE)
@@ -65,8 +66,9 @@ aipw_rct <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL
   finish_score(terms, rep(TRUE, nrow(data)))
 }
 
-aipw_ect <- function(data, nuisance = NULL, strata = NULL, fold = NULL) {
-  nuisance <- resolve_nuisance(data, nuisance, strata, fold, NULL, "ECT")
+aipw_ect <- function(data, nuisance = NULL, W = NULL, fold = NULL, strata = NULL, cross_fitting = TRUE,
+                     os = "empirical", ps = "empirical") {
+  nuisance <- resolve_nuisance(data, nuisance, W, fold, NULL, "ECT", strata, cross_fitting, os, ps)
   check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "m0"))
   if (any(data$A != data$R))
     stop("ECT requires treated trial records and untreated external controls.", call. = FALSE)
@@ -85,9 +87,18 @@ aipw_ect <- function(data, nuisance = NULL, strata = NULL, fold = NULL) {
   finish_score(terms, trial)
 }
 
+aipw_hct <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
+                     control_mean = c("unrestricted", "restricted"), strata = NULL, cross_fitting = TRUE,
+                     os = "empirical", ps = "empirical", variance_model = "empirical") {
+  control_mean <- match.arg(control_mean)
+  if (control_mean == "restricted") return(aipw_r(data, nuisance, W, fold, e, strata, cross_fitting, os, ps, variance_model))
+  aipw_u(data, nuisance, W, fold, e, strata, cross_fitting, os, ps, variance_model)
+}
+
 # Restricted common-control-mean score, with a positive working variance ratio.
-aipw_r <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) {
-  nuisance <- resolve_nuisance(data, nuisance, strata, fold, e, "HCT-R")
+aipw_r <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strata = NULL, cross_fitting = TRUE,
+                   os = "empirical", ps = "empirical", variance_model = "empirical") {
+  nuisance <- resolve_nuisance(data, nuisance, W, fold, e, "HCT-R", strata, cross_fitting, os, ps, variance_model)
   check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "mP", "rho"))
   trial <- data$R == 1
   treated <- trial & data$A == 1
@@ -112,8 +123,9 @@ aipw_r <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) 
   finish_score(terms, trial, shares$internal)
 }
 
-aipw_u <- function(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL) {
-  nuisance <- resolve_nuisance(data, nuisance, strata, fold, e, "HCT-U")
+aipw_u <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strata = NULL, cross_fitting = TRUE,
+                   os = "empirical", ps = "empirical", variance_model = "empirical") {
+  nuisance <- resolve_nuisance(data, nuisance, W, fold, e, "HCT-U", strata, cross_fitting, os, ps, variance_model)
   check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "m10", "m0", "v10", "v0"))
   trial <- data$R == 1
   treated <- trial & data$A == 1

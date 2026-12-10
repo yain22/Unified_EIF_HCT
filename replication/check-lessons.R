@@ -26,7 +26,7 @@ for (shift in c(-1, 0, 0.5, 1)) {
                              tolerance = 1e-10, check.attributes = FALSE)))
 }
 
-# Check the five estimates and ten interval endpoints printed in the guide.
+# Check the four estimates and eight interval endpoints printed in the guide.
 clinical <- read.csv("replication/clinical/cgm-analytic-estimates.csv")
 download <- read.csv("docs/downloads/cgm-analytic-estimates.csv")
 stopifnot(identical(clinical, download))

@@ -1,16 +1,23 @@
-\name{aipw_u}
+\name{aipw_hct}
 \alias{aipw_rct}
 \alias{aipw_ect}
+\alias{aipw_hct}
 \alias{aipw_r}
 \alias{aipw_u}
 \title{Estimate a trial-standardized contrast under three sampling designs}
 \usage{
-aipw_rct(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL)
-aipw_ect(data, nuisance = NULL, strata = NULL, fold = NULL)
-aipw_r(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL)
-aipw_u(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL)
+aipw_rct(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
+         strata = NULL, cross_fitting = TRUE, os = "empirical")
+aipw_ect(data, nuisance = NULL, W = NULL, fold = NULL, strata = NULL,
+         cross_fitting = TRUE, os = "empirical", ps = "empirical")
+aipw_hct(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
+         control_mean = c("unrestricted", "restricted"), strata = NULL,
+         cross_fitting = TRUE, os = "empirical", ps = "empirical",
+         variance_model = "empirical")
 }
 \arguments{
+  \item{control_mean}{For hybrid trials, \code{"unrestricted"} fits HCT-U with separate
+  control means. Use \code{"restricted"} for HCT-R with a common conditional control mean.}
   \item{data}{One row per participant. \code{Y} is the numeric outcome.
   \code{A} equals one for active treatment and zero for control. \code{R} equals
   one for trial participants and zero for external controls. The RCT function
@@ -27,28 +34,47 @@ aipw_u(data, nuisance = NULL, strata = NULL, fold = NULL, e = NULL)
   outcome means in trial treatment, trial control, and external control
   conditional on the covariates. \code{v10} and \code{v0} are the conditional
   outcome variances of the internal and external controls. When supplied,
-  do not also supply \code{strata}, \code{fold}, or \code{e}.}
-  \item{strata}{With \code{nuisance = NULL}, the name of one discrete
-  baseline-covariate column defining the fitting strata. No binning of
-  continuous covariates is performed.}
-  \item{fold}{With \code{nuisance = NULL}, the name of a column of prespecified
-  evaluation-fold labels, with at least two distinct nonmissing values.
-  Every nuisance prediction uses only records in the other folds.}
-  \item{e}{With \code{nuisance = NULL}, the known randomization probability
+  do not also supply \code{W}, \code{fold}, or \code{e}.}
+  \item{W}{Baseline covariates in participant order. Supply a vector, matrix,
+  or data frame. For formulas, use the column names of the matrix or data frame.
+  A vector has the column name \code{W}. A single baseline column name is also accepted.}
+  \item{os}{Outcome mean learner. \code{"empirical"} (default) estimates a mean
+  at each observed discrete covariate profile. \code{"GLM"} uses a Gaussian
+  identity-link regression with main effects of all columns of \code{W}.
+  A one-sided formula specifies a different predictor, e.g., \code{~ x + I(x^2)}.}
+  \item{ps}{Trial participation learner for ECT and HCT. Choose a within-profile
+  participation proportion (\code{"empirical"}, default), logistic regression
+  (\code{"GLM"}), or a one-sided formula for its linear predictor.}
+  \item{variance_model}{Hybrid control variance learner, estimated separately by
+  source. Choose a within-profile sample variance (\code{"empirical"}, default),
+  a log-link quasi-Gamma regression of leverage-adjusted squared residuals
+  (\code{"GLM"}), or a one-sided formula for that regression.}
+  \item{strata}{Legacy argument naming one baseline column. Omit when supplying \code{W}.}
+  \item{fold}{Optional column name for user-defined evaluation folds.}
+  \item{cross_fitting}{Logical. With \code{TRUE} (default), each participant's
+  prediction uses other-fold records. Folds come from \code{fold}, then a data
+  column named \code{fold} if available. Otherwise the function creates two random
+  folds balanced within each observed group using seed 1. With \code{FALSE},
+  the built-in learner uses the full analysis sample. This argument only affects
+  the built-in learner. Supplied nuisance predictions are used as provided.}
+  \item{e}{For built-in fits, the known randomization probability
   for HCT or RCT, supplied as a scalar or numeric vector of length
-  \code{nrow(data)}, strictly between zero and one. For HCT convenience fits,
-  it must be constant within each stratum, but may differ across strata.
+  \code{nrow(data)}, strictly between zero and one. For fully empirical HCT fits,
+  it must be constant within each covariate level, but may differ across levels.
   It is not estimated.
   ECT does not use randomization probabilities.}
 }
 \description{
 Evaluate the design-specific augmented inverse probability weighted estimate
-with supplied nuisance functions or cross-fitted discrete-stratum estimates.
+with supplied nuisance predictions or built-in empirical and regression learners.
 For HCT-U the precision share is itself a
 function of the observed-data law. The unrestricted influence function accounts
 for its dependence on trial membership and both control-group variances.
 }
 \details{
+The compatibility functions \code{aipw_r} and \code{aipw_u} retain their original arguments and
+select the restricted and unrestricted control means, respectively.
+
 Let \eqn{n_1}, \eqn{n_{1,0}}, and \eqn{n_0} be the treated trial,
 internal-control, and external-control counts after any eligibility restriction.
 The total analyzed sizes are
@@ -91,34 +117,22 @@ Where the two sources overlap, both HCT-U variances and the HCT-R ratio must be
 strictly positive.
 HCT and RCT require \code{0 < e < 1} on trial support.
 
-When \code{nuisance = NULL}, each held-out stratum is predicted from that
-stratum's other-fold records. RCT fits its two arm means. ECT fits its external
-control mean and its own two-group source proportion. HCT-R pools the control
-mean, retains separate control variances for their ratio, and fits the treated
-mean and HCT source proportion. HCT-U fits separate group means, separate
-sample control variances, and the HCT source proportion. The input must already
-be restricted to the chosen design, as in the example below.
+The RCT uses separate treatment and internal control regressions. The ECT fits
+its external control mean and its own two-group trial participation probability.
+HCT-R pools the control mean across sources and HCT-U fits separate means.
+The hybrid models also use source-specific control variances. The supplied
+treatment allocation probability \code{e} is known by design.
 
-Each RCT training cell requires one record in each arm. Each ECT cell requires
-one treated trial record and one external control. Both HCT fits require at
-least one treated record and two records in each control group.
-HCT sample control variances must be positive and finite; HCT-R also requires
-a positive finite ratio.
-Strata and folds cannot have missing values. These requirements apply to
-every evaluated stratum in every other-fold training sample. Inadequate cells
-produce an error; no pooling, extrapolation, or propensity clipping is done.
-Trial-only or external-only strata can instead use the supplied-prediction
-interface and its support conventions above.
+For each nuisance, the empirical option uses training records at the same
+discrete profile. Each evaluated profile needs the relevant training groups,
+and empirical hybrid control variances require two observations per control group.
+A GLM or a specified formula uses the training records for that component
+across covariate profiles. Supply held-out nuisance predictions to use other learners.
 
-For continuous covariates or other learners, supply each participant's
-\code{nuisance} predictions from a training sample excluding that participant's
-evaluation fold. Flexible variance estimation needs a suitable training-only
-residual procedure. The standard error treats
-participants as independent draws under the corresponding observation law. Its
-large-sample justification requires finite influence-function variance,
-consistent nuisance predictions with negligible first-order remainder, and
-valid control of the empirical process (e.g., a fixed number of prespecified
-folds with proportional sizes and suitable nuisance convergence rates).
+The reported standard error treats participants as independent draws under the
+corresponding observation law. Its validity requires appropriate moments, nuisance
+convergence rates, and control of the empirical process. Full-sample learning
+requires conditions appropriate to the chosen learner.
 For fixed finite strata with positive cell probabilities, adequate moments,
 and positive control variances, the cell fits are regular parametric estimates.
 Cross-fitting alone does not guarantee interval coverage. Fixed arm or source counts, clustering, or a different
@@ -139,7 +153,7 @@ whose row sums equal \code{influence}. \code{se} is the sample standard
 deviation of \code{influence} divided by \eqn{\sqrt{n_d}}{sqrt(n_d)},
 where \eqn{n_d=\mathrm{nrow}(data)}{n_d = nrow(data)} is the total analyzed
 size for that function's design (\code{NA} for a single observation).
-It is not divided by the square root of the trial count again. Both HCT functions also return the internal precision
+It is not divided by the square root of the trial count again. Both hybrid options also return the internal precision
 share \code{lambda}. Under HCT-U, \code{source_probability},
 \code{internal_variance}, and \code{external_variance} are the corrections
 for the estimated borrowing weight.
@@ -148,10 +162,14 @@ for the estimated borrowing weight.
 data("hybrid_trial", package = "UnifiedEIFHCT")
 randomized <- subset(hybrid_trial, R == 1)
 external_comparison <- subset(hybrid_trial, A == 1 | R == 0)
-rct <- aipw_rct(randomized, strata = "x", fold = "fold", e = 0.5)
-ect <- aipw_ect(external_comparison, strata = "x", fold = "fold")
-hct_r <- aipw_r(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
-hct_u <- aipw_u(hybrid_trial, strata = "x", fold = "fold", e = 0.5)
+rct <- aipw_rct(randomized, W = randomized["x"], cross_fitting = TRUE, e = 0.5,
+      os = "GLM")
+ect <- aipw_ect(external_comparison, W = external_comparison["x"], cross_fitting = TRUE,
+      os = "GLM", ps = "GLM")
+hct_r <- aipw_hct(hybrid_trial, W = hybrid_trial["x"], cross_fitting = TRUE, e = 0.5, control_mean = "restricted",
+      os = "GLM", ps = "GLM", variance_model = "empirical")
+hct_u <- aipw_hct(hybrid_trial, W = hybrid_trial["x"], cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted",
+      os = "GLM", ps = "GLM", variance_model = "empirical")
 rbind(RCT = rct$summary, ECT = ect$summary,
       "HCT-R" = hct_r$summary, "HCT-U" = hct_u$summary)
 
@@ -164,7 +182,7 @@ common <- data.frame(p = eta$p, e = eta$e, m1 = eta$m1, mP = 2.5, rho = 1)
 aipw_rct(d[d$R == 1, ], eta[d$R == 1, ])$estimate
 keep <- d$A == d$R
 aipw_ect(d[keep, ], data.frame(p = rep(0.5, 4), m0 = 2))$estimate
-aipw_r(d, common)$estimate
-aipw_u(d, eta)$estimate
+aipw_hct(d, common, control_mean = "restricted")$estimate
+aipw_hct(d, eta, control_mean = "unrestricted")$estimate
 }
 \seealso{\code{\link{precision_share}}}

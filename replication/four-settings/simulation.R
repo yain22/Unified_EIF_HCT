@@ -26,10 +26,10 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
       trial <- subset(d, R == 1)
       external_comparison <- subset(d, A == 1 | R == 0)
       fits <- list(
-        RCT = aipw_rct(trial, strata = "x", fold = "fold", e = 0.5),
-        ECT = aipw_ect(external_comparison, strata = "x", fold = "fold"),
-        "HCT-R" = aipw_r(d, strata = "x", fold = "fold", e = 0.5),
-        "HCT-U" = aipw_u(d, strata = "x", fold = "fold", e = 0.5)
+        RCT = aipw_rct(trial, W = trial["x"], cross_fitting = TRUE, e = 0.5),
+        ECT = aipw_ect(external_comparison, W = external_comparison["x"], cross_fitting = TRUE),
+        "HCT-R" = aipw_hct(d, W = d["x"], cross_fitting = TRUE, e = 0.5, control_mean = "restricted"),
+        "HCT-U" = aipw_hct(d, W = d["x"], cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted")
       )
       estimates[b, ] <- vapply(fits, function(fit) fit$estimate, numeric(1))
       ses[b, ] <- vapply(fits, function(fit) fit$se, numeric(1))

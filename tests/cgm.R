@@ -51,11 +51,14 @@ cohort <- data.frame(R=rep(c(1,1,0),each=n/3),A=rep(c(1,0,0),each=n/3),
                      duration=runif(n,2,9),male=rbinom(n,1,.5),pump=rbinom(n,1,.6))
 cohort$Y <- cohort$Y - .3*cohort$A + .1*(cohort$hba1c0-7)
 result <- analyze_cgm(cohort)
+expanded <- analyze_cgm(cohort, include_comparators=TRUE)
+stopifnot(identical(result,expanded[1:4,]))
 treated <- cohort$Y[cohort$A==1]
 control <- cohort$Y[cohort$R==1 & cohort$A==0]
-stopifnot(identical(result$estimator,c("ANOVA","ANCOVA","AIPW","AIPW-R","AIPW-U")),
-          abs(result$estimate[1]-(mean(treated)-mean(control)))<1e-12,
-          abs(result$analytic_se[1]^2-var(treated)/length(treated)-var(control)/length(control))<1e-12,
+stopifnot(identical(result$estimator,c("AIPW","AIPW","AIPW-R","AIPW-U")),
+          identical(expanded$estimator[5:6],c("ANOVA","ANCOVA")),
+          abs(expanded$estimate[5]-(mean(treated)-mean(control)))<1e-12,
+          abs(expanded$analytic_se[5]^2-var(treated)/length(treated)-var(control)/length(control))<1e-12,
           all(is.finite(as.matrix(result[c("estimate","analytic_se","lower","upper")]))),
           all(result$analytic_se>0))
 
@@ -88,7 +91,27 @@ for (k in 1:2) {
   nu$rho[test] <- variance(internal)/variance(!internal)
 }
 stopifnot(diff(range(nu$rho)) > .01,
-          abs(aipw_r(cohort,nu)$estimate - result$estimate[4]) < 1e-7)
+          abs(aipw_hct(cohort,nu,control_mean="restricted")$estimate - result$estimate[3]) < 1e-7)
+# Independently check the held-out randomized contrast and its fixed-count sandwich.
+trial <- cohort$R==1
+y <- cohort$Y
+h <- (2*cohort$A-1)*2*y
+training_term <- numeric(n)
+for (k in 1:2) {
+  test <- trial & fold==k
+  for (a in 0:1) {
+    train <- trial & fold!=k & cohort$A==a
+    fit <- lm.fit(x[train, ],y[train])
+    w <- (2*a-1)*(1-2*(cohort$A[test]==a))
+    h[test] <- h[test]+w*drop(x[test, ] %*% coef(fit))
+    gradient <- crossprod(x[test, ],w)
+    slope <- solve(crossprod(x[train, ]),gradient)
+    training_term[train] <- fit$residuals*drop(x[train, ] %*% slope)
+  }
+}
+s <- split((h+training_term)[trial],interaction(fold[trial],cohort$A[trial]))
+stopifnot(abs(mean(h[trial])-result$estimate[1])<1e-10,
+          abs(sqrt(sum(lengths(s)*vapply(s,var,numeric(1))))/sum(trial)-result$analytic_se[1])<1e-8)
 bad <- cohort
 bad$male[1] <- 2
 stopifnot(inherits(try(analyze_cgm(bad),silent=TRUE),"try-error"),

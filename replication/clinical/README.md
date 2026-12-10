@@ -1,17 +1,17 @@
 # Six-month CGM worked example
 
-The installed package reproduces five comparisons of six-month change in HbA1c: RCT ANOVA, RCT ANCOVA, ECT AIPW, HCT AIPW-R, and HCT AIPW-U. All five use analytic uncertainty calculations.
+The installed package reproduces the four EIF-based AIPW estimates of six-month change in HbA1c for the RCT, ECT, HCT-R, and HCT-U. Each analysis reports an analytic 95% Wald interval.
 
 ## Install directly from R
 
-From the root of the full repository, install version 0.2.5 and load the package.
+From the root of the full repository, install version 0.2.6 and load the package.
 
 ```r
 install.packages(".", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
-If you downloaded the clinical code separately, install the versioned R source package first. In R, run `install.packages(file.choose(), repos = NULL, type = "source")` and select `UnifiedEIFHCT_0.2.5.tar.gz`. Run the commands below from the folder containing `replication/`.
+If you downloaded the clinical code separately, install the versioned R source package first. In R, run `install.packages(file.choose(), repos = NULL, type = "source")` and select `UnifiedEIFHCT_0.2.6.tar.gz`. Run the commands below from the folder containing `replication/`.
 
 ## Prepare the study data and fit the estimators
 
@@ -64,9 +64,9 @@ The trial outcome is the change from randomization to protocol week 26 under the
 
 The seven result columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. All AIPW analyses share a two-fold split. The code sets seed 9302026 and randomly divides each of the three observed groups as evenly as possible before applying ECT eligibility criteria. Each fold supplies the outcome, source-probability, and variance fits used to score the other fold. The estimator sums held-out contributions and divides by the total number of trial participants in its analysis.
 
-The ANOVA and ANCOVA intervals use HC2 regression standard errors. The AIPW intervals use a joint sandwich for the fold-specific nuisance fits and the held-out target contributions. The calculation conditions on each analysis group's observed count in each fold. The ECT calculation uses the 228 eligible treated participants and 273 external controls. The hybrid analyses use 229 treated participants, 213 internal controls, and 273 external controls.
+The AIPW intervals use a joint sandwich for the fold-specific nuisance fits and the held-out target contributions. The calculation conditions on each analysis group's observed count in each fold. The ECT calculation uses the 228 eligible treated participants and 273 external controls. The hybrid analyses use 229 treated participants, 213 internal controls, and 273 external controls.
 
-ANOVA is the difference between trial-arm means; ANCOVA adjusts the treatment coefficient for baseline HbA1c, age, diabetes duration, sex, and pump use. RCT and HCT standardize to all 442 retained trial profiles. The nominal allocation probability 0.5 is a working assumption for the complete-record trial cohort.
+RCT AIPW fits separate outcome regressions in the two randomized arms using baseline HbA1c, age, diabetes duration, sex, and pump use. Its analytic variance conditions on the 229 treated and 213 internal control records, stratified by fold. RCT and HCT standardize to all 442 retained trial profiles. The nominal allocation probability 0.5 is a working assumption for the complete-record trial cohort.
 
 ECT estimates its own source probabilities from eligible treated participants and external controls and standardizes to the 228 eligible treated profiles. ECT and both hybrid analyses bound predicted source probabilities to [0.01, 0.99] on shared support. Trial-only hybrid profiles retain source probability one.
 
@@ -78,18 +78,20 @@ The analytic standard errors describe the fitted procedures under their stated r
 
 ## Reproduce the reported results from aggregates
 
-The five-row [cgm-analytic-estimates.csv](cgm-analytic-estimates.csv) contains the estimates, analytic standard errors, 95% interval endpoints, and variance-method labels. No participant records, refitting, or package installation are needed to read it.
+The four-row [cgm-analytic-estimates.csv](cgm-analytic-estimates.csv) contains the estimates, analytic standard errors, 95% interval endpoints, and variance-method labels. No participant records, refitting, or package installation are needed to read it.
 
 ```r
 est <- read.csv(file.choose())  # select cgm-analytic-estimates.csv
 print(est, row.names = FALSE, digits = 4)
 ```
 
-The columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The five estimators appear in the order ANOVA, ANCOVA, AIPW, AIPW-R, and AIPW-U. Intervals use the original estimate plus or minus `qnorm(.975)` times its analytic standard error. Reading this file reproduces the reported summaries, not the calculation from patient records.
+The columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. Rows are ordered by design: RCT, ECT, HCT-R, HCT-U. Intervals use the original estimate plus or minus `qnorm(.975)` times its analytic standard error. Reading this file reproduces the reported summaries, not the calculation from patient records.
+
+Supporting Information Section S3.2 compares randomized ANOVA and common-slope ANCOVA using HC2 standard errors. Their [two-row results](cgm-rct-comparators.csv) can be reproduced by calling `analyze_cgm(cohort, include_comparators = TRUE)` and selecting the ANOVA and ANCOVA rows.
 
 ## Published randomized comparisons
 
-[cgm-published-rct.csv](cgm-published-rct.csv) records four estimates and 95% confidence intervals reported in the original publications, with source links and locations. These are transcribed publication results, not estimates refitted by this replication code. Read them separately from the five current reanalysis estimates:
+[cgm-published-rct.csv](cgm-published-rct.csv) records four estimates and 95% confidence intervals reported in the original publications, with source links and locations. These are transcribed publication results, not estimates refitted by this replication code. Read them separately from the four primary AIPW estimates:
 
 ```r
 published <- read.csv(file.choose())  # select cgm-published-rct.csv
@@ -99,7 +101,7 @@ print(published[c("study", "age_group", "estimate", "lower", "upper")],
 
 The [2008 trial](https://doi.org/10.1056/NEJMoa0805017) reported baseline-to-week-26 HbA1c changes separately for ages 8-14, 15-24, and at least 25 years in its 322-participant cohort. The [2009 trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC2713649/) reported a secondary HbA1c comparison in its 129-participant cohort with entry HbA1c below 7%; its primary outcome was change in hypoglycemia time. Its methods specify an HbA1c change model, while Table 3 describes baseline-adjusted week-26 HbA1c. Including baseline HbA1c makes the treatment coefficient identical for change and follow-up level under the same ANCOVA model.
 
-Both publications adjusted their HbA1c ANCOVA models for baseline HbA1c and clinical center. The available released tables omit clinical center, so they do not support an exact refit of those published models. We therefore provide the reported intervals as source-labelled reference values. The five current estimates use the explicitly documented complete-record population and models above; `analyze_cgm(cohort)` recalculates those estimates and analytic intervals from authorized records.
+Both publications adjusted their HbA1c ANCOVA models for baseline HbA1c and clinical center. The available released tables omit clinical center, so they do not support an exact refit of those published models. We therefore provide the reported intervals as source-labelled reference values. The four primary estimates use the explicitly documented complete-record population and models above; `analyze_cgm(cohort)` recalculates those estimates and analytic intervals from authorized records.
 
 [cgm-independent-trials.csv](cgm-independent-trials.csv) gives the published CGM-minus-control difference in HbA1c percentage points, 95% confidence interval, follow-up time, endpoint, and source DOI for DIAMOND, GOLD, and CITY. DIAMOND and CITY compared change from baseline. GOLD compared HbA1c at the end of each crossover period.
 
@@ -114,7 +116,7 @@ boot <- refit_cgm(cohort, B = 2000L, return_covariance = TRUE)
 covariance <- attr(boot, "bootstrap_covariance")
 ```
 
-The bootstrap outputs include the augmented trial comparison in addition to the five primary estimates. A final command-line argument of `0` selects point estimates and `2000` requests 2,000 bootstrap draws. Omitting `B` in `refit_cgm(cohort)` gives the primary estimates and analytic intervals.
+The bootstrap outputs include all four AIPW methods and both supplementary regression comparisons. A final command-line argument of `0` selects point estimates and `2000` requests 2,000 bootstrap draws. Omitting `B` in `refit_cgm(cohort)` gives the primary estimates and analytic intervals.
 
 The files `cgm-estimates.csv` and `cgm-bootstrap-covariance.csv` contain six estimates and their bootstrap summaries. Each resample refits the two conditional variance functions for AIPW-R. The manuscript intervals use the analytic standard errors. The optional script `paired-contrasts.R` reads the bootstrap aggregates or refits the models when given the prepared cohort and a bootstrap count.
 

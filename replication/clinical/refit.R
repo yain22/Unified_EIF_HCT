@@ -182,9 +182,9 @@ clinical_numerators <- function(d, nu, e) {
   ext <- data.frame(p = nu$pE_used[g$ect], m0 = nu$m0[g$ect])
   arm <- aipw_rct(d[trial, , drop = FALSE], u[trial, , drop = FALSE])
   ect <- aipw_ect(d[g$ect, , drop = FALSE], ext)
-  restricted <- aipw_r(d, r)
-  unrestricted <- aipw_u(d, u)
-  h <- matrix(0, n, 4L, dimnames = list(NULL,c("Augmented trial contrast","AIPW","AIPW-R","AIPW-U")))
+  restricted <- aipw_hct(d, r, control_mean = "restricted")
+  unrestricted <- aipw_hct(d, u, control_mean = "unrestricted")
+  h <- matrix(0, n, 4L, dimnames = list(NULL,c("RCT-AIPW","AIPW","AIPW-R","AIPW-U")))
   h[trial,1L] <- arm$influence + arm$estimate
   h[g$ect,2L] <- mean(trial[g$ect]) * ect$influence + trial[g$ect] * ect$estimate
   h[,3L] <- mean(trial) * restricted$influence + trial * restricted$estimate
@@ -202,12 +202,12 @@ clinical_estimates <- function(d, fold = clinical_folds(d), e = .5) {
   c(ANOVA = anova, ANCOVA = unname(ancova$coefficients["A"]), colSums(h) / denominator)
 }
 
-refit_cgm <- function(d, B = NULL, return_covariance = FALSE) {
+refit_cgm <- function(d, B = NULL, return_covariance = FALSE, include_comparators = FALSE) {
   if (is.null(B)) {
     if (return_covariance) stop("Specify B >= 2 to request bootstrap covariance.")
     if (!exists("analytic_cgm", mode = "function"))
       source("replication/clinical/analytic-se.R")
-    return(analytic_cgm(d))
+    return(analytic_cgm(d, include_comparators = include_comparators))
   }
   if (length(B) != 1L || !is.finite(B) || B != floor(B) || !(B == 0 || B >= 2))
     stop("Use 0 or an integer of at least 2 for the number of bootstrap samples.")
