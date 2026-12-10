@@ -3,8 +3,8 @@
 const EfficiencyBounds = (() => {
   const defaults = { nT: 100, nI: 50, nE: 150, vT: 1, vI: 1, vE: 1, delta: 0, plan: "retain" };
   const models = {
-    unrestricted: { label: "Unrestricted HCT", color: "#176cb0", shape: "circle" },
-    transportable: { label: "Common-mean HCT", color: "#076b60", shape: "diamond" },
+    unrestricted: { label: "HCT-U", color: "#176cb0", shape: "circle" },
+    transportable: { label: "HCT-R", color: "#076b60", shape: "diamond" },
     ect: { label: "ECT", color: "#c75a18", shape: "open-circle" },
     rct: { label: "RCT", color: "#50575d", shape: "square" }
   };
@@ -232,15 +232,15 @@ const EfficiencyBounds = (() => {
           ordering = "All four bounds coincide because each design has the same total control count and control variance.";
         else
           ordering = "At the same total control count, the hybrid bound lies between the RCT and ECT bounds.";
-        status.textContent = "Both hybrid bounds coincide at " + format(current.base) +
+        status.textContent = "The HCT-U and HCT-R bounds coincide at " + format(current.base) +
           ". All four contrasts equal 1 at these control means. The hybrid comparison assigns " + share +
           " of the control mean to internal controls. " + ordering;
       } else {
-        status.textContent = "The designs now estimate different contrasts. The hybrid target is " +
+        status.textContent = "The designs now estimate different contrasts. The HCT-U statistical target is " +
           format(current.rows.find(row => row.model === "unrestricted").target) + " with " + share +
           " internal weight. The trial effect is 1 and the external comparison is " +
           format(current.rows.find(row => row.model === "ect").target) +
-          ". The common-mean model is inapplicable.";
+          ". The unequal control means fall outside HCT-R.";
       }
     }
     root.addEventListener("input", refresh);

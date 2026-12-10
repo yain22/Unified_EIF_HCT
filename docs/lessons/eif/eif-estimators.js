@@ -5,10 +5,10 @@
   const by = id => document.getElementById(id);
   const trialAdjustment = () => document.querySelector('input[name="trial-adjustment"]:checked').value;
   const titles = {
-    unrestricted: 'AIPW-U with separate control means',
-    transportable: 'AIPW-R with a pooled control mean',
-    ect: 'AIPW with external controls',
-    rct: 'Randomized trial estimators'
+    unrestricted: 'AIPW-U in HCT-U',
+    transportable: 'AIPW-R in HCT-R',
+    ect: 'AIPW in the ECT',
+    rct: 'ANOVA and ANCOVA in the RCT'
   };
   const format = value => (Math.abs(value) < .00005 ? 0 : value).toFixed(4).replace('-', '−');
   let participant = 'P01';

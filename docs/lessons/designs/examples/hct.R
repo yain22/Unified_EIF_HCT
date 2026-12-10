@@ -53,7 +53,9 @@ hct_example <- function(external_shift = 0, external_variance = 1.5) {
 }
 
 if (sys.nframe() == 0L) {
-  print(hct_example())
+  baseline <- hct_example()
+  names(baseline$estimates) <- c("AIPW-R", "AIPW-U")
+  print(baseline)
   cat("\nDoubling the external control variance\n")
-  print(hct_example(external_variance = 3)$estimates)
+  print(setNames(hct_example(external_variance = 3)$estimates, names(baseline$estimates)))
 }

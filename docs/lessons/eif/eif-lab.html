@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore the borrowing target, its efficient influence function and its variance bound in a synthetic hybrid trial.">
-<title>Efficient influence functions in a hybrid trial</title>
+<meta name="description" content="Explore the HCT-U statistical target, its efficient influence function and its variance bound in a synthetic hybrid trial.">
+<title>Efficient influence functions in HCT-U</title>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="eif-lab.css">
 <script src="eif-lab.js" defer></script>
@@ -14,7 +14,7 @@
 <main id="main">
 <header>
 <nav aria-label="Lessons"><a href="../../index.html">Manuscript and software</a><a href="index.html">EIF lessons</a><a href="eif-models.html">Four model formulas</a><a href="eif-lab.html">Derivative check</a><a href="efficiency-bounds.html">Efficiency bounds</a></nav>
-<h1>Efficient influence functions in a hybrid trial</h1>
+<h1>Efficient influence functions in HCT-U</h1>
 <p class="lede">What happens to a treatment contrast when an external control cohort becomes more variable, even if its mean outcome stays the same? Follow that change from a borrowing rule to its efficient influence function (EIF) and its sampling uncertainty.</p>
 <nav aria-label="Experiments" class="chapters"><a href="#law">Borrowing and the gap</a><a href="#derivative">Check the derivative</a><a href="#bound">Compare efficiency bounds</a></nav>
 </header>
@@ -22,7 +22,7 @@
 
 <section id="law">
 <h2>Borrowing and the gap</h2>
-<p>Consider an iid mixture of trial and external records. Each record has a binary covariate <i>X</i>. Trial participants (<i>R</i> = 1) receive treatment (<i>A</i> = 1) with known probability ⅔ or concurrent control with probability ⅓. External participants (<i>R</i> = 0) all receive control. Treatment adds one unit to the trial control mean in both strata.</p>
+<p>In HCT-U the conditional control means are unrestricted. Consider an iid mixture of trial and external records. Each record has a binary covariate <i>X</i>. Trial participants (<i>R</i> = 1) receive treatment (<i>A</i> = 1) with known probability ⅔ or concurrent control with probability ⅓. External participants (<i>R</i> = 0) all receive control. Treatment adds one unit to the trial control mean in both strata.</p>
 
 <form id="settings" class="controls">
 <div><label for="delta">Internal minus external control mean, δ</label><div class="range"><input id="delta" type="range" min="-1" max="1" step=".05" value=".2"><output for="delta" id="delta-value">0.20</output></div></div>

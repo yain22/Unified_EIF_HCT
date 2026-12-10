@@ -77,10 +77,14 @@ worked_estimates <- function(external_shift = 0, data = records) {
 }
 
 if (sys.nframe() == 0L) {
+  estimator_labels <- c(AIPW_U = "HCT-U (AIPW-U)", AIPW_R = "HCT-R (AIPW-R)",
+                        ECT = "ECT (AIPW)", ANOVA = "RCT (ANOVA)", ANCOVA = "RCT (ANCOVA)")
   for (shift in c(0, 1)) {
     cat("\nExternal outcome shift:", shift, "\n")
     fit <- worked_estimates(shift)
-    print(round(fit$summary, 5))
+    display <- round(fit$summary, 5)
+    rownames(display) <- unname(estimator_labels[rownames(display)])
+    print(display)
     cat("AIPW-U contributions before dividing by the trial sample size:\n")
     print(round(fit$components$AIPW_U, 5))
   }

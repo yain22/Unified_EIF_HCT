@@ -15,28 +15,28 @@
 <main id="main"><div class="intro"><p class="kicker">Statistical theory · Section 4</p><h1>Influence functions and estimators across trial designs</h1><p class="lead">What changes in the efficient influence function (EIF) when the two control means agree? What changes when an entire control group is absent? Select a model in the diagram or below it to explore its EIF or calculate its fitted estimator from six hypothetical records.</p></div>
 <figure class="map">
   <div class="model-map">
-    <img src="assets/trial-models.png" width="952" height="596" alt="The common-mean hybrid model is nested in the unrestricted hybrid model. Removing external controls gives an RCT. Removing internal controls gives an ECT under its own observation law.">
+    <img src="assets/trial-models.png" width="952" height="596" alt="HCT-R is nested in HCT-U. Removing external controls gives an RCT. Removing internal controls gives an ECT under its own observed-data law.">
     <div id="map-regions" role="group" aria-label="Select a trial model in the diagram" hidden>
-      <button type="button" data-model="unrestricted" aria-label="Unrestricted HCT" aria-describedby="map-unrestricted" aria-pressed="true"></button>
-      <button type="button" data-model="transportable" aria-label="Common-mean HCT" aria-describedby="map-transportable" aria-pressed="false"></button>
-      <button type="button" data-model="rct" aria-label="Randomized controlled trial" aria-describedby="map-rct" aria-pressed="false"></button>
-      <button type="button" data-model="ect" aria-label="Externally controlled trial" aria-describedby="map-ect" aria-pressed="false"></button>
+      <button type="button" data-model="unrestricted" aria-label="HCT-U" aria-describedby="map-unrestricted" aria-pressed="true"></button>
+      <button type="button" data-model="transportable" aria-label="HCT-R" aria-describedby="map-transportable" aria-pressed="false"></button>
+      <button type="button" data-model="rct" aria-label="RCT" aria-describedby="map-rct" aria-pressed="false"></button>
+      <button type="button" data-model="ect" aria-label="ECT" aria-describedby="map-ect" aria-pressed="false"></button>
     </div>
   </div>
   <figcaption>
     Equality of the control means restricts an existing model. Removing a source changes which observations are possible.
     <div id="map-descriptions" hidden>
-      <p id="map-unrestricted"><strong>Unrestricted HCT.</strong> Randomized and external controls can have different mean outcomes at the same baseline covariates. <a href="efficiency-bounds.html#law-unrestricted">See the likelihood and its two targets.</a></p>
-      <p id="map-transportable" hidden><strong>Common-mean HCT.</strong> Both control groups contribute to a shared conditional mean. Their conditional variances can differ. <a href="efficiency-bounds.html#law-common">See the model restriction.</a></p>
-      <p id="map-rct" hidden><strong>Randomized controlled trial.</strong> Only the randomized treated and control arms enter the treatment contrast. <a href="efficiency-bounds.html#law-rct">See the trial-only likelihood.</a></p>
-      <p id="map-ect" hidden><strong>Externally controlled trial.</strong> The treated trial arm is compared with external controls after standardizing their outcomes to the trial covariate distribution. <a href="efficiency-bounds.html#law-ect">See the retained observation law and target.</a></p>
+      <p id="map-unrestricted"><strong>HCT-U.</strong> Randomized and external controls can have different mean outcomes at the same baseline covariates. <a href="efficiency-bounds.html#law-unrestricted">See the likelihood and its two targets.</a></p>
+      <p id="map-transportable" hidden><strong>HCT-R.</strong> Both control groups contribute to a shared conditional mean. Their conditional variances can differ. <a href="efficiency-bounds.html#law-common">See the model restriction.</a></p>
+      <p id="map-rct" hidden><strong>Randomized controlled trial (RCT).</strong> Only the randomized treated and control arms enter the treatment contrast. <a href="efficiency-bounds.html#law-rct">See the trial-only likelihood.</a></p>
+      <p id="map-ect" hidden><strong>Externally controlled single-arm trial (ECT).</strong> The treated trial arm is compared with external controls after standardizing their outcomes to the trial covariate distribution. <a href="efficiency-bounds.html#law-ect">See the retained observation law and target.</a></p>
     </div>
     <p><a href="efficiency-bounds.html">Explore the four model spaces and compare their efficiency bounds.</a></p>
   </figcaption>
 </figure>
-<fieldset id="models"><legend>Choose an observation model</legend><div class="choices">
-<label><input type="radio" name="model" value="unrestricted" checked><span>Unrestricted HCT</span></label><label><input type="radio" name="model" value="transportable"><span>Common-mean HCT</span></label><label><input type="radio" name="model" value="rct"><span>Randomized trial</span></label><label><input type="radio" name="model" value="ect"><span>Externally controlled trial</span></label></div></fieldset>
-<h2 id="model-name">Unrestricted hybrid trial</h2>
+<fieldset id="models"><legend id="choose-model">Choose an observed-data model</legend><div class="choices">
+<label><input type="radio" name="model" value="unrestricted" checked><span>HCT-U</span></label><label><input type="radio" name="model" value="transportable"><span>HCT-R</span></label><label><input type="radio" name="model" value="rct"><span>RCT</span></label><label><input type="radio" name="model" value="ect"><span>ECT</span></label></div></fieldset>
+<h2 id="model-name">HCT-U with unrestricted conditional control means</h2>
 <fieldset class="equation-choice" id="estimators">
   <legend class="visually-hidden">Equation to explore</legend>
   <label><input type="radio" name="equation-view" value="eif" checked>Population EIF</label>
@@ -48,14 +48,14 @@
 <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="right left" columnspacing=".18em" rowspacing=".35em">
 <mtr><mtd><mi mathvariant="normal">ℛ</mi></mtd><mtd><mo>=</mo><mo>{</mo><mi>i</mi><mo>:</mo><msub><mi>R</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>}</mo></mtd></mtr>
 <mtr><mtd><mi mathvariant="normal">ℰ</mi></mtd><mtd><mo>=</mo><mo>{</mo><mi>i</mi><mo>:</mo><msub><mi>R</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>}</mo></mtd></mtr>
-<mtr><mtd><mi>N</mi></mtd><mtd><mo>=</mo><mo>|</mo><mi mathvariant="normal">ℛ</mi><mo>∪</mo><mi mathvariant="normal">ℰ</mi><mo>|</mo></mtd></mtr>
+<mtr><mtd><msub><mi>n</mi><mi>d</mi></msub></mtd><mtd><mo>=</mo><mo>|</mo><mi mathvariant="normal">ℛ</mi><mo>∪</mo><mi mathvariant="normal">ℰ</mi><mo>|</mo></mtd></mtr>
 </mtable></math></div>
-<p>The sets refer to the records included in the current analysis. In an HCT, |ℛ| = <i>n</i><sub>RCT</sub> counts both randomized arms. In an ECT, |ℛ| = <i>n</i><sub>1</sub> counts the treated trial group, and the total is <i>n</i><sub>ECT</sub>. The set ℛ and the binary variable <i>R</i><sub>i</sub> are distinct objects.</p>
+<p>For design <i>d</i> ∈ {RCT, ECT, HCT}, <i>n</i><sub><i>d</i></sub> counts all records in that analysis. In an HCT, |ℛ| = <i>n</i><sub>RCT</sub> counts both randomized arms. In an ECT, |ℛ| = <i>n</i><sub>1</sub> counts the trial treatment group. The set ℛ indexes participants with <i>R</i><sub>i</sub> = 1.</p>
 </details>
 <p class="notation-help">Hover over, tap, or focus a symbol in an equation to read its definition.</p>
 <div class="trace-toolbar" hidden id="trace-toolbar">
   <label for="reduction-path">Follow the derivation for</label>
-  <select id="reduction-path"><option value="transportable">Common-mean hybrid trial</option><option value="rct">Randomized trial</option><option value="ect">Externally controlled trial</option></select>
+  <select id="reduction-path"><option value="transportable">HCT-R</option><option value="rct">RCT</option><option value="ect">ECT</option></select>
   <button id="trace-toggle" type="button" aria-expanded="false" aria-controls="reduction-player">Trace this reduction</button>
 </div>
 <section id="reduction-player" aria-label="EIF derivation" hidden>
@@ -99,14 +99,14 @@
 </section>
 <section id="population-records" class="example-records" aria-labelledby="record-heading">
   <h2 id="record-heading">Which records does this design observe?</h2>
-  <p>Figure 2 in the manuscript illustrates a hybrid trial with six hypothetical records. Change the observation model above to see which rows enter each comparison.</p>
+  <p>Figure 2 in the manuscript illustrates a hybrid trial with six hypothetical records. Change the observed-data model above to see which rows enter each comparison.</p>
   <div id="record-table"></div>
   <p class="example-links"><a href="examples/observed-records.csv" download>Download the six records (CSV)</a> <span aria-hidden="true">·</span> <a href="examples/observed-records.R" download>Reproduce the design subsets in R</a></p>
 </section>
 <section class="experiment" id="population-example"><p class="kicker">Worked example · finite outcome distribution</p><h2>Evaluate one record</h2>
 <p>At baseline stratum X = x, the treated mean is 1 + 0.4x. In a randomized trial or hybrid trial the internal control mean is 0.4x. Where external controls are present their mean starts at 0.4x and can be shifted downward or upward. Under the common-mean restriction their mean is 0.4x. The trial arms have variance one.</p>
 <details class="law-details"><summary>Outcome distribution and baseline mix</summary><p>Within each observed group and stratum, Y = m + √v Z, where m and v are its conditional mean and variance. Z takes the values −√3, 0, and √3 with probabilities 1/6, 2/3, and 1/6. These give mean zero, variance one, third moment zero, and fourth moment three, matching a standard Gaussian through its fourth moment. The example enumerates these three outcomes exactly. The variance-correction terms involve squared residuals, so their covariances and variances can change under other third and fourth moments.</p><p>With the same baseline mix, half of each source has X = 1. With a different mix, two thirds of the trial and one third of the external cohort have X = 1. In the RCT the trial mix alone is used.</p></details>
-<div class="controls"><label>Covariate stratum <select id="x"><option value="0">X = 0</option><option value="1">X = 1</option></select></label><label>Observed group <select id="group"><option value="treated">Trial treated</option><option value="internal">Internal control</option><option value="external" selected>External control</option></select></label><label>Outcome in this group <select id="z"><option value="-1">Low</option><option value="0" selected>At the group mean</option><option value="1">High</option></select></label>
+<div class="controls"><label>Covariate stratum <select id="x"><option value="0">X = 0</option><option value="1">X = 1</option></select></label><label>Observed group <select id="group"><option value="treated">Trial treatment group</option><option value="internal">Internal control group</option><option value="external" selected>External control group</option></select></label><label>Outcome in this group <select id="z"><option value="-1">Low</option><option value="0" selected>At the group mean</option><option value="1">High</option></select></label>
 <label><span id="delta-label">Control-mean difference</span><select id="delta"><option value="-.2">−0.20</option><option value="0">0.00</option><option value=".2" selected>0.20</option><option value=".5">0.50</option></select></label><label>Shift across strata <select id="pattern"><option value="constant">Same in both strata</option><option value="concentrated">Zero at X = 0, doubled at X = 1</option></select></label><label>External variance <select id="v0"><option value=".5">0.5</option><option value="1" selected>1</option><option value="2">2</option></select></label><label>Baseline mix <select id="overlap"><option value="balanced">Same in both sources</option><option value="uneven">Different by source</option></select></label></div>
 <p id="law-note" class="note"></p>
 <div class="results" aria-live="polite"><div><span id="target-label">Statistical target</span><strong id="target"></strong></div><div>Gap from trial effect<strong id="gap"></strong></div><div>EIF for this record<strong id="score"></strong></div><div>Per-observation bound B<strong id="bound"></strong></div></div>

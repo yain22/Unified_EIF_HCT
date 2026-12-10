@@ -41,14 +41,14 @@
   const g10 = one + comma + zero;
   const G = (key, index) => mark(key, indexed('I', index + comma + i));
   const I1 = G('indicator1', one), I10 = G('indicator10', g10), I0 = G('indicator0', zero);
-  const N = symbol('fitN', id('N'), 'Hybrid sample size N',
+  const N = symbol('fitN', indexed('n', roman('HCT')), 'HCT sample size n_HCT',
     'The total number of treated trial participants, randomized controls, and external controls.',
-    'All N records enter the hybrid sum.');
-  const nR = symbol('fitNR', indexed('n', roman('RCT')), 'Randomized trial size n_RCT',
+    'All three observed groups enter the hybrid sum.');
+  const nR = symbol('fitNR', indexed('n', roman('RCT')), 'RCT sample size n_RCT',
     'The total number in the two randomized arms.', 'This count normalizes the hybrid sum. It is also the sample size of the trial-only regression.');
-  const nE = symbol('fitNE', indexed('n', roman('ECT')), 'Externally controlled trial size n_ECT',
+  const nE = symbol('fitNE', indexed('n', roman('ECT')), 'ECT sample size n_ECT',
     'The number of treated trial records plus the external controls in this analysis.', 'Both groups enter the ECT sum.');
-  const n1 = symbol('fitN1', indexed('n', one), 'Treated trial sample size n₁',
+  const n1 = symbol('fitN1', indexed('n', one), 'Trial treatment group size n₁',
     'The number of treated trial participants retained in this analysis.', 'In the ECT they define the population used for standardization.');
   const n10 = symbol('fitN10', indexed('n', g10), 'Internal control sample size n₁,₀',
     'The number of randomized trial controls.', 'Each control outcome enters the unadjusted trial contrast with weight −1/n₁,₀.');
@@ -88,11 +88,11 @@
   const mP = fittedAt('fittedPooled', 'm', roman('P'), X, 'Fitted pooled control mean m̂_P(Xᵢ)',
     'The predicted outcome from one control regression using both sources on shared support.',
     'Under conditional control-mean transportability it estimates the common control mean.');
-  const rho = symbol('workingRatio', at(id('ρ'), X), 'Working variance ratio ρ(Xᵢ)',
-    'A positive working ratio of internal to external control variances.',
-    'The true ratio gives the efficient weights under equal control means. The clinical analysis fits each conditional control variance and takes their ratio.');
-  const dRho = fittedAt('fittedDenom', 'd', id('ρ'), X, 'Fitted weight denominator d̂ρ(Xᵢ)',
-    'The sum p̂(Xᵢ){1 − e(Xᵢ)} + {1 − p̂(Xᵢ)}ρ(Xᵢ).',
+  const ratio = fittedAt('fittedRatio', 'r', '', X, 'Fitted control variance ratio r̂(Xᵢ)',
+    'The fitted internal control variance divided by the fitted external control variance at Xᵢ.',
+    'The clinical analysis fits the two variances separately around the common control mean. The six-record example supplies values for illustration.');
+  const denominator = fittedAt('fittedDenom', 'd', '', X, 'Fitted weight denominator d̂(Xᵢ)',
+    'The sum p̂(Xᵢ){1 − e(Xᵢ)} + {1 − p̂(Xᵢ)}r̂(Xᵢ).',
     'It scales the two groups’ residual corrections for the pooled control mean.');
   const mE = fittedAt('fittedExternalECT', 'm', zero + comma + roman('E'), X,
     'Fitted external mean m̂₀,E(Xᵢ)', 'The external control outcome predicted at Xᵢ from the ECT analysis cohort.',
@@ -108,13 +108,13 @@
     return symbol('estimate' + key, sub(hat(id('θ')), roman(label)), name, definition,
       'The result is measured in the same units as the outcome.');
   }
-  const thetaU = pointEstimate('U','AIPW-U','Unrestricted hybrid estimate',
+  const thetaU = pointEstimate('U','AIPW-U','AIPW-U estimate in HCT-U',
     'The fitted precision-share treatment contrast standardized to the trial covariate distribution.');
-  const thetaR = pointEstimate('R','AIPW-R','Restricted hybrid estimate',
+  const thetaR = pointEstimate('R','AIPW-R','AIPW-R estimate in HCT-R',
     'The hybrid estimator using a common control regression. Under conditional control-mean transportability it estimates the trial effect.');
-  const thetaE = pointEstimate('E','E','Externally controlled trial estimate',
+  const thetaE = pointEstimate('E','E','ECT estimate',
     'The treated-versus-external outcome contrast standardized to the treated trial participants.');
-  const thetaTrial = pointEstimate('Trial','RCT','Randomized trial estimate',
+  const thetaTrial = pointEstimate('Trial','RCT','RCT estimate',
     'The fitted treatment coefficient from the selected regression using only randomized participants.');
   const H = symbol('fittedH', at(sub(id('H'), sub(hat(id('η')), i)), O), 'Fitted hybrid numerator Hη̂ᵢ(Oᵢ)',
     'The sum of the four mean and standardization contributions and the three share-derivative contributions.',
@@ -127,9 +127,9 @@
     'These terms enter because the precision share determines the borrowing target.');
   const phi = symbol('fittedInfluence', sub(hat(id('φ')), i), 'Fitted participant influence value φ̂ᵢ',
     'The fitted numerator minus the estimated effect times Rᵢ, divided by the observed trial fraction.',
-    'Its sample variance divided by N estimates the estimator variance under iid sampling and the stated convergence conditions.');
+    'Its sample variance divided by n_HCT estimates the estimator variance under iid sampling and the stated convergence conditions.');
   const phiMean = symbol('fittedInfluenceMean', bar(hat(id('φ'))), 'Mean fitted influence value',
-    'The arithmetic mean of the N fitted participant influence values.', 'Subtract it to form the sample variance.');
+    'The arithmetic mean of the fitted influence values over all HCT records.', 'Subtract it to form the sample variance.');
   const qhat = symbol('fittedFraction', hat(id('q')), 'Observed trial fraction q̂',
     'The number of randomized trial participants divided by the total hybrid sample size.', 'It normalizes the fitted influence values under mixture sampling.');
   const varianceLabel = (key, index, label, definition) => symbol(key, sq(sub(hat(id('s')), roman(index))),
@@ -147,7 +147,7 @@
   const internalTerm = frac(I10 + lambda, complement(e)) + residual[1];
   const externalTerm = I0 + omegaH + braces(complement(lambda)) + residual[2];
   const multiplier = delta + lambda + braces(complement(lambda));
-  const expandedU = display('Equation 14 expanded over all hybrid records', [
+  const expandedU = display('AIPW-U expanded over all HCT records', [
     [thetaU, eq + hybridSum + op('[') + R + t + plus + treatedTerm],
     ['', minus + internalTerm + minus + externalTerm],
     ['', plus + multiplier + op('(') + minus + frac(diff(R, p), complement(p))],
@@ -162,7 +162,7 @@
       p + braces(complement(e)) + plus + braces(complement(p)) + frac(v10, v0))]
   ]);
   const unrestricted = P('Fit separate means for trial treatment, internal control, and external control. Each hybrid record contributes to the sum. The denominator counts the trial participants whose covariates define the target.') +
-    display('Unrestricted hybrid estimator', [
+    display('AIPW-U in HCT-U', [
       [thetaU, eq + hybridSum + H], [H, eq + HM + plus + HL]
     ]) +
     details('Expand the participant sum', expandedU + P('The first four terms use the fitted contrast and the three outcome residuals. The remaining three correct for fitting the source probability and each control variance. The variance corrections use raw squared residuals.') + fitDefinitions) +
@@ -173,23 +173,23 @@
     ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The interval measures uncertainty around the hybrid statistical target.') +
     P('At trial-only covariate profiles, set the internal share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The paper uses a within-group sandwich for its fixed-count simulations and a within-group joint sandwich for the clinical AIPW intervals.'));
 
-  const pooledCorrection = frac(p + braces(I10 + plus + I0 + rho), dRho) + braces(diff(Y, mP));
+  const pooledCorrection = frac(p + braces(I10 + plus + I0 + ratio), denominator) + braces(diff(Y, mP));
   const HR = symbol('fittedHR', indexed('H', roman('R') + comma + i), 'Restricted numerator H_R,i',
     'The terms inside the square brackets, evaluated at participant i.',
     'It combines trial standardization with a treated residual and a pooled control residual.');
-  const transportable = P('Fit one control regression on shared support and specify a positive working variance ratio. Write H<sub>R,i</sub> for the fitted participant contribution.') +
-    display('Restricted hybrid estimator', [[thetaR, eq + hybridSum + HR]]) +
-    details('Expand the participant sum', display('Restricted hybrid estimator', [
+  const transportable = P('Fit one control regression on shared support. Estimate the internal and external control variances around this common mean and take their ratio. Write H<sub>R,i</sub> for the fitted participant contribution.') +
+    display('AIPW-R in HCT-R', [[thetaR, eq + hybridSum + HR]]) +
+    details('Expand the participant sum', display('AIPW-R in HCT-R', [
       [thetaR, eq + hybridSum + op('[') + R + braces(diff(m[0], mP)) + plus + treatedTerm],
       ['', minus + pooledCorrection + op(']')],
-      [dRho, eq + p + braces(complement(e)) + plus + braces(complement(p)) + rho]
-    ]) + P('The two control groups share one fitted mean. Their residual weights depend on source membership and the working variance ratio. The clinical analysis fits two conditional variance regressions to leverage-adjusted squared residuals from the common control mean.')) +
+      [denominator, eq + p + braces(complement(e)) + plus + braces(complement(p)) + ratio]
+    ]) + P('The two control groups share one fitted mean. Their residual weights depend on source membership, trial allocation, and the fitted variance ratio. The clinical analysis fits two conditional variance regressions to leverage-adjusted squared residuals from the common control mean.')) +
     details('Interpretation and support', P('Under equal conditional control means, a consistent estimate of the true control variance ratio gives efficient weighting when the nuisance conditions hold. Trial-only profiles use the trial control regression. External-only profiles contribute zero.') +
     P('If the conditional means differ, the conventional score with correct source and allocation probabilities targets the contrast induced by the working ratio. The clinical analysis accounts for estimating the ratio in its joint sandwich variance.'));
 
   const weightE = braces(diff(R, wrap(complement(R)) + oddsE));
   const ect = P('Fit the external outcome regression using external controls and fit the source probability using both ECT groups. Divide by the number of treated participants on the selected target support.') +
-    display('Externally controlled trial estimator', [
+    display('AIPW in the ECT', [
       [thetaE, eq + frac(one, n1) + sum(nE) + weightE + resE]
     ]) + details('Expand the participant sum', display('ECT treated and external sums', [
       [thetaE, eq + frac(one, n1) + sumSet(trialSet) + braces(diff(Y, mE))],

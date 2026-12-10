@@ -7,10 +7,10 @@
     ["P05", 0, 0, .25, 0, 6.9], ["P06", 0, 0, .65, 1, 8.0]
   ];
   const captions = {
-    unrestricted: "Unrestricted hybrid trial · all six records",
-    transportable: "Common-mean hybrid trial · all six records",
-    rct: "Randomized trial · the four trial participants",
-    ect: "Externally controlled trial · two treated participants and two external controls"
+    unrestricted: "HCT-U · all six records",
+    transportable: "HCT-R · all six records",
+    rct: "RCT · the four trial participants",
+    ect: "ECT · two treated participants and two external controls"
   };
   const interpretation = {
     unrestricted: "Both control sources are observed. At the same baseline covariate values, their mean outcomes may differ.",
@@ -37,7 +37,7 @@
       label.scope = "row";
       label.textContent = id;
       tr.append(label);
-      const group = a ? "Trial treated (Y₁)" : s ? "Internal control (Y₁,₀)" : "External control (Y₀)";
+      const group = a ? "Trial treatment group (Y₁)" : s ? "Internal control group (Y₁,₀)" : "External control group (Y₀)";
       for (const value of [s, a, x1.toFixed(2), x2, y.toFixed(1), group]) {
         tr.insertCell().textContent = value;
       }
@@ -51,7 +51,7 @@
     const note = document.createElement("p");
     note.textContent = interpretation[model];
     const key = document.createElement("p");
-    key.textContent = "R identifies trial membership and A identifies treatment. The observed group indicators are I₁ = RA (trial treated), I₁,₀ = R(1 − A) (internal control), and I₀ = 1 − R (external control). Each record has one observed outcome Y. The subscripts on Y name its group.";
+    key.textContent = "R identifies trial membership and A identifies treatment. The observed group indicators are I₁ = RA (trial treatment group), I₁,₀ = R(1 − A) (internal control group), and I₀ = 1 − R (external control group). Each record has one observed outcome Y. The subscripts on Y name its group.";
     mount.replaceChildren(viewport, note, key);
   }
   function getRecords() {

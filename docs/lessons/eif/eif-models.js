@@ -3,12 +3,12 @@
 (() => {
   const by = id => document.getElementById(id);
   const designs = {
-    unrestricted: { title: "Unrestricted hybrid trial", formula: "full", n: 300 },
-    transportable: { title: "Hybrid trial under control-mean transportability", formula: "transport", n: 300 },
-    rct: { title: "Randomized controlled trial", formula: "rct", n: 150 },
-    ect: { title: "Externally controlled single-arm trial", formula: "ect", n: 250 }
+    unrestricted: { title: "HCT-U with unrestricted conditional control means", formula: "full", n: 300 },
+    transportable: { title: "HCT-R with a common conditional control mean", formula: "transport", n: 300 },
+    rct: { title: "Randomized controlled trial (RCT)", formula: "rct", n: 150 },
+    ect: { title: "Externally controlled single-arm trial (ECT)", formula: "ect", n: 250 }
   };
-  const labels = { treated: "Trial treated", internal: "Internal control", external: "External control" };
+  const labels = { treated: "Trial treatment group", internal: "Internal control group", external: "External control group" };
   const names = { standardization: "Trial standardization", treated: "Treated outcome residual",
     internal: "Internal control residual", external: "External control residual", source: "Source probability",
     internalVariance: "Internal control variance", externalVariance: "External control variance" };

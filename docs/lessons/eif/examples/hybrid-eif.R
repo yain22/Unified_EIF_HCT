@@ -32,7 +32,7 @@ hybrid_example <- function(delta = 0.2, external_variance = 1) {
 }
 
 fit <- hybrid_example()
-print(fit$estimate)                          # hybrid = 1.15, trial = 1, gap = 0.15
+print(setNames(fit$estimate, c("HCT-U statistical target", "Trial effect", "Causal gap")))
 print(unique(fit$lambda))                    # internal-control share = 0.25
 print(mean(fit$influence$hybrid^2))          # variance coefficient = 4.528125
 print(sqrt(mean(fit$influence$hybrid^2) / 300)) # asymptotic SE for 300 iid records

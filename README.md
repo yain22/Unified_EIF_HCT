@@ -63,7 +63,7 @@ The four summaries give estimates, influence-function standard errors and 95% Wa
 
 ## Clinical application
 
-The installed package prepares the six-month CGM cohort and fits RCT ANOVA and ANCOVA, ECT AIPW, HCT AIPW-R, and HCT AIPW-U with analytic standard errors.
+The installed package prepares the six-month CGM cohort and fits ANOVA and ANCOVA in the RCT, AIPW in the ECT, AIPW-R in HCT-R, and AIPW-U in HCT-U. Each estimate comes with an analytic standard error.
 
 Download these two datasets through their Jaeb access pages. The filenames are listed in the [official diabetes catalog](https://public.jaeb.org/datasets/diabetes).
 

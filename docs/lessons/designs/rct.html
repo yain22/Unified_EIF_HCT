@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="assets/lesson.css">
 <script src="assets/records.js" defer></script><script src="assets/lesson.js" defer></script></head>
 <body data-design="rct"><a class="skip" href="#main">Skip to lesson</a>
-<header><nav aria-label="Trial design lessons"><a href="../../index.html">UnifiedEIFHCT</a><a href="rct.html" aria-current="page">RCT</a><a href="ect.html">ECT</a><a href="hct.html">HCT</a></nav></header>
+<header><nav aria-label="Trial design lessons"><a href="../../index.html">UnifiedEIFHCT</a><a href="rct.html" aria-current="page">RCT</a><a href="ect.html">ECT</a><a href="hct.html">HCT-R and HCT-U</a></nav></header>
 <main id="main"><h1>Estimating the trial effect in an RCT</h1>
-<p>The trial randomly assigns participants to the test treatment or control treatment. The difference between the two group means estimates the trial average treatment effect θ under complete randomization. Baseline adjustment can improve precision when baseline covariates predict the outcome.</p>
+<p>A randomized controlled trial (RCT) randomly assigns participants to the test treatment or control treatment. The difference between the two group means estimates the trial average treatment effect θ under complete randomization. Baseline adjustment can improve precision when baseline covariates predict the outcome.</p>
 <h2>From group means to regression weights</h2>
 <p>In a two-group analysis of variance (ANOVA), the treatment coefficient is the difference in sample means. An analysis of covariance (ANCOVA) adds the baseline covariate <i>X</i> with a common slope. Its treatment coefficient subtracts the fitted slope times the difference in mean <i>X</i> between the randomized groups from the unadjusted difference.</p>
 <p>Switch between the two fits using the four randomized records. Change P01’s baseline covariate to 0.40 to give the two groups the same mean <i>X</i>. Compare the estimates before and after this change.</p>

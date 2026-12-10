@@ -3,9 +3,9 @@ title: "Planning with internal and external controls"
 output: html_document
 ---
 
-An illustrative fixed-weight Gaussian design calculation adapted from the prospective causal-gap study. The SIM review uses a law-dependent precision rule for its unrestricted hybrid estimator.
+An illustrative fixed-weight Gaussian design calculation adapted from the prospective causal-gap study. In the SIM review, AIPW-U uses a law-dependent precision rule for the HCT-U target.
 
-In this example, all three designs enroll 120 treated children. The hybrid trial (HCT) recruits 60 concurrent controls and borrows 300 external controls. The externally controlled single-arm trial (ECT) uses the same external cohort. The randomized controlled trial (RCT) recruits 120 concurrent controls. Improvement in the negative symptom score is measured in points, with larger values favoring treatment. The planned effect is two points.
+In this example, all three designs enroll 120 treated children. The hybrid randomized controlled trial (HCT) recruits 60 internal controls and borrows 300 external controls. The externally controlled single-arm trial (ECT) uses the same external cohort. The randomized controlled trial (RCT) recruits 120 internal controls. Improvement in the negative symptom score is measured in points, with larger values favoring treatment. The planned effect is two points.
 
 ## Power when control outcomes agree
 
@@ -59,8 +59,8 @@ for (j in seq_along(shapes)) {
   at <- seq(40L + 14L * j, length(delta), by = 95L)
   points(delta[at], 100 * false_positive[at, j], pch = shapes[j], col = colors[j])
 }
-legend("topleft", legend = c("Hybrid trial", "Externally controlled trial",
-       "Randomized trial (ANCOVA)"), col = colors, lty = 1, pch = shapes, lwd = 2.6,
+legend("topleft", legend = c("HCT", "ECT", "RCT (ANCOVA)"),
+       col = colors, lty = 1, pch = shapes, lwd = 2.6,
        bty = "n", cex = 0.85)
 par(old_par)
 ```

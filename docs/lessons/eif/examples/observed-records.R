@@ -15,7 +15,7 @@ records$I10 <- with(records, R * (1L - A))
 records$I0 <- 1L - records$R
 stopifnot(all(rowSums(records[c("I1", "I10", "I0")]) == 1L))
 
-# A common-mean restriction changes the hybrid model, not the rows observed.
+# HCT-U and HCT-R use the same three observed groups.
 # Removing the external or internal controls changes which groups supply data.
 designs <- list(
   "Unrestricted HCT" = records,
@@ -23,7 +23,8 @@ designs <- list(
   "RCT" = subset(records, R == 1L),
   "ECT" = subset(records, I1 == 1L | I0 == 1L)
 )
+model_labels <- c("Unrestricted HCT" = "HCT-U", "Common-mean HCT" = "HCT-R", RCT = "RCT", ECT = "ECT")
 for (design in names(designs)) {
-  cat("\n", design, "\n", sep = "")
+  cat("\n", model_labels[[design]], "\n", sep = "")
   print(designs[[design]], row.names = FALSE)
 }

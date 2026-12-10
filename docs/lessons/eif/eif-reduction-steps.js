@@ -42,7 +42,7 @@
   const conditionalTrial = sub(roman("P"), roman("R"));
   const meanGroupTerm = (ind, denominator, residual) => frac(ind, denominator) + residual;
   const first = (explanation, highlights) => ({
-    title: "Start with the unrestricted hybrid trial",
+    title: "Start with HCT-U",
     explanation, html: panelEquation(panels.full, highlights)
   });
   const last = (panel, title, explanation, highlights) => ({
@@ -74,7 +74,7 @@
         ["", eq + minus + frac(p + braces(I("10") + plus + I(0) + r), q + d) + epsP, emph]
       ])
     },
-    last("transport", "EIF in the common-mean hybrid model",
+    last("transport", "EIF in HCT-R",
       "The target is the trial effect throughout this restricted model. Its causal gap is identically zero. At an equal-mean law the unrestricted borrowing EIF takes this same value, although the unrestricted gap can change along paths that move the two means apart.",
       [keep, keep, emph])
   ];
@@ -103,7 +103,7 @@
         [frac(I("10"),q + braces(complement(e))), eq + frac(complement(A),complement(e)), emph]
       ])
     },
-    last("rct", "EIF in the randomized trial",
+    last("rct", "EIF in the RCT",
       "All expectations and variances now use the trial-only law. The external cohort does not enter the target or its variance, and the causal gap is zero by design.",
       [keep, emph, emph])
   ];
@@ -133,7 +133,7 @@
         ["", minus + frac(wrap(complement(R)) + pE, qE + braces(complement(pE))) + Eres, emph]
       ])
     },
-    last("ect", "EIF in the externally controlled trial",
+    last("ect", "EIF in the ECT",
       "With external support throughout the trial covariate distribution, the two-source data identify this standardized external contrast. The trial effect and its causal gap still require information about the trial control outcome. When forming an ECT by deleting internal controls, covariate-dependent randomization can change the retained trial population.",
       [emph, emph, emph])
   ];

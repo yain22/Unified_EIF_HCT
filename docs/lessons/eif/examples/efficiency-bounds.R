@@ -121,7 +121,10 @@ examples <- list("Retained groups, equal means" = retained,
                  "Equal total enrollment, equal means" = equal_total,
                  "Equal total enrollment, external variance 4" = unequal_variances,
                  "Retained groups, discrepancy 0.2" = discrepant)
+model_labels <- c(unrestricted = "HCT-U", transportable = "HCT-R", ect = "ECT", rct = "RCT")
 for (label in names(examples)) {
   cat("\n", label, "\n", sep = "")
-  print(examples[[label]], row.names = FALSE, digits = 8)
+  display <- examples[[label]]
+  display$model <- unname(model_labels[display$model])
+  print(display, row.names = FALSE, digits = 8)
 }

@@ -4,6 +4,15 @@ source("docs/lessons/designs/examples/ect.R")
 source("docs/lessons/designs/examples/hct.R")
 source("docs/lessons/eif/examples/fitted-estimators.R")
 
+# The visible selector and the interactive Figure 7 must identify the same model.
+models <- c(unrestricted = "HCT-U", transportable = "HCT-R", rct = "RCT", ect = "ECT")
+selector <- paste(readLines("docs/lessons/eif/eif-models.html", encoding = "UTF-8"), collapse = " ")
+for (key in names(models)) {
+  radio <- sprintf('name="model" value="%s"[^>]*>\\s*<span>%s</span>', key, models[key])
+  region <- sprintf('data-model="%s" aria-label="%s"', key, models[key])
+  stopifnot(grepl(radio, selector, perl = TRUE), grepl(region, selector, fixed = TRUE))
+}
+
 design_records <- read.csv("docs/lessons/designs/examples/observed-records.csv")
 eif_records <- read.csv("docs/lessons/eif/examples/observed-records.csv")
 stopifnot(identical(design_records, eif_records))

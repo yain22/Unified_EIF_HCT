@@ -43,5 +43,8 @@ results <- do.call(rbind,lapply(c("unrestricted","transportable","rct","ect"),mo
 results$N <- c(300,300,150,250)
 results$variance <- results$bound_per_record/results$N
 results$standard_error <- sqrt(results$variance)
-print(results,row.names=FALSE)
+display <- results
+model_labels <- c(unrestricted = "HCT-U", transportable = "HCT-R", rct = "RCT", ect = "ECT")
+display$model <- unname(model_labels[display$model])
+print(display,row.names=FALSE)
 stopifnot(isTRUE(all.equal(results$bound_per_record,c(4.528125,4.5,4.5,25/6))))
