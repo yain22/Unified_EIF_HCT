@@ -4,14 +4,14 @@ The installed package reproduces five comparisons of six-month change in HbA1c: 
 
 ## Install directly from R
 
-From the root of the full repository, install version 0.2.4 and load the package.
+From the root of the full repository, install version 0.2.5 and load the package.
 
 ```r
 install.packages(".", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
-If you downloaded the clinical code separately, install the versioned R source package first. In R, run `install.packages(file.choose(), repos = NULL, type = "source")` and select `UnifiedEIFHCT_0.2.4.tar.gz`. Run the commands below from the folder containing `replication/`.
+If you downloaded the clinical code separately, install the versioned R source package first. In R, run `install.packages(file.choose(), repos = NULL, type = "source")` and select `UnifiedEIFHCT_0.2.5.tar.gz`. Run the commands below from the folder containing `replication/`.
 
 ## Prepare the study data and fit the estimators
 
@@ -62,17 +62,17 @@ The trial outcome is the change from randomization to protocol week 26 under the
 
 ## Fitted models and analytic intervals
 
-The seven result columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. Standard errors account for fitting the working regressions. The HCT calculation conditions on the three original group counts: 229 treated, 213 internal controls, and 273 external controls. The ECT calculation first restricts to its eligible records and conditions on its two counts: 228 treated and 273 external controls. Its source probability is fitted to that two-group sample. Thus the ECT uncertainty calculation does not include variation in the number excluded from the original treated group. These sampling conventions accompany the different target populations; they are not interchangeable iid-mixture variance calculations.
+The seven result columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. All AIPW analyses share a two-fold split. The code sets seed 9302026 and randomly divides each of the three observed groups as evenly as possible before applying ECT eligibility criteria. Each fold supplies the outcome, source-probability, and variance fits used to score the other fold. The estimator sums held-out contributions and divides by the total number of trial participants in its analysis.
 
-The ANOVA and ANCOVA intervals use HC2 regression standard errors. The HCT and ECT calculations use the joint sandwich for their fitted nuisance and target equations, center scores within their respective fixed groups, and apply each group's finite-sample factor `n_g / (n_g - 1)`. The `variance_method` column identifies the calculation for each row.
+The ANOVA and ANCOVA intervals use HC2 regression standard errors. The AIPW intervals use a joint sandwich for the fold-specific nuisance fits and the held-out target contributions. The calculation conditions on each analysis group's observed count in each fold. The ECT calculation uses the 228 eligible treated participants and 273 external controls. The hybrid analyses use 229 treated participants, 213 internal controls, and 273 external controls.
 
 ANOVA is the difference between trial-arm means; ANCOVA adjusts the treatment coefficient for baseline HbA1c, age, diabetes duration, sex, and pump use. RCT and HCT standardize to all 442 retained trial profiles. The nominal allocation probability 0.5 is a working assumption for the complete-record trial cohort.
 
-ECT standardizes to 228 eligible treated profiles and bounds its own source probability at 0.01 and 0.99.
+ECT estimates its own source probabilities from eligible treated participants and external controls and standardizes to the 228 eligible treated profiles. ECT and both hybrid analyses bound predicted source probabilities to [0.01, 0.99] on shared support. Trial-only hybrid profiles retain source probability one.
 
-AIPW-R fits one mean regression to the eligible internal and external controls. Within each control source, a log-link quasi-Gamma regression relates squared residuals to the five baseline covariates. The residuals use the common fitted mean and the HC2 leverages from that pooled fit. At each eligible profile, the ratio of the fitted internal variance to the fitted external variance determines the two control weights together with the allocation and source probabilities. The source-probability bounds are 0.000001 and 0.999999. The joint sandwich includes both variance regressions.
+AIPW-R fits one mean regression to the eligible internal and external controls in the training fold. Within each control source, a log-link quasi-Gamma regression relates squared residuals to the five baseline covariates. The residuals use the common fitted mean and the HC2 leverages from that pooled fit. In the evaluation fold, the ratio of predicted control variances determines the weights together with the allocation and source probabilities.
 
-AIPW-U fits separate linear outcome regressions in the three groups using the same five covariates. Its source logistic regression uses the 440 registry-eligible trial records and 273 registry controls. Each control variance uses a log-link quasi-Gamma regression of leverage-adjusted squared residuals, with the original squares entering the estimating equation. The two trial profiles with HbA1c of at least 10% have internal share one.
+AIPW-U fits separate linear outcome regressions in the three groups using the same five covariates. The source logistic regression for each hybrid analysis uses the eligible trial and registry records in the training fold. Each control variance uses a log-link quasi-Gamma regression of leverage-adjusted squared training residuals. Raw held-out residuals enter the target equation. The two trial profiles with HbA1c of at least 10% have internal share one.
 
 The analytic standard errors describe the fitted procedures under their stated regularity and sampling assumptions. They do not remove model bias or establish control-mean transportability.
 
@@ -103,7 +103,7 @@ Both publications adjusted their HbA1c ANCOVA models for baseline HbA1c and clin
 
 [cgm-independent-trials.csv](cgm-independent-trials.csv) gives the published CGM-minus-control difference in HbA1c percentage points, 95% confidence interval, follow-up time, endpoint, and source DOI for DIAMOND, GOLD, and CITY. DIAMOND and CITY compared change from baseline. GOLD compared HbA1c at the end of each crossover period.
 
-## Optional bootstrap and historical comparisons
+## Optional bootstrap and paired comparisons
 
 The following optional scripts require a full repository checkout or the extracted clinical-code ZIP. Run them from the directory containing `replication/`. Bootstrap calculations are retained only when explicitly requested. An explicit `B = 0L` gives point estimates; an integer `B >= 2` requests that many resamples. The original API and covariance option remain available:
 
@@ -114,11 +114,11 @@ boot <- refit_cgm(cohort, B = 2000L, return_covariance = TRUE)
 covariance <- attr(boot, "bootstrap_covariance")
 ```
 
-These historical outputs retain six estimators, including the augmented trial comparison. A final command-line argument `0` or `2000`, for example, selects the corresponding explicit calculation. Omitting `B` in `refit_cgm(cohort)` selects the analytic five-estimator workflow. Requesting bootstrap covariance requires an explicit `B >= 2`.
+The bootstrap outputs include the augmented trial comparison in addition to the five primary estimates. A final command-line argument of `0` selects point estimates and `2000` requests 2,000 bootstrap draws. Omitting `B` in `refit_cgm(cohort)` gives the primary estimates and analytic intervals.
 
 The files `cgm-estimates.csv` and `cgm-bootstrap-covariance.csv` contain six estimates and their bootstrap summaries. Each resample refits the two conditional variance functions for AIPW-R. The manuscript intervals use the analytic standard errors. The optional script `paired-contrasts.R` reads the bootstrap aggregates or refits the models when given the prepared cohort and a bootstrap count.
 
-The historical bootstrap fixes each observed group's counts and its five random partitions. Every draw refits the models on its full eligible sample. Exact reproduction requires the original row order: trial rows follow the participant-summary order; registry rows follow the trial rows and are ordered by the character-valued patient key. Its ECT calculation inherits the resampling of the original treated group, whereas the current analytic ECT calculation conditions on the eligible two-group sample.
+The paired bootstrap resamples participants within their original group and fold. Every draw refits the training regressions and evaluates the resulting predictions in the opposite fold. To reproduce the common partition from its seed, retain the original row order. Trial rows follow the participant-summary order and registry rows follow in character-valued patient-key order. The bootstrap resamples the original trial treatment group, so its number of ECT-eligible treated participants can vary. The primary analytic ECT interval conditions on the eligible counts.
 
 The standalone command-line entry scripts also use analytic inference when no bootstrap count is supplied. Their `read_cohort()` helper accepts a prepared eight-column CSV or a six-month RDS with complete-record data frames `trial` and `external_primary`; older caches may use `S` for trial membership. These script-specific helpers are separate from the installed package's public API.
 
@@ -126,7 +126,7 @@ The standalone command-line entry scripts also use analytic inference when no bo
 
 Run `Rscript Figure/Figure3.R` to draw the five study estimates with their analytic intervals alongside the published randomized comparisons. It reads only the distributed aggregate tables.
 
-To check sensitivity to the trial allocation, run `Rscript replication/clinical/allocation-sensitivity.R six-month-cohort.rds results` with an authorized prepared cohort and the `numDeriv` R package installed. This refits the two hybrid comparisons at the protocol allocation of one half and at the observed treated fraction. The two output tables report estimates, standard errors, and summaries of the control weights.
+To check sensitivity to the trial allocation, run `Rscript replication/clinical/allocation-sensitivity.R six-month-cohort.rds results` from the repository root with an authorized prepared cohort. The script uses the same folds at the protocol allocation of one half and at the observed treated fraction. Its two output tables report estimates, standard errors, and control weights.
 
 The cohort-flow, observed-HbA1c, and covariate-balance illustrations use distributed aggregate summaries. This R command writes their vector PDFs, together with the retained additional borrowing-profile illustration, into `figures/`:
 

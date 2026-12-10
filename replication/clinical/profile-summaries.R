@@ -12,20 +12,14 @@ active <- trial & d$A == 1
 internal <- trial & d$A == 0
 external <- !trial
 eligible <- with(d, age >= 8 & duration >= 1 & hba1c0 < 10)
-x <- model.matrix(~ hba1c0 + age + duration + male + pump, d)
-fit_c <- lm.fit(x[internal, ], d$Y[internal])
-fit_e <- lm.fit(x[external, ], d$Y[external])
-xs <- x[eligible, , drop = FALSE]
-p <- source_probability(xs, d$R[eligible])
-v_c <- fit_variance(x[internal, ], fit_c, xs)
-v_e <- fit_variance(x[external, ], fit_e, xs)
-ratio <- v_c / v_e
+nu <- clinical_nuisance(d)
+profile <- nu[eligible, , drop = FALSE]
+ratio <- profile$v10 / profile$v0
+p <- profile$p_used
 share_ext <- (1 - p) * ratio / (0.5 * p + (1 - p) * ratio)
-m_c <- drop(xs %*% fit_c$coefficients)
-m_e <- drop(xs %*% fit_e$coefficients)
 fit <- transform(d[eligible, ], p = p, ratio = ratio, share_ext = share_ext,
-                 internal_mean = m_c, registry_mean = m_e,
-                 comparator_change = share_ext * (m_e - m_c))
+                 internal_mean = profile$m10, registry_mean = profile$m0,
+                 comparator_change = share_ext * (profile$m0 - profile$m10))
 t <- subset(fit, R == 1)
 profile_group <- interaction(ifelse(t$hba1c0 < 7, "below7", "7to10"),
                              ifelse(t$pump == 1, "pump", "injections"), sep = "_")

@@ -28,7 +28,7 @@ read_cohort <- function(path) {
 
 # Conditional variance fit on HC2 training residuals. Solve the log-link
 # quasi-Gamma score by damped Newton on its convex objective.
-fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x))) {
+fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x)), coefficients = FALSE) {
   leverage <- rowSums(qr.Q(fit$qr)^2)
   if (any(leverage >= 1 - 1e-10)) stop("Unit leverage in the control mean fit.")
   response <- fit$residuals^2 / (1 - leverage)
@@ -62,75 +62,144 @@ fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x))) {
   fitted_ratio <- response * exp(-drop(z %*% beta))
   if (max(abs(crossprod(z, 1 - fitted_ratio))) / nrow(z) >= 1e-10)
     stop("Conditional variance fit did not converge.")
+  if (coefficients) {
+    raw <- beta / spread
+    raw[1L] <- raw[1L] - sum(center * raw)
+    return(raw)
+  }
   z_new <- sweep(sweep(x_new, 2L, center), 2L, spread, "/")
   exp(drop(z_new %*% beta))
 }
 
-source_probability <- function(x, R) {
+clinical_folds <- function(d, seed = 9302026L) {
+  # Assign the common split before applying any design-specific exclusions.
+  saved <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+  on.exit(if (is.null(saved)) rm(".Random.seed", envir = .GlobalEnv) else
+    assign(".Random.seed", saved, envir = .GlobalEnv))
+  set.seed(seed)
+  group <- factor(ifelse(d$R == 0, "E", ifelse(d$A == 1, "T", "C")),
+                  levels = c("T", "C", "E"))
+  fold <- integer(nrow(d))
+  for (ids in split(seq_len(nrow(d)), group)) {
+    fold[ids] <- sample(rep(1:2, length.out = length(ids)))
+  }
+  fold
+}
+
+clinical_design <- function(d) {
+  x <- model.matrix(~ hba1c0 + age + duration + male + pump, d)
+  # Fixed units improve conditioning of the stacked Jacobian.
+  x[, "hba1c0"] <- x[, "hba1c0"] - 7
+  x[, "age"] <- (x[, "age"] - 25) / 10
+  x[, "duration"] <- (x[, "duration"] - 10) / 10
+  x
+}
+
+clinical_groups <- function(d) {
+  shared <- with(d, age >= 8 & duration >= 1 & hba1c0 < 10)
+  if (any(!shared & d$R == 0)) stop("Registry records must satisfy baseline eligibility.")
+  data.frame(treated = d$A == 1, internal = d$R == 1 & d$A == 0,
+             external = d$R == 0, shared = shared, pooled = shared & d$A == 0,
+             ect = shared & (d$A == 1 | d$R == 0))
+}
+
+source_probability <- function(x, R, coefficients = FALSE) {
   fit <- glm.fit(x, R, family = binomial(), control = glm.control(epsilon = 1e-10, maxit = 100L))
   if (!fit$converged || fit$rank < ncol(x) || fit$boundary ||
       any(fit$fitted.values <= 0 | fit$fitted.values >= 1))
     stop("Source logistic regression failed or reached the boundary.")
-  fit$fitted.values
+  if (coefficients) fit$coefficients else fit$fitted.values
 }
 
-clinical_estimates <- function(d) {
-  trial <- d$R == 1
-  active <- trial & d$A == 1
-  internal <- trial & d$A == 0
-  external <- !trial
-  shared <- d$age >= 8 & d$duration >= 1 & d$hba1c0 < 10
-  if (any(!shared & external)) stop("Registry records must satisfy baseline eligibility.")
-  x <- model.matrix(~ hba1c0 + age + duration + male + pump, d)
-  outcome <- function(rows) {
-    fit <- lm.fit(x[rows, , drop = FALSE], d$Y[rows])
-    if (fit$rank < ncol(x)) stop("A group outcome regression is rank deficient.")
+clinical_training_fit <- function(d) {
+  x <- clinical_design(d)
+  g <- clinical_groups(d)
+  rows <- list(m1 = g$treated, m10 = g$internal, m0 = g$external, mP = g$pooled)
+  means <- lapply(rows, function(i) {
+    fit <- lm.fit(x[i, , drop = FALSE], d$Y[i])
+    if (fit$rank < ncol(x)) stop("A training-fold outcome regression is rank deficient.")
     fit
+  })
+  beta <- vapply(means, stats::coef, numeric(ncol(x)))
+  source <- function(i) source_probability(x[i, , drop = FALSE], d$R[i], coefficients = TRUE)
+  variance <- function(name, group) {
+    i <- rows[[name]]
+    fit_variance(x[i, , drop = FALSE], means[[name]], rows = group[i], coefficients = TRUE)
   }
-  treated_fit <- outcome(active)
-  internal_fit <- outcome(internal)
-  external_fit <- outcome(external)
+  beta <- cbind(beta, p = source(g$shared), pE = source(g$ect),
+                v10 = variance("m10", g$internal), v0 = variance("m0", g$external),
+                vP10 = variance("mP", g$internal), vP0 = variance("mP", g$external))
+  leverage <- matrix(0, nrow(d), length(means), dimnames = list(NULL, names(means)))
+  for (name in names(means)) {
+    leverage[rows[[name]], name] <- rowSums(qr.Q(means[[name]]$qr)^2)
+  }
+  list(beta = beta, leverage = leverage)
+}
+
+clinical_predictions <- function(d, beta) {
+  g <- clinical_groups(d)
+  f <- as.data.frame(clinical_design(d) %*% beta)
+  f$p <- ifelse(g$shared, stats::plogis(f$p), 1)
+  f$pE <- ifelse(g$ect, stats::plogis(f$pE), NA_real_)
+  f$p_used <- ifelse(g$shared, pmin(.99, pmax(.01, f$p)), 1)
+  f$pE_used <- pmin(.99, pmax(.01, f$pE))
+  f$mP[!g$shared] <- f$m10[!g$shared]
+  for (name in c("v10", "v0", "vP10", "vP0")) f[[name]] <- exp(f[[name]])
+  f
+}
+
+clinical_crossfit <- function(d, fold) {
+  if (length(fold) != nrow(d) || anyNA(fold) || !setequal(fold,c(1,2)))
+    stop("Supply one label (1 or 2) per participant.")
+  fits <- vector("list", 2L)
+  predicted <- vector("list", 2L)
+  for (k in 1:2) {
+    test <- fold == k
+    fits[[k]] <- clinical_training_fit(d[!test, , drop = FALSE])
+    predicted[[k]] <- clinical_predictions(d[test, , drop = FALSE], fits[[k]]$beta)
+  }
+  indices <- c(which(fold == 1L), which(fold == 2L))
+  nuisance <- do.call(rbind, predicted)[order(indices), , drop = FALSE]
+  nuisance$fold <- fold
+  rownames(nuisance) <- NULL
+  list(nuisance = nuisance, fits = fits)
+}
+
+clinical_nuisance <- function(d, fold = clinical_folds(d)) {
+  clinical_crossfit(d, fold)$nuisance
+}
+
+# Recover each uncentered numerator from the package's estimating equation.
+clinical_numerators <- function(d, nu, e) {
+  g <- clinical_groups(d)
+  trial <- d$R == 1L
   n <- nrow(d)
-  nu <- data.frame(p = rep(1, n), e = .5, m1 = drop(x %*% treated_fit$coefficients),
-                   m10 = drop(x %*% internal_fit$coefficients), m0 = NA_real_,
-                   v10 = NA_real_, v0 = NA_real_)
-  xs <- x[shared, , drop = FALSE]
-  nu$p[shared] <- source_probability(xs, d$R[shared])
-  nu$m0[shared] <- drop(xs %*% external_fit$coefficients)
-  nu$v10[shared] <- fit_variance(x[internal, , drop = FALSE], internal_fit, xs)
-  nu$v0[shared] <- fit_variance(x[external, , drop = FALSE], external_fit, xs)
-  hct <- aipw_u(d, nu)$estimate
-  augmented <- aipw_rct(d[trial, ], nu[trial, ])$estimate
+  u <- nu
+  u$p <- nu$p_used
+  u$e <- rep(e, n)
+  r <- u
+  r$rho <- nu$vP10 / nu$vP0
+  ext <- data.frame(p = nu$pE_used[g$ect], m0 = nu$m0[g$ect])
+  arm <- aipw_rct(d[trial, , drop = FALSE], u[trial, , drop = FALSE])
+  ect <- aipw_ect(d[g$ect, , drop = FALSE], ext)
+  restricted <- aipw_r(d, r)
+  unrestricted <- aipw_u(d, u)
+  h <- matrix(0, n, 4L, dimnames = list(NULL,c("Augmented trial contrast","AIPW","AIPW-R","AIPW-U")))
+  h[trial,1L] <- arm$influence + arm$estimate
+  h[g$ect,2L] <- mean(trial[g$ect]) * ect$influence + trial[g$ect] * ect$estimate
+  h[,3L] <- mean(trial) * restricted$influence + trial * restricted$estimate
+  h[,4L] <- mean(trial) * unrestricted$influence + trial * unrestricted$estimate
+  h
+}
 
-  ect <- shared & (active | external)
-  ect_nu <- nu[ect, c("p", "m0")]
-  ect_p <- source_probability(x[ect, , drop = FALSE], d$R[ect])
-  ect_nu$p <- pmin(.99, pmax(.01, ect_p))
-  single_arm <- aipw_ect(d[ect, ], ect_nu)$estimate
-
-  # Use the pooled control mean and its HC2 leverages for both variance fits.
-  pooled_rows <- shared & !active
-  pooled <- outcome(pooled_rows)
-  mP <- nu$m10
-  mP[shared] <- drop(xs %*% pooled$coefficients)
-  pr <- nu$p
-  pr[shared] <- pmin(1 - 1e-6, pmax(1e-6, pr[shared]))
-  residual <- d$Y - mP
-  xp <- x[pooled_rows, , drop = FALSE]
-  v_internal <- fit_variance(xp, pooled, xs, internal[pooled_rows])
-  v_external <- fit_variance(xp, pooled, xs, external[pooled_rows])
-  ratio <- rep(1, n)
-  ratio[shared] <- v_internal / v_external
-  denominator <- pr * (1 - .5) + (1 - pr) * ratio
-  control_weight <- pr * (internal + ratio * external) / denominator
-  common <- sum(trial * (nu$m1 - mP) + active * (d$Y - nu$m1) / .5 -
-                  control_weight * residual) / sum(trial)
-
-  anova <- mean(d$Y[active]) - mean(d$Y[internal])
-  ancova <- lm.fit(cbind(x[trial, , drop = FALSE], A = d$A[trial]), d$Y[trial])
-  c(ANOVA = anova, ANCOVA = unname(ancova$coefficients["A"]),
-    "Augmented trial contrast" = augmented, AIPW = single_arm,
-    "AIPW-R" = common, "AIPW-U" = hct)
+clinical_estimates <- function(d, fold = clinical_folds(d), e = .5) {
+  nu <- clinical_nuisance(d, fold)
+  h <- clinical_numerators(d, nu, e)
+  trial <- d$R == 1
+  denominator <- c(sum(trial), sum(clinical_groups(d)$ect & trial), sum(trial), sum(trial))
+  anova <- mean(d$Y[d$A == 1]) - mean(d$Y[trial & d$A == 0])
+  ancova <- lm.fit(cbind(clinical_design(d)[trial, , drop = FALSE], A = d$A[trial]), d$Y[trial])
+  c(ANOVA = anova, ANCOVA = unname(ancova$coefficients["A"]), colSums(h) / denominator)
 }
 
 refit_cgm <- function(d, B = NULL, return_covariance = FALSE) {
@@ -142,24 +211,19 @@ refit_cgm <- function(d, B = NULL, return_covariance = FALSE) {
   }
   if (length(B) != 1L || !is.finite(B) || B != floor(B) || !(B == 0 || B >= 2))
     stop("Use 0 or an integer of at least 2 for the number of bootstrap samples.")
-  estimate <- clinical_estimates(d)
+  fold <- clinical_folds(d)
+  estimate <- clinical_estimates(d, fold)
   result <- data.frame(design = c("RCT", "RCT", "RCT", "ECT", "HCT", "HCT"),
                        estimator = names(estimate), estimate = unname(estimate))
   if (!B) return(result)
   group <- factor(ifelse(d$R == 0, "E", ifelse(d$A == 1, "T", "C")),
                   levels = c("T", "C", "E"))
-  set.seed(9302026L)
-  fold <- integer(nrow(d))
-  for (g in levels(group)) {
-    ids <- which(group == g)
-    fold[ids] <- sample(rep(1:5, length.out = length(ids)))
-  }
   strata <- split(seq_len(nrow(d)), interaction(group, fold, drop = TRUE))
   draws <- vapply(seq_len(B), function(b) {
     set.seed(19302026L + 37L * b)
     ids <- unlist(lapply(strata, function(i) sample(i, length(i), replace = TRUE)),
                   use.names = FALSE)
-    clinical_estimates(d[ids, , drop = FALSE])
+    clinical_estimates(d[ids, , drop = FALSE], fold[ids])
   }, numeric(length(estimate)))
   result$bootstrap_se <- apply(draws, 1L, sd)
   if (return_covariance) {

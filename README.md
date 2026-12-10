@@ -20,14 +20,14 @@ These lessons adapt teaching materials from the [companion project on prospectiv
 
 ## Installation
 
-Download the [R source package](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz). From the directory containing the file, run:
+Download the [R source package](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz). From the directory containing the file, run:
 
 ```r
-install.packages("UnifiedEIFHCT_0.2.4.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.2.5.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
-Earlier source packages are available for [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
+Earlier source packages are available for [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
 ## Four-estimator quickstart
 
@@ -63,7 +63,7 @@ The four summaries give estimates, influence-function standard errors and 95% Wa
 
 ## Clinical application
 
-The installed package prepares the six-month CGM cohort and fits ANOVA and ANCOVA in the RCT, AIPW in the ECT, AIPW-R in HCT-R, and AIPW-U in HCT-U. Each estimate comes with an analytic standard error.
+The installed package prepares the six-month CGM cohort and fits ANOVA and ANCOVA in the RCT, AIPW in the ECT, AIPW-R in HCT-R, and AIPW-U in HCT-U. The AIPW analyses share a two-fold split. Each participant's predictions come from regressions trained on the opposite fold. Their analytic standard errors account for the fitted regressions and the fixed group counts within each fold.
 
 Download these two datasets through their Jaeb access pages. The filenames are listed in the [official diabetes catalog](https://public.jaeb.org/datasets/diabetes).
 
@@ -86,7 +86,7 @@ print(results, row.names = FALSE, digits = 4)
 
 These commands work from any working directory. Each source can also be a path to its extracted study directory. No additional R scripts need to be sourced.
 
-The result contains `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The current HCT-U estimate is -0.278 HbA1c percentage points (95% interval -0.376 to -0.180); randomized ANCOVA gives -0.226 (-0.331 to -0.121). See the [clinical guide](replication/clinical/README.md) for eligibility, fitted models, variance assumptions, and prepared-data input. The [five-row aggregate file](replication/clinical/cgm-analytic-estimates.csv) and [four originally published JDRF intervals](replication/clinical/cgm-published-rct.csv) can be read separately without participant records.
+The result contains `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. The cross-fitted HCT-U estimate is -0.296 HbA1c percentage points (95% interval -0.410 to -0.181). Randomized ANCOVA gives -0.226 (-0.331 to -0.121). See the [clinical guide](replication/clinical/README.md) for eligibility, fitted models, variance assumptions, and prepared-data input. The [five-row aggregate file](replication/clinical/cgm-analytic-estimates.csv) and [four originally published JDRF intervals](replication/clinical/cgm-published-rct.csv) can be read separately without participant records.
 
 ## Methods and guides
 
@@ -132,6 +132,6 @@ Each function returns `estimate`, `se`, `summary`, `influence`, and `components`
 
 ## Checking the implementation
 
-Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.4.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+Run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.5.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
 The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.

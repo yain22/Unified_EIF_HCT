@@ -59,24 +59,36 @@ stopifnot(identical(result$estimator,c("ANOVA","ANCOVA","AIPW","AIPW-R","AIPW-U"
           all(is.finite(as.matrix(result[c("estimate","analytic_se","lower","upper")]))),
           all(result$analytic_se>0))
 
-# Recover the restricted estimate independently using the pooled mean and
-# source-specific Gamma fits. All synthetic baseline profiles are eligible.
+# Independently reconstruct the held-out HCT-R score and training variances.
+set.seed(9302026L)
+fold <- integer(n)
+for (ids in list(which(cohort$A == 1), which(cohort$R == 1 & cohort$A == 0),
+                 which(cohort$R == 0))) {
+  fold[ids] <- sample(rep(1:2, length.out=length(ids)))
+}
 x <- model.matrix(~ hba1c0 + age + duration + male + pump, cohort)
 active <- cohort$A == 1
-pooled <- !active
-internal <- cohort$R[pooled] == 1
-mean_fit <- lm.fit(x[pooled, ], cohort$Y[pooled])
-squared <- mean_fit$residuals^2 / (1 - rowSums(qr.Q(mean_fit$qr)^2))
-variance <- function(rows) {
-  fit <- glm.fit(x[pooled, ][rows, ], squared[rows], family = Gamma(link = "log"),
-                 control = glm.control(epsilon = 1e-12))
-  exp(drop(x %*% coef(fit)))
+nu <- data.frame(p=numeric(n), e=.5, m1=numeric(n), mP=numeric(n), rho=numeric(n))
+for (k in 1:2) {
+  test <- fold == k
+  train <- !test
+  controls <- train & !active
+  mP <- lm.fit(x[controls, ],cohort$Y[controls])
+  squared <- mP$residuals^2 / (1 - rowSums(qr.Q(mP$qr)^2))
+  internal <- cohort$R[controls] == 1
+  variance <- function(rows) {
+    fit <- glm.fit(x[controls, ][rows, ],squared[rows],family=Gamma(link="log"),
+                   control=glm.control(epsilon=1e-12))
+    exp(drop(x[test, ] %*% coef(fit)))
+  }
+  pr <- glm.fit(x[train, ],cohort$R[train],family=binomial())
+  nu$p[test] <- pmin(.99,pmax(.01,plogis(drop(x[test, ] %*% coef(pr)))))
+  nu$m1[test] <- drop(x[test, ] %*% coef(lm.fit(x[train & active, ],cohort$Y[train & active])))
+  nu$mP[test] <- drop(x[test, ] %*% coef(mP))
+  nu$rho[test] <- variance(internal)/variance(!internal)
 }
-nu <- data.frame(p = glm.fit(x, cohort$R, family = binomial())$fitted.values, e = .5,
-                 m1 = drop(x %*% coef(lm.fit(x[active, ], cohort$Y[active]))),
-                 mP = drop(x %*% coef(mean_fit)), rho = variance(internal)/variance(!internal))
-stopifnot(diff(range(nu$rho)) > 0.01,
-          abs(aipw_r(cohort, nu)$estimate - result$estimate[4]) < 1e-7)
+stopifnot(diff(range(nu$rho)) > .01,
+          abs(aipw_r(cohort,nu)$estimate - result$estimate[4]) < 1e-7)
 bad <- cohort
 bad$male[1] <- 2
 stopifnot(inherits(try(analyze_cgm(bad),silent=TRUE),"try-error"),

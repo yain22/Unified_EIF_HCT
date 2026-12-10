@@ -96,36 +96,37 @@
         <tbody>
         <tr><th scope="row">RCT <span>ANOVA</span></th><td>-0.225</td><td>-0.341 to -0.109</td></tr>
         <tr><th scope="row">RCT <span>ANCOVA</span></th><td>-0.226</td><td>-0.331 to -0.121</td></tr>
-        <tr><th scope="row">ECT <span>AIPW</span></th><td>-0.347</td><td>-0.466 to -0.228</td></tr>
-        <tr><th scope="row">HCT <span>AIPW-R</span></th><td>-0.282</td><td>-0.381 to -0.184</td></tr>
-        <tr><th scope="row">HCT <span>AIPW-U</span></th><td>-0.278</td><td>-0.376 to -0.180</td></tr>
+        <tr><th scope="row">ECT <span>AIPW</span></th><td>-0.338</td><td>-0.467 to -0.208</td></tr>
+        <tr><th scope="row">HCT <span>AIPW-R</span></th><td>-0.290</td><td>-0.393 to -0.188</td></tr>
+        <tr><th scope="row">HCT <span>AIPW-U</span></th><td>-0.296</td><td>-0.410 to -0.181</td></tr>
         </tbody>
       </table></div>
       <aside class="study-note"><h3>Who contributed?</h3><p>The RCT and HCT analyses average over 442 trial participants, including 229 assigned to CGM and 213 to standard monitoring. The registry contributed 273 external controls. The ECT comparison uses the 228 treated participants who met registry eligibility. The analyzed totals are <i>n</i><sub>RCT</sub> = 442, <i>n</i><sub>ECT</sub> = 501, and <i>n</i><sub>HCT</sub> = 715.</p><p>Both hybrid fits use a reference treatment allocation of 0.5. For AIPW-R, the median fitted internal-to-external variance ratio was 0.64 among shared trial profiles.</p></aside>
     </div>
-    <p class="table-note">The 95% Wald intervals use HC2 standard errors for the two randomized comparisons and joint sandwich standard errors for the three AIPW estimators. HCT conditions on the three original group counts; ECT conditions on its two eligible group counts. The refit scripts use analytic inference by default and retain the participant bootstrap as an explicit option. These contrasts use different controls and target populations.</p>
+    <p class="table-note">The AIPW analyses use the same two-fold split. Each participant is scored using regressions trained in the opposite fold. Trial participation probabilities are bounded to [0.01, 0.99] at shared profiles. The joint sandwich standard errors account for the training fits and the fixed group counts within each fold. The randomized ANOVA and ANCOVA intervals use HC2 standard errors.</p>
     <h3>Fit the clinical comparisons</h3>
     <p>Obtain the two study ZIP files from the <a href="https://public.jaeb.org/dataset/563">JDRF trial</a> and <a href="https://public.jaeb.org/dataset/536">T1D Exchange Registry</a> access pages. After installing the package, choose the trial ZIP first and the registry ZIP second.</p>
     <pre><code>trial_file &lt;- file.choose()
 registry_file &lt;- file.choose()
 cohort &lt;- prepare_cgm_cohort(trial_file, registry_file)
 analyze_cgm(cohort)</code></pre>
+    <div class="resource-links"><a href="downloads/cgm-analytic-estimates.csv" download>Clinical estimates and intervals <span>(CSV)</span></a><a href="downloads/clinical-code.zip" download>Clinical replication code <span>(ZIP)</span></a></div>
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
     <p class="context">Download the R source package below and run the first command from the directory containing the file. The example fits the RCT to 2,075 randomized participants, the ECT to 3,005 treated-trial and external records, and both hybrid models to all 4,000 simulated records.</p>
-    <pre><code>install.packages("UnifiedEIFHCT_0.2.4.tar.gz", repos = NULL, type = "source")
+    <pre><code>install.packages("UnifiedEIFHCT_0.2.5.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 demo("four_settings", package = "UnifiedEIFHCT", ask = FALSE)</code></pre>
-    <div class="resource-links install-links"><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.4.tar.gz" download>Package source <span>(0.2.4)</span></a></div>
-    <details><summary>Earlier source packages</summary><div class="resource-links"><a href="downloads/UnifiedEIFHCT_0.2.3.tar.gz" download>0.2.3</a><a href="downloads/UnifiedEIFHCT_0.2.2.tar.gz" download>0.2.2</a><a href="downloads/UnifiedEIFHCT_0.2.1.tar.gz" download>0.2.1</a><a href="downloads/UnifiedEIFHCT_0.2.0.tar.gz" download>0.2.0</a><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>0.1.0</a></div></details>
+    <div class="resource-links install-links"><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.5.tar.gz" download>Package source <span>(0.2.5)</span></a></div>
+    <details><summary>Earlier source packages</summary><div class="resource-links"><a href="downloads/UnifiedEIFHCT_0.2.4.tar.gz" download>0.2.4</a><a href="downloads/UnifiedEIFHCT_0.2.3.tar.gz" download>0.2.3</a><a href="downloads/UnifiedEIFHCT_0.2.2.tar.gz" download>0.2.2</a><a href="downloads/UnifiedEIFHCT_0.2.1.tar.gz" download>0.2.1</a><a href="downloads/UnifiedEIFHCT_0.2.0.tar.gz" download>0.2.0</a><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>0.1.0</a></div></details>
     <h3>Supply predictions for each participant</h3>
     <p class="context">For discrete baseline strata, the four functions fit the nuisances by cross-fitting within strata. For externally fitted models, pass the outcome data and a second data frame of nuisance predictions in the same row order. Use predictions from held-out folds when cross-fitting. For the ECT, estimate trial membership probabilities in the retained sample of trial-treated and external controls.</p>
     <details><summary>Input columns and returned estimates</summary>
       <div class="details-inner"><p><code>Y</code> is the outcome, <code>A</code> indicates active treatment, and <code>R</code> indicates trial participation. An RCT uses trial records only. In an ECT, <code>A == R</code>.</p>
       <dl><dt><code>aipw_rct()</code></dt><dd><code>e, m1, m10</code></dd><dt><code>aipw_ect()</code></dt><dd><code>p, m0</code></dd><dt><code>aipw_r()</code></dt><dd><code>p, e, m1, mP, rho</code></dd><dt><code>aipw_u()</code></dt><dd><code>p, e, m1, m10, m0, v10, v0</code></dd></dl>
       <p><code>p</code> is the probability of trial participation. <code>e</code> is the trial treatment probability. <code>m1</code>, <code>m10</code>, and <code>m0</code> are the three group means. <code>v10</code> and <code>v0</code> are the internal and external control variances. For AIPW-R, <code>mP</code> is the shared control mean and <code>rho</code> is a positive working or estimated internal-to-external variance ratio.</p>
-      <p>Each estimator returns the estimate, an influence-function standard error for independent mixture sampling, centered influence values, and their components. Both hybrid estimators also return the internal control share. These standard errors require the model-specific assumptions, finite influence-function variance, and sufficiently accurate nuisance predictions. They differ from the full-sample joint sandwich used in the clinical analysis above.</p></div>
+      <p>Each estimator returns the estimate, an influence-function standard error for independent mixture sampling, centered influence values, and their components. Both hybrid estimators also return the internal control share. These standard errors require the model-specific assumptions, finite influence-function variance, and sufficiently accurate nuisance predictions. The clinical analysis above uses a joint sandwich conditional on the group counts in each evaluation fold.</p></div>
     </details>
   </section>
 </main>

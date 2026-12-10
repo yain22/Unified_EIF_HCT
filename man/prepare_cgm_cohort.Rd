@@ -50,36 +50,35 @@ No participant identifiers are returned. ZIP inputs are read without extraction;
 selected tar members use temporary files that are removed when reading finishes.
 The functions do not save analysis records or results.
 
-\code{analyze_cgm} uses the same fixed clinical specifications as the accompanying
-replication scripts. The three outcome means are fitted separately by linear
-regression on baseline HbA1c, age, diabetes duration, sex and pump use.
-ECT uses the eligible treated trial participants and external controls. Its fitted
-source probabilities are clipped to [0.01, 0.99]. HCT-R fits a common mean to
-eligible controls. Each source has its own log-link quasi-Gamma regression of
-HC2-adjusted squared residuals from that common mean on the five baseline
-covariates. The HC2 leverages come from the pooled mean fit. The ratio of the
-internal to the external fitted variance supplies the weight at each eligible
-profile, together with the allocation and source probabilities. The fitted
-source probabilities are clipped to [0.000001, 0.999999].
-HCT-U fits trial membership on registry-eligible profiles and separate log-link
-quasi-Gamma variance regressions using HC2-adjusted squared training residuals.
-Its target equation uses the raw squared residuals. Trial-only profiles use
-internal share one. The nominal trial assignment probability is fixed at 0.5,
-which is a working assumption after complete-record selection.
+\code{analyze_cgm} uses two-fold cross-fitting for ECT AIPW and both hybrid
+estimators. Within each observed group, participants are randomly assigned to
+two nearly equal folds using seed 9302026 and the prepared cohort's row order.
+All designs use the same assignments before applying eligibility criteria.
+Every participant's nuisance predictions come from models fitted in the other fold.
 
-RCT and HCT standardize to the retained trial profiles. ECT uses its eligible
-treated profiles. Different controls or populations can define different contrasts.
+The adjustment variables are baseline HbA1c, age, diabetes duration, sex and
+pump use. ECT estimates participation by logistic regression in its eligible
+two-group sample and the outcome mean by linear regression in external controls.
+Both hybrid analyses fit participation on registry-eligible profiles. HCT-R
+fits a common linear control mean on shared support. HCT-U fits a separate
+linear mean in each of the three groups. Both fit two log-link quasi-Gamma
+regressions for the control variances using leverage-adjusted squared residuals
+in the training fold. HCT-R uses residuals from the pooled control mean and
+HCT-U uses residuals from each source's own mean. HCT-U evaluates the
+estimating equation with the original held-out residuals and their squares.
 
-ANOVA and ANCOVA use HC2 standard errors. ECT conditions on its two eligible
-group counts for the joint sandwich variance. Both HCT fits condition on their
-three original group counts. Scores are centered within groups with the finite-sample factor
-\eqn{n_g/(n_g-1)}. These are full-sample parametric fits, not cross-fitted
-machine-learning inference. Regularity includes nonsingular estimating equations,
-appropriate moments, and no limiting probability at a clipping threshold.
-The HC2 training leverages are held fixed in the Jacobian, requiring their
-adjustment to be negligible at first order. Under working models, the sandwich
-describes the population estimating-equation root, which need not equal the
-intended precision-share target. It does not establish causal transportability.
+The ECT and both HCT fits bound the predicted trial participation probability
+to [0.01, 0.99] on shared support. At trial-only profiles the hybrid analyses
+set the trial participation probability and the internal control share to one.
+The hybrid analyses use a reference allocation of 0.5.
+
+ANOVA and ANCOVA use the full randomized cohort and HC2 standard errors.
+The AIPW intervals use a joint sandwich for the training-fold nuisance fits
+and the held-out estimating equation, centering contributions within each
+observed group and fold. ECT conditions on its eligible treated and external
+counts, and HCT on its three group counts. The calculation concerns the
+population root of the fitted estimating equations and assumes nonsingular
+derivatives, appropriate moments and regularity at the clipping thresholds.
 
 The original study groups and the Jaeb Center have not reviewed or approved
 these analyses, content or conclusions, which are the author's responsibility.
