@@ -2,28 +2,34 @@
 
 # UnifiedEIFHCT
 
-**UnifiedEIFHCT** is an R package for randomized controlled trials (RCTs), externally controlled single-arm trials (ECTs), and hybrid randomized controlled trials (HCTs). Its hybrid estimator, AIPW-U, allows randomized and external controls with the same baseline characteristics to have different mean outcomes. It estimates the treatment contrast defined by their precision-weighted control mean.
+**UnifiedEIFHCT** is an R package for randomized controlled trials (RCTs), externally controlled single-arm trials (ECTs), and hybrid randomized controlled trials (HCTs). Its unrestricted hybrid estimator, AIPW-U, allows randomized and external controls with the same baseline characteristics to have different mean outcomes. It estimates the treatment contrast defined by their precision-weighted control mean.
 
 This repository accompanies *A Review of a Unified Semiparametric Framework for Randomized, Externally Controlled, and Hybrid Trials*, prepared for *Statistics in Medicine*. [Explore the illustrated guide](https://yain22.github.io/Unified_EIF_HCT/#lessons) · [Fit the worked example in R](#four-estimator-quickstart) · [Reproduce the review](#reproduce-the-sim-review).
 
 ## From the paper to R
 
-The hat denotes an AIPW estimate. The subscript identifies the analysis. Each expectation averages over the trial participants in that analysis, as in Table 1 and Supporting Information Table S2.
+The statistical target is a population quantity. A hat marks the AIPW estimate computed from the data. In each row, $`\mathbb{E}_R`$ averages over the trial participants in that analysis. The notation follows Table 1 and Supporting Information Table S2.
 
-| Setting | Statistical target | Estimate | R function |
+| Setting | Statistical target | AIPW estimate | R function and option |
 | --- | --- | --- | --- |
-| RCT | $\mathbb{E}_R(m_1-m_{1,0})$ | $\widehat{\theta}_{\mathrm{RCT}}$ | `aipw_rct()` |
-| ECT | $\theta_E=\mathbb{E}_R(m_1-m_{0,E})$ | $\widehat{\theta}_{\mathrm{ECT}}$ | `aipw_ect()` |
-| HCT-R | $\mathbb{E}_R(m_1-m_{\mathrm{P}})$ | $\widehat{\theta}_{\text{HCT-R}}$ | `aipw_hct(..., control_mean = "restricted")` |
-| HCT-U | $\widetilde{\theta}_\lambda=\mathbb{E}_R(m_1-\widetilde m_\lambda)$ | $\widehat{\theta}_{\text{HCT-U}}$ | `aipw_hct(..., control_mean = "unrestricted")` |
+| RCT | $`\mathbb{E}_{R}[m_{1} - m_{1,0}]`$ | $`\widehat{\theta}_{\mathrm{RCT}}`$ | `aipw_rct()` |
+| ECT | $`\theta_{E} = \mathbb{E}_{R}[m_{1} - m_{0,E}]`$ | $`\widehat{\theta}_{\mathrm{ECT}}`$ | `aipw_ect()` |
+| HCT-R | $`\mathbb{E}_{R}[m_{1} - m_{\mathrm{P}}]`$ | $`\widehat{\theta}_{\text{HCT-R}}`$ | `aipw_hct()`<br>`control_mean = "restricted"` |
+| HCT-U | $`\widetilde{\theta}_{\lambda} = \mathbb{E}_{R}[m_{1} - \widetilde{m}_{\lambda}]`$ | $`\widehat{\theta}_{\text{HCT-U}}`$ | `aipw_hct()`<br>`control_mean = "unrestricted"` |
 
-In the ECT, `p` and `m0` refer to $p_E$ and $m_{0,E}$ after selecting treated trial participants and external controls. The treated outcomes enter directly. In the HCT, `m1`, `m10` and `m0` denote $m_1$, $m_{1,0}$ and $m_0$. The common mean `mP` is $m_{\mathrm{P}}$. AIPW-R uses a working ratio `r_R` fitted once per training fold. AIPW-U uses the conditional ratio $r(x)=v_{1,0}(x)/v_0(x)$ from `v10` and `v0`.
+Under the identification assumptions in Table 1, the first three targets equal the trial effect $`\theta`$ in their respective trial populations. In HCT-U, the two control means can differ. On shared support, the hybrid mean is $`\widetilde{m}_{\lambda} = \lambda m_{1,0} + (1-\lambda)m_0`$. At trial-only profiles it is $`m_{1,0}`$.
+
+**ECT.** After selecting the trial treatment and external control groups, `p` and `m0` represent $`p_E`$ and $`m_{0,E}`$. The estimator uses the observed trial treatment outcomes directly.
+
+**HCT.** The columns `m1`, `m10` and `m0` represent $`m_1`$, $`m_{1,0}`$ and $`m_0`$. AIPW-R uses the pooled control mean `mP` ($`m_{\mathrm{P}}`$) and one working variance ratio `r_R` per training fold. AIPW-U uses the conditional ratio $`r(x)=v_{1,0}(x)/v_0(x)`$ from `v10` and `v0`.
 
 ### Paired U–R test
 
-Section 5 compares the two hybrid fits on the same participants and folds. The `difference` returned by `UR_test()` is $\widehat D=\widehat{\theta}_{\text{HCT-U}}-\widehat{\theta}_{\text{HCT-R}}$. The paired standard error uses the participant-level differences in influence values. The null hypothesis is $m_{1,0}(x)=m_0(x)$ almost everywhere on shared support. Opposing differences can cancel in the weighted average, so a large p-value cannot establish equality at every profile.
+Section 5 compares the two hybrid estimates on the same participants and folds. The `difference` returned by `UR_test()` is $`\widehat{D}=\widehat{\theta}_{\text{HCT-U}}-\widehat{\theta}_{\text{HCT-R}}`$. The paired standard error uses the participant-level differences in influence values.
 
-Figure 7 compares this paired difference in two examples. The first gives $Z=-1.61$ and $p=0.108$. Changing only the external outcomes gives $Z=4.39$ and $p<0.001$. The displacement of the HCT-U target from the trial effect, $\widetilde{\theta}_\lambda-\theta$, is a separate quantity. Under unequal control means, AIPW-R can also depart from the trial effect.
+The null hypothesis is $`m_{1,0}(x)=m_0(x)`$ almost everywhere on shared support. The Wald test requires positive limiting variance. Under the conditions in Section 5.2, this requires the limiting internal shares to differ on a set of positive probability. Opposing differences in control means can cancel, so a large p-value cannot establish equality at every profile.
+
+[Figure 7](Figure/paired-test.pdf) compares this paired difference in two examples. The first gives $`Z=-1.61`$ and $`p=0.108`$. Changing only the external outcomes gives $`Z=4.39`$ and $`p<0.001`$. The displacement of the HCT-U target from the trial effect, $`\widetilde{\theta}_\lambda-\theta`$, is a separate quantity. Under unequal control means, AIPW-R can also depart from the trial effect.
 
 ## Interactive lessons
 
@@ -67,9 +73,9 @@ source("replication/four-settings/worked-example.R")
 | HCT-R AIPW | 0.963 | 0.038 | 0.888 | 1.038 |
 | HCT-U AIPW | 0.956 | 0.038 | 0.881 | 1.031 |
 
-The four AIPW fits use two-fold cross-fitting within levels of the baseline covariate and influence-function standard errors for the 95% Wald intervals. The [simulated trial data](docs/downloads/hybrid-trial.csv) are also available as a CSV. To reproduce the randomized ANOVA and ANCOVA comparisons in Supporting Information S3.2, run `Rscript replication/four-settings/worked-example.R --rct-comparators`.
+The four AIPW fits reuse the fold labels supplied with the data. Each analysis trains on one fold and evaluates the other. The 95% Wald intervals use influence-function standard errors. The [simulated trial data](docs/downloads/hybrid-trial.csv) are also available as a CSV. To reproduce the randomized ANOVA and ANCOVA comparisons in Supporting Information S3.2, run `Rscript replication/four-settings/worked-example.R --rct-comparators`.
 
-For regression fits, supply baseline predictors in `W` and the known randomized treatment probability in `e`. The example uses `os = "GLM"` for linear outcome regressions and `ps = "GLM"` for logistic trial participation. With `cross_fitting = TRUE`, each observation is scored using models fitted on the other folds. The HCT-U fit models squared residuals separately in the two control groups.
+For regression fits, supply baseline predictors in `W` and, for randomized participants in the RCT and HCT analyses, the known treatment probability in `e`. The example uses `os = "GLM"` for linear outcome regressions and `ps = "GLM"` for logistic trial participation. With `cross_fitting = TRUE`, each observation is scored using models fitted on the other folds. The HCT-U fit models squared residuals separately in the two control groups.
 
 ## Reproduce the SIM review
 
@@ -122,7 +128,7 @@ Write `n_1`, `n_{1,0}`, and `n_0` for the treated trial, internal-control, and e
 | ECT | `n_ECT = n_1 + n_0` | `n_1` |
 | HCT-R or HCT-U | `n_HCT = n_1 + n_{1,0} + n_0` | `n_1 + n_{1,0}` |
 
-Each scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` counts all records analyzed under that design. The influence values already include division by the observed trial fraction. For the ECT this fraction is $\widehat{\pi}_{R,E}=n_1/(n_1+n_0)$, where $n_1$ counts trial participants and $n_0$ counts external controls. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_RCT = 442`, `n_ECT = 501`, and `n_HCT = 715`. The HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is an alias for the generated `n_HCT`.
+Each scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` counts all records analyzed under that design. The influence values already include division by the observed trial fraction. For the ECT this fraction is $`\widehat{\pi}_{R,E}=n_1/(n_1+n_0)`$, where $`n_1`$ counts trial participants and $`n_0`$ counts external controls. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_RCT = 442`, `n_ECT = 501`, and `n_HCT = 715`. The HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is an alias for the generated `n_HCT`.
 
 ## Nuisance-prediction inputs
 
@@ -139,7 +145,7 @@ In the RCT and HCT, `e` is the known treatment probability within the trial. In 
 
 For HCT-R, `r_R` is the working ratio of mean squared residuals around the pooled regression. The earlier column name `rho` is accepted for compatibility. The efficient score uses the true conditional variance ratio, which can vary by covariate profile.
 
-For **HCT-U**, the estimator uses separate means and both variances. Their conditional ratio enters the internal share $\lambda(x)$. The two variances also enter separate corrections for estimating that share. The causal gap (statistical target minus trial effect) is $\mathbb{E}_R[(1-\lambda)(m_{1,0}-m_0)]$, with zero contribution at trial-only profiles.
+For **HCT-U**, the estimator uses separate means and both variances. Their conditional ratio enters the internal share $`\lambda(x)`$. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda}-\theta=\mathbb{E}_R[(1-\lambda)(m_{1,0}-m_0)]`$, with zero contribution at trial-only profiles.
 
 Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both options of `aipw_hct()` also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
 
