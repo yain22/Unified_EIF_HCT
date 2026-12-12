@@ -6,12 +6,19 @@ const residualVariance = 0.75 * 7.5 ** 2;
 const designNames = {hct: 'HCT', ect: 'ECT', rct: 'RCT (ANCOVA)'};
 
 function normalCdf(z) {
-  // Abramowitz & Stegun 26.2.17. Absolute error below 8e-8.
   const a = Math.abs(z);
-  const t = 1 / (1 + 0.2316419 * a);
-  const poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 +
-    t * (-1.821255978 + t * 1.330274429))));
-  const tail = Math.exp(-0.5 * a * a) / Math.sqrt(2 * Math.PI) * poly;
+  const density = Math.exp(-0.5 * a * a) / Math.sqrt(2 * Math.PI);
+  if (a <= 4) {
+    // All slider settings lie here. Integrating the normal density gives
+    // Phi(z) = 1/2 + z phi(z) [1 + z^2/3 + z^4/(3*5) + ...].
+    let series = 1;
+    for (let k = 48; k >= 1; k--) series = 1 + a * a * series / (2 * k + 1);
+    return 0.5 + z * density * series;
+  }
+  // Laplace's continued fraction for the normal tail avoids cancellation.
+  let remainder = 0;
+  for (let k = 32; k >= 1; k--) remainder = k / (a + remainder);
+  const tail = density / (a + remainder);
   return z >= 0 ? 1 - tail : tail;
 }
 

@@ -4,7 +4,7 @@ This experiment generates 500 independent datasets at each generated hybrid samp
 
 ## Run
 
-After [installing the package](../../README.md), run this from the extracted archive root:
+After [installing the package](../../README.md), run the following code from the project root. This example saves new results in a separate directory. The command-line simulations below replace the corresponding files beside each script.
 
 ```r
 source("replication/four-settings/simulation.R")
@@ -66,7 +66,7 @@ The totals below sum counts across all 500 replications at each generated `n_HCT
 | 1000 | n_RCT / HCT trial count | 256583 | 513.166 | 461–563 |
 | 1000 | n_ECT | 371777 | 743.554 | 702–778 |
 
-## Allocation and external control mean
+## Allocation and external control mean (Section S3.1, Table S6)
 
 All four enrollment settings use treatment-to-control allocations of 1:1 and 2:1. The external control mean is either unchanged or lowered by 0.5 at both covariate levels. The trial means, covariate distributions within source, and conditional outcome variances are shared across settings. Run both R scripts from the extracted archive root after installing the package.
 
@@ -90,16 +90,31 @@ Within each repetition, the four combinations of allocation and mean shift share
 
 ### Interval targets
 
-The trial effect is 1 throughout. For a decrement `d`, the ECT statistical target is `1 + d` and the HCT-U statistical target is `1 + d * mean_external_share`. Both scripts average the external precision share over the two covariate levels using their probabilities among trial participants. For expanded external enrollment, Bayes' rule gives the trial participation probability at each covariate level. Coverage, bias, and RMSE use the reference printed in each row. HCT-R always uses the trial effect as its reference, and both results files flag violation of its common-mean assumption when `d = 0.5`. A separate column reports coverage of the trial effect for every estimator. An unusable fit stops the run.
+The trial effect is 1 throughout. For a decrement `d`, the ECT statistical target is `1 + d` and the HCT-U statistical target is `1 + d * trial_mean_external_share`. Both scripts average the external precision share over the two covariate levels using their probabilities among trial participants. For expanded external enrollment, Bayes' rule gives the trial participation probability at each covariate level. Coverage, bias, and RMSE use the reference printed in each row. HCT-R always uses the trial effect as its reference, and both results files flag violation of its common-mean assumption when `d = 0.5`. A separate column reports coverage of the trial effect for every estimator. An unusable fit stops the run.
 
-### RCT covariate adjustment and local robustness of AIPW-U
-
-From the archive root, run
+## RCT covariate adjustment (Section S3.2)
 
 ~~~sh
+Rscript replication/four-settings/worked-example.R --rct-comparators
 Rscript replication/four-settings/rct-adjustment.R
+~~~
+
+The first command prints the simulated-trial rows of Table S7. The second writes the six rows of Table S8 to `rct-adjustment-results.csv` using 5,000 repetitions per allocation.
+
+## Double robustness in ECT and HCT-R (Section S3.3, Figure S8)
+
+~~~sh
+Rscript replication/four-settings/double-robustness.R
+Rscript Figure/double-robustness.R
+~~~
+
+The simulation uses 5,000 repetitions at each treatment group size. In both `double-robustness-results.csv` and `double-robustness-replicates.csv.gz`, `n_trial` counts treated trial participants ($`n_1`$). HCT-R also includes `n_internal` randomized controls. The figure script reads the supplied compressed draws at $`n_1=500`$ and can run independently.
+
+## Local robustness of AIPW-U (Section S3.4, Figure S9)
+
+~~~sh
 Rscript replication/four-settings/local-robustness.R
 Rscript Figure/local-robustness.R
 ~~~
 
-The simulation scripts write `rct-adjustment-results.csv` and `local-robustness-results.csv` beside the scripts. The figure uses the local robustness summary.
+The first command compares the exact population bias with paired estimates from 200,000 Gaussian datasets. The second can regenerate Figure S9 directly from `local-robustness-results.csv`. See the [fixed-count and U–R experiments](../simulation/README.md) for Tables S9 and S10.

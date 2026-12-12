@@ -32,7 +32,8 @@ for (e in c(.5, mean(d$A[trial]))) {
     v <- quantile(z, c(.05, .25, .50, .75, .95), names = FALSE)
     weights[[length(weights) + 1L]] <- data.frame(
       allocation = e, quantity = name, n = length(z), q05 = v[1], q25 = v[2],
-      median = v[3], q75 = v[4], q95 = v[5], mean = mean(z))
+      median = v[3], q75 = v[4], q95 = v[5], mean = mean(z),
+      above_half = sum(z > .5))
   }
 }
 dir.create(out, recursive = TRUE, showWarnings = FALSE)

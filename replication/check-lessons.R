@@ -46,11 +46,45 @@ readme <- readLines("README.md", encoding = "UTF-8")
 stopifnot(file.exists(file.path("docs/downloads", package_file)),
           grepl(paste0('install.packages("', package_file, '"'), guide, fixed = TRUE),
           any(grepl(paste0('install.packages("', package_file, '"'), readme, fixed = TRUE)))
-for (setting in c("RCT", "ECT", "HCT-R", "HCT-U")) {
+# Protect subscripts from Markdown emphasis and keep each target with its estimator.
+targets <- c(RCT = "\\mathbb{E}_{R}[m_{1} - m_{1,0}]",
+             ECT = "\\theta_{E} = \\mathbb{E}_{R}[m_{1} - m_{0,E}]",
+             "HCT-R" = "\\mathbb{E}_{R}[m_{1} - m_{\\mathrm{P}}]",
+             "HCT-U" = "\\widetilde{\\theta}_{\\lambda} = \\mathbb{E}_{R}[m_{1} - \\widetilde{m}_{\\lambda}]")
+calls <- c(RCT = "aipw_rct()", ECT = "aipw_ect()",
+           "HCT-R" = 'aipw_hct()`<br>`control_mean = "restricted"',
+           "HCT-U" = 'aipw_hct()`<br>`control_mean = "unrestricted"')
+math_cell <- function(tex) paste0("$`", tex, "`$")
+for (setting in names(targets)) {
+  row <- readme[startsWith(readme, paste0("| ", setting, " | $"))]
+  stopifnot(length(row) == 1L)
+  cells <- trimws(strsplit(row, "|", fixed = TRUE)[[1]])
   estimator <- sprintf("\\widehat{\\theta}_{\\%s{%s}}",
                        if (startsWith(setting, "HCT")) "text" else "mathrm", setting)
-  stopifnot(any(grepl(estimator, readme, fixed = TRUE)))
+  stopifnot(length(cells) == 5L, cells[3] == math_cell(targets[setting]),
+            cells[4] == math_cell(estimator), cells[5] == paste0("`", calls[setting], "`"))
 }
+
+# Check the standalone clinical download against the files used by the guide.
+archive <- "docs/downloads/clinical-code.zip"
+members <- c(list.files("replication/clinical", full.names = TRUE),
+             "Figure/Figure3.R", "Figure/Figure3.pdf", package_file)
+entries <- unzip(archive, list = TRUE)$Name
+stopifnot(!anyDuplicated(entries), setequal(entries, members))
+bundle <- tempfile()
+unzip(archive, exdir = bundle)
+for (member in members) {
+  original <- if (member == package_file) file.path("docs/downloads", member) else member
+  copy <- file.path(bundle, member)
+  if (grepl("[.](R|md|csv)$", member)) {
+    stopifnot(identical(readLines(original, encoding = "UTF-8"), readLines(copy, encoding = "UTF-8")))
+  } else {
+    stopifnot(tools::md5sum(original) == tools::md5sum(copy))
+  }
+}
+unlink(bundle, recursive = TRUE)
+cat("The README targets, estimates, R calls and clinical download match the release.\n")
+
 paired <- read.csv("replication/clinical/cgm-hybrid-contrast.csv")
 at_half <- subset(paired, allocation == 0.5)
 contrast <- with(clinical, estimate[estimator == "AIPW-U"] - estimate[estimator == "AIPW-R"])

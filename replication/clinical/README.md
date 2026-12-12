@@ -7,8 +7,8 @@ The installed package reproduces the four EIF-based AIPW estimates of six-month 
 From the project root, install and load the package. If you extracted the clinical bundle, run the following code from its root.
 
 ```r
-install.packages(if (file.exists("DESCRIPTION")) "." else "UnifiedEIFHCT_0.2.9.tar.gz",
-                 repos = NULL, type = "source")
+package <- if (file.exists("DESCRIPTION")) "." else list.files(pattern = "^UnifiedEIFHCT_.*[.]tar[.]gz$")
+install.packages(package, repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
@@ -86,6 +86,14 @@ print(est, row.names = FALSE, digits = 4)
 
 The columns are `design`, `estimator`, `estimate`, `analytic_se`, `lower`, `upper`, and `variance_method`. Rows are ordered by design: RCT, ECT, HCT-R, HCT-U. Intervals use the original estimate plus or minus `qnorm(.975)` times its analytic standard error. Reading this file reproduces the reported summaries, not the calculation from patient records.
 
+From the project or clinical bundle root, these commands reproduce the four estimates and Wald limits, the optional bootstrap comparisons, and the forest plot from aggregates.
+
+```r
+system2("Rscript", "replication/clinical/table.R")
+system2("Rscript", "replication/clinical/paired-contrasts.R")
+system2("Rscript", "Figure/Figure3.R")
+```
+
 Supporting Information Section S3.2 compares randomized ANOVA and common-slope ANCOVA using HC2 standard errors. Their [two-row results](cgm-rct-comparators.csv) can be reproduced by calling `analyze_cgm(cohort, include_comparators = TRUE)` and selecting the ANOVA and ANCOVA rows.
 
 ## Published randomized comparisons
@@ -133,9 +141,11 @@ The bootstrap outputs include all four AIPW methods and both supplementary regre
 
 The files `cgm-estimates.csv` and `cgm-bootstrap-covariance.csv` contain six estimates and their bootstrap summaries. Each resample recomputes the training-fold variance ratio for AIPW-R and refits the two conditional variance regressions for AIPW-U. The manuscript intervals use the analytic standard errors. The optional script `paired-contrasts.R` reads the bootstrap aggregates or refits the models when given the prepared cohort and a bootstrap count.
 
+Running `paired-contrasts.R` without arguments reads the archived bootstrap covariance matrix. A refit requires both the prepared cohort and an explicit bootstrap count. The bootstrap U minus R standard error is 0.0704. The main analysis uses the paired joint sandwich standard error of 0.0261.
+
 The paired bootstrap resamples participants within their original group and fold. Every draw refits the training regressions and evaluates the resulting predictions in the opposite fold. To reproduce the common partition from its seed, retain the original row order. Trial rows follow the participant-summary order and registry rows follow in character-valued patient-key order. The bootstrap resamples the original trial treatment group, so its number of ECT-eligible treated participants can vary. The primary analytic ECT interval conditions on the eligible counts.
 
-The standalone command-line entry scripts also use analytic inference when no bootstrap count is supplied. Their `read_cohort()` helper accepts a prepared eight-column CSV or a six-month RDS with complete-record data frames `trial` and `external_primary`; older caches may use `S` for trial membership. These script-specific helpers are separate from the installed package's public API.
+The scripts `refit.R` and `refit_from_archives.R` use analytic inference when no bootstrap count is supplied. The former accepts a prepared eight-column CSV or a six-month RDS with complete-record data frames `trial` and `external_primary`. Older caches may use `S` for trial membership. The latter accepts the same trial and registry sources as `prepare_cgm_cohort()`.
 
 ## Clinical illustrations and attribution
 
@@ -145,13 +155,17 @@ The cohort-flow, observed-HbA1c, and covariate-balance illustrations use distrib
 system2("Rscript", c("replication/clinical/cgm-figures.R", "figures"))
 ```
 
-With authorized prepared study records, recompute the aggregate inputs using:
+With authorized prepared study records, write fresh summaries and the allocation sensitivity results to a separate directory.
 
 ```r
 system2("Rscript", c("replication/clinical/profile-summaries.R",
-                     "private/cohort.rds", "replication/clinical"))
+                     "cohort.csv", "results"))
+system2("Rscript", c("replication/clinical/allocation-sensitivity.R",
+                     "cohort.csv", "results"))
 ```
 
-The prepared eight-column CSV supplies borrowing, overlap, and within-person change summaries. The full study-cohort RDS also supplies intermediate trial measurements for the observed-outcomes panel. All clinical figures use Times New Roman. The borrowing-profile illustration and paired bootstrap comparisons provide additional analyses.
+A prepared eight-column CSV or RDS supplies the profile, overlap, balance, and within-person change summaries. To regenerate `cgm-outcomes.csv`, also include the numeric week-13 measurement `hba1c3` in the CSV or the RDS trial data frame, with `NA` for missing visits. The script recovers the endpoint as `hba1c0 + Y`. Without week-13 data it skips this file. The distributed visit summaries suffice to draw the figure. The cohort-flow figure uses the study counts recorded in the plotting script.
+
+In `allocation-weights.csv`, the `above_half` entries in the two internal-share rows count trial participants on shared support whose fitted share exceeds one half. The two allocation settings use the same folds.
 
 The source data were provided by the JDRF Continuous Glucose Monitoring Study Group and the T1D Exchange Clinic Network through the Jaeb Center for Health Research. The study groups and the Jaeb Center have not reviewed or approved the analyses, content, or conclusions, which are the author's responsibility.

@@ -49,13 +49,20 @@ probability <- do.call(rbind, lapply(seq_along(labels), function(j) {
 }))
 write.csv(probability, file.path(out, "cgm-overlap.csv"), row.names = FALSE)
 
-if (!grepl("\\.csv$", args[1L], ignore.case = TRUE)) {
-  cohort <- readRDS(args[1L])
-  trial_data <- cohort$trial
-  registry <- cohort$external_primary
-  rows <- list("Trial CGM" = subset(trial_data, A == 1),
-               "Internal controls" = subset(trial_data, A == 0),
-               "Registry controls" = registry)
+# The eight analysis fields identify the endpoint. Week 13 is an optional trial measurement.
+week13 <- if (grepl("\\.csv$", args[1L], ignore.case = TRUE)) {
+  read.csv(args[1L])[["hba1c3"]][trial]
+} else {
+  readRDS(args[1L])$trial[["hba1c3"]]
+}
+if (!is.null(week13)) {
+  if (!is.numeric(week13) || length(week13) != sum(trial))
+    stop("hba1c3 must give a numeric week-13 value or NA for each trial record.")
+  d$hba1c3 <- NA_real_
+  d$hba1c3[trial] <- week13
+  d$hba1c_followup <- d$hba1c0 + d$Y
+  rows <- list("Trial CGM" = d[active, ], "Internal controls" = d[internal, ],
+               "Registry controls" = d[external, ])
   visits <- lapply(names(rows), function(group) {
     dat <- rows[[group]]
     fields <- c("hba1c0", "hba1c3", "hba1c_followup", "Y")
@@ -63,12 +70,15 @@ if (!grepl("\\.csv$", args[1L], ignore.case = TRUE)) {
     use <- if (group == "Registry controls") c(1L, 3L, 4L) else seq_along(fields)
     do.call(rbind, lapply(use, function(j) {
       y <- na.omit(dat[[fields[j]]])
+      if (length(y) < 2L) stop("Visit intervals require two measurements per group and visit.")
       half <- qt(.975, length(y) - 1L) * sd(y) / sqrt(length(y))
       data.frame(group = group, visit = times[j], n = length(y), mean = mean(y),
                  lower = mean(y) - half, upper = mean(y) + half)
     }))
   })
   write.csv(do.call(rbind, visits), file.path(out, "cgm-outcomes.csv"), row.names = FALSE)
+} else {
+  message("Week-13 measurements are unavailable. Skipping cgm-outcomes.csv.")
 }
 
 groups <- list("Trial CGM" = d$Y[active], "Internal controls" = d$Y[internal],
