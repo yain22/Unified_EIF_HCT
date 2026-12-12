@@ -1,8 +1,4 @@
-# Simulations for randomized, externally controlled, and hybrid trials
-
-The [allocation experiments](#allocation-and-external-control-mean) compare all four estimators as randomization and external enrollment vary. Separate experiments examine [RCT covariate adjustment and HCT-U local robustness](#rct-covariate-adjustment-and-local-robustness-of-aipw-u) and [double robustness in ECT and HCT-R](#double-robustness-in-ect-and-hct-r).
-
-## Four-estimator comparison under a common control mean
+# Four-estimator simulation
 
 This experiment generates 500 independent datasets at each generated hybrid sample size `n_HCT = 500, 1000`. Each dataset is analyzed by RCT, ECT, HCT-R, and HCT-U using the installed package. All four population contrasts equal one outcome unit. The script generates fresh data and nuisance fits; it does not read precomputed results. Only aggregate tables are saved.
 
@@ -16,13 +12,13 @@ result <- simulate_four_settings(output = "four-settings-results")
 result$results
 ```
 
-The default experiment uses 500 repetitions at each generated hybrid sample size (500 and 1,000), with seed `20261206`. Running `Rscript replication/four-settings/simulation.R` from the project root writes the two CSV files beside the script. The code uses Mersenne-Twister with Inversion normal draws and Rejection sampling. Package version 0.2.4 reproduces the archived operating characteristics and group counts. All 1,000 datasets yielded estimates and intervals for all four settings.
+The default experiment uses 500 repetitions at each generated hybrid sample size (500 and 1,000), with seed `20261206`. Running `Rscript replication/four-settings/simulation.R` from the project root writes the two CSV files beside the script. The code uses Mersenne-Twister with Inversion normal draws and Rejection sampling. All 1,000 datasets yielded estimates and intervals for all four settings.
 
 ## Data and fitted nuisances
 
 For each participant, generate `x ~ Bernoulli(0.5)`, `R ~ Bernoulli(plogis(0.3 - 0.5*x))`, and `A = R * Bernoulli(0.5)`. Conditional outcomes are normal with mean `1 + x + A`. The standard deviation is 1 in the trial and `1.2 + 0.3*x` externally. Thus the control means agree conditional on `x`, although their variances differ. Records are iid; source and arm counts are random.
 
-A random balanced two-fold split is shared across all four methods in each repetition. At each covariate level, the other fold supplies the group means and sample variances, trial proportion, pooled control mean, and internal-to-external variance ratio. Only the allocation `e = 0.5` is supplied as known. For ECT, the source proportion is re-estimated among treated trial participants and external controls only. The code follows `demo("four_settings", package = "UnifiedEIFHCT")` directly, using the same package scorer functions and analytic influence-function standard errors. It does not use the clinical fixed-group sandwich or bootstrap.
+A random balanced two-fold split is shared across all four methods in each repetition. Each training fold supplies the conditional means and trial participation probabilities at each covariate level. HCT-R centers both groups' control outcomes at the fitted pooled mean for their covariate value. Its working ratio divides the internal group's average squared residual by the external group's average squared residual, using all training controls from each source. HCT-U centers controls at their own fitted source means and averages squared residuals separately within each source and covariate level. The allocation probability `e = 0.5` is known. For ECT, the source proportion is re-estimated among treated trial participants and external controls. The code follows `demo("four_settings", package = "UnifiedEIFHCT")` and computes analytic influence-function standard errors.
 
 ## Metrics and denominators
 
@@ -44,12 +40,12 @@ Write `n_1`, `n_{1,0}`, and `n_0` for the realized trial-treated, internal-contr
 | ---: | :--- | ---: | ---: | :--- | ---: | ---: |
 | 500 | RCT | -0.00818 | 0.12825 | 0.946 (473/500) | 0.01011 | 0.49530 |
 | 500 | ECT | -0.01119 | 0.13640 | 0.934 (467/500) | 0.01110 | 0.49837 |
-| 500 | HCT-R | -0.00886 | 0.11455 | 0.940 (470/500) | 0.01062 | 0.42830 |
-| 500 | HCT-U | -0.00951 | 0.11903 | 0.934 (467/500) | 0.01110 | 0.43492 |
+| 500 | HCT-R | -0.00869 | 0.11418 | 0.938 (469/500) | 0.01078 | 0.42811 |
+| 500 | HCT-U | -0.00959 | 0.11922 | 0.936 (468/500) | 0.01095 | 0.43525 |
 | 1000 | RCT | -0.00735 | 0.09186 | 0.952 (476/500) | 0.00956 | 0.34708 |
 | 1000 | ECT | -0.00919 | 0.09022 | 0.942 (471/500) | 0.01045 | 0.34620 |
-| 1000 | HCT-R | -0.00841 | 0.07958 | 0.940 (470/500) | 0.01062 | 0.29990 |
-| 1000 | HCT-U | -0.00831 | 0.08058 | 0.952 (476/500) | 0.00956 | 0.30205 |
+| 1000 | HCT-R | -0.00845 | 0.07952 | 0.942 (471/500) | 0.01045 | 0.30019 |
+| 1000 | HCT-U | -0.00831 | 0.08061 | 0.952 (476/500) | 0.00956 | 0.30210 |
 
 There were 500 successful fits and zero failures in every row (4,000 fits across 1,000 datasets). The coverage Monte Carlo SEs are about 0.01, so small differences between coverage estimates should not be overinterpreted.
 
@@ -107,9 +103,3 @@ Rscript Figure/local-robustness.R
 ~~~
 
 The simulation scripts write `rct-adjustment-results.csv` and `local-robustness-results.csv` beside the scripts. The figure uses the local robustness summary.
-
-## Double robustness in ECT and HCT-R
-
-The conditional control mean agrees across sources in this experiment. A binary baseline covariate predicts the outcome and differs in prevalence between trial participants and external controls. The four scenarios vary whether the control regression and participation model include this covariate. Each scenario compares outcome standardization, control weighting, and AIPW.
-
-Run `Rscript replication/four-settings/double-robustness.R` to regenerate the summary and simulated estimates, then `Rscript Figure/double-robustness.R` to draw the AIPW distributions for both designs. The dashed line marks the trial effect. The estimates stay near that line when either working model is correct and shift away when both omit the covariate.

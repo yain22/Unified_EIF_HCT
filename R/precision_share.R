@@ -25,7 +25,12 @@ share_probabilities <- function(p, e, v10, v0) {
           !is.finite(ve[both]) | ve[both] <= 0))
     stop("Both conditional control variances must be finite and positive on shared support.",
          call. = FALSE)
-  log_ratio <- stats::qlogis(p[both]) + log1p(-e[both]) + log(ve[both]) - log(vi[both])
+  # Identical variance ratios must give identical shares regardless of outcome units.
+  ratio <- vi[both] / ve[both]
+  log_r <- log(ratio)
+  extreme <- !is.finite(log_r) | ratio < .Machine$double.xmin
+  log_r[extreme] <- log(vi[both][extreme]) - log(ve[both][extreme])
+  log_ratio <- stats::qlogis(p[both]) + log1p(-e[both]) - log_r
   inside <- outside <- rep(NA_real_, n)
   inside[p == 1] <- 1
   outside[p == 1] <- 0

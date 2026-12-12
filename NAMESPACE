@@ -1,6 +1,7 @@
 export(aipw_rct)
 export(aipw_ect)
 export(aipw_hct)
+export(UR_test)
 export(aipw_r)
 export(aipw_u)
 export(precision_share)

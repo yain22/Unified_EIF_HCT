@@ -149,14 +149,10 @@ registry_cohort <- function(source) {
 }
 
 
-# Conditional variance fit on HC2 training residuals. Solve the log-link
+# Conditional variance fit on squared training residuals. Solve the log-link
 # quasi-Gamma score by damped Newton on its convex objective.
-fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x)), coefficients = FALSE) {
-  leverage <- rowSums(qr.Q(fit$qr)^2)
-  if (any(leverage >= 1 - 1e-10)) stop("Unit leverage in the control mean fit.")
-  response <- fit$residuals^2 / (1 - leverage)
-  response <- response[rows]
-  x <- x[rows, , drop = FALSE]
+fit_variance <- function(x, response) {
+  if (!any(response > 0)) stop("The training control variance must be positive.")
   center <- colMeans(x)
   spread <- apply(x, 2L, sd)
   center[1L] <- 0
@@ -185,13 +181,9 @@ fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x)), coefficients 
   fitted_ratio <- response * exp(-drop(z %*% beta))
   if (max(abs(crossprod(z, 1 - fitted_ratio))) / nrow(z) >= 1e-10)
     stop("Conditional variance fit did not converge.")
-  if (coefficients) {
-    raw <- beta / spread
-    raw[1L] <- raw[1L] - sum(center * raw)
-    return(raw)
-  }
-  z_new <- sweep(sweep(x_new, 2L, center), 2L, spread, "/")
-  exp(drop(z_new %*% beta))
+  raw <- beta / spread
+  raw[1L] <- raw[1L] - sum(center * raw)
+  raw
 }
 
 clinical_folds <- function(d, seed = 9302026L) {
@@ -245,18 +237,20 @@ clinical_training_fit <- function(d) {
   })
   beta <- vapply(means, stats::coef, numeric(ncol(x)))
   source <- function(i) source_probability(x[i, , drop = FALSE], d$R[i], coefficients = TRUE)
-  variance <- function(name, group) {
-    i <- rows[[name]]
-    fit_variance(x[i, , drop = FALSE], means[[name]], rows = group[i], coefficients = TRUE)
+  # Trial-only profiles use the internal control mean in both training and evaluation.
+  pooled_mean <- drop(x %*% beta[,"mP"])
+  pooled_mean[!g$shared] <- drop(x[!g$shared,,drop=FALSE] %*% beta[,"m10"])
+  pooled_squared <- (d$Y - pooled_mean)^2
+  constant_variance <- function(group) {
+    mse <- mean(pooled_squared[group])
+    if (!is.finite(mse) || mse <= 0) stop("The training control variance must be positive.")
+    c(log(mse), rep(0, ncol(x)-1L))
   }
   beta <- cbind(beta, p = source(g$shared), pE = source(g$ect),
-                v10 = variance("m10", g$internal), v0 = variance("m0", g$external),
-                vP10 = variance("mP", g$internal), vP0 = variance("mP", g$external))
-  leverage <- matrix(0, nrow(d), length(means), dimnames = list(NULL, names(means)))
-  for (name in names(means)) {
-    leverage[rows[[name]], name] <- rowSums(qr.Q(means[[name]]$qr)^2)
-  }
-  list(beta = beta, leverage = leverage)
+                v10 = fit_variance(x[g$internal,,drop=FALSE], means$m10$residuals^2),
+                v0 = fit_variance(x[g$external,,drop=FALSE], means$m0$residuals^2),
+                vP10 = constant_variance(g$internal), vP0 = constant_variance(g$external))
+  list(beta = beta)
 }
 
 clinical_predictions <- function(d, beta) {
@@ -301,7 +295,7 @@ clinical_numerators <- function(d, nu, e) {
   u$p <- nu$p_used
   u$e <- rep(e, n)
   r <- u
-  r$rho <- nu$vP10 / nu$vP0
+  r$r_R <- nu$vP10 / nu$vP0
   ext <- data.frame(p = nu$pE_used[g$ect], m0 = nu$m0[g$ect])
   arm <- aipw_rct(d[trial, , drop = FALSE], u[trial, , drop = FALSE])
   ect <- aipw_ect(d[g$ect, , drop = FALSE], ext)
@@ -325,12 +319,17 @@ clinical_estimates <- function(d, fold = clinical_folds(d), e = .5) {
   c(ANOVA = anova, ANCOVA = unname(ancova$coefficients["A"]), colSums(h) / denominator)
 }
 
+clinical_free_parameters <- function(beta) {
+  free <- matrix(TRUE, nrow(beta), ncol(beta), dimnames = dimnames(beta))
+  free[-1L,c("vP10","vP0")] <- FALSE
+  which(free)
+}
+
 training_equations <- function(d, fit) {
   x <- clinical_design(d)
   g <- clinical_groups(d)
   beta <- fit$beta
   predictor <- x %*% beta
-  h <- fit$leverage
   k <- ncol(x)
   index <- split(seq_along(beta), rep(seq_len(ncol(beta)), each = k))
   names(index) <- colnames(beta)
@@ -351,21 +350,32 @@ training_equations <- function(d, fit) {
     score[,j] <- x * (rows * (d$R - p))
     derivative[j,j] <- -crossprod(x, x * (rows * p * (1-p)))
   }
-  for (name in c("v10","v0","vP10","vP0")) {
-    mean_name <- switch(name, v10="m10", v0="m0", vP10="mP", vP0="mP")
-    rows <- switch(name, v10=g$internal, v0=g$external,
-                   vP10=g$internal & g$shared, vP0=g$external)
+  for (name in c("v10","v0")) {
+    mean_name <- if (name == "v10") "m10" else "m0"
+    rows <- if (name == "v10") g$internal else g$external
     j <- index[[name]]
     residual <- d$Y[rows] - predictor[rows,mean_name]
-    weight <- exp(-predictor[rows,name]) / (1 - h[rows,mean_name])
+    weight <- exp(-predictor[rows,name])
     scaled <- residual^2 * weight
     z <- x[rows,,drop=FALSE]
     score[rows,j] <- z * (scaled - 1)
     derivative[j,j] <- -crossprod(z, z * scaled)
-    # HC2 training leverages are held at their fitted values in the Jacobian.
     derivative[j,index[[mean_name]]] <- -2 * crossprod(z, z * (residual * weight))
   }
-  list(score=score, derivative=derivative)
+  for (name in c("vP10","vP0")) {
+    j <- index[[name]][1L]
+    rows <- if (name == "vP10") g$internal else g$external
+    weight <- exp(-beta[1L,name])
+    for (mean_name in c("mP","m10")) {
+      used <- rows & if (mean_name == "mP") g$shared else !g$shared
+      residual <- d$Y[used] - predictor[used,mean_name]
+      score[used,j] <- residual^2 * weight - 1
+      derivative[j,j] <- derivative[j,j] - sum(residual^2 * weight)
+      derivative[j,index[[mean_name]]] <- -2 * crossprod(residual * weight, x[used,,drop=FALSE])
+    }
+  }
+  keep <- clinical_free_parameters(beta)
+  list(score=score[,keep,drop=FALSE], derivative=derivative[keep,keep,drop=FALSE])
 }
 
 heldout_gradient <- function(d, beta, e) {
@@ -373,13 +383,14 @@ heldout_gradient <- function(d, beta, e) {
   total <- function(b) colSums(clinical_numerators(d, clinical_predictions(d,b), e))
   step <- .Machine$double.eps^(1/3) * pmax(1, abs(beta))
   gradient <- matrix(0,length(beta),4L)
-  for (j in seq_along(beta)) {
+  keep <- clinical_free_parameters(beta)
+  for (j in keep) {
     upper <- lower <- beta
     upper[j] <- upper[j] + step[j]
     lower[j] <- lower[j] - step[j]
     gradient[j,] <- (total(upper) - total(lower)) / (2 * step[j])
   }
-  gradient
+  gradient[keep,,drop=FALSE]
 }
 
 analytic_cgm <- function(d, fold = clinical_folds(d), e = .5, include_comparators = FALSE) {

@@ -1,5 +1,5 @@
 "design","estimator","estimate","analytic_se","lower","upper","variance_method"
 "RCT","AIPW",-0.227464102314198,0.053790744075839,-0.332892023404454,-0.122036181223942,"Cross-fitted joint sandwich: 2 fixed randomized arms"
 "ECT","AIPW",-0.337650902895762,0.0661937762319383,-0.467388320311064,-0.20791348548046,"Cross-fitted joint sandwich: 2 fixed eligible groups"
-"HCT","AIPW-R",-0.290393620921318,0.0524784345592576,-0.393249462622505,-0.187537779220131,"Cross-fitted joint sandwich: 3 fixed groups"
-"HCT","AIPW-U",-0.295627643604793,0.058414365229619,-0.410117695634615,-0.181137591574971,"Cross-fitted joint sandwich: 3 fixed groups"
+"HCT","AIPW-R",-0.26959439190592,0.0516016203626597,-0.370731709360641,-0.168457074451198,"Cross-fitted joint sandwich: 3 fixed groups"
+"HCT","AIPW-U",-0.295779980498983,0.0591357641351608,-0.411683948402153,-0.179876012595812,"Cross-fitted joint sandwich: 3 fixed groups"

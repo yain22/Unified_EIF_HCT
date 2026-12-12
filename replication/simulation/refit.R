@@ -1,12 +1,13 @@
 # Refit the original two enrollments, or run the four additional allocations.
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args) || length(args) > 3L)
-  stop("Usage: Rscript replication/simulation/refit.R repetitions [additional [workers]]")
+  stop("Usage: Rscript replication/simulation/refit.R repetitions [original|additional [workers]]")
 B <- as.integer(args[1L])
-additional <- length(args) >= 2L
+scenario_set <- if (length(args) >= 2L) args[2L] else "original"
+additional <- identical(scenario_set, "additional")
 workers <- if (length(args) == 3L) as.integer(args[3L]) else 1L
 stopifnot(!is.na(B), B >= 2L, B <= 5000L, is.finite(workers), workers >= 1L,
-          !additional || args[2L] == "additional")
+          scenario_set %in% c("original", "additional"))
 source("R/precision_share.R")
 source("R/fit_strata.R")
 source("R/estimators.R")
@@ -87,3 +88,17 @@ for (i in seq_len(nrow(grid))) {
 if (workers > 1L) parallel::stopCluster(cluster)
 if (additional && B == 1000L)
   write.csv(do.call(rbind, result), "replication/simulation/fixed-target-additional.csv", row.names = FALSE)
+if (!additional && B == 5000L) {
+  path <- "replication/simulation/fixed-target-aggregates.csv"
+  aggregates <- read.csv(path)
+  updated <- do.call(rbind, result)
+  rows <- which(aggregates$nuisance == "Estimated")
+  updated <- updated[match(aggregates$n_RCT[rows], updated$n_RCT), ]
+  stopifnot(length(rows) == nrow(grid), all(updated$repetitions == B),
+            all(aggregates$n_external[rows] == updated$n_external))
+  aggregates$mean_estimate[rows] <- updated$target + updated$bias
+  aggregates$empirical_variance[rows] <- updated$empirical_SD^2
+  aggregates$mean_interval_width[rows] <- 2 * qnorm(.975) * updated$mean_SE
+  aggregates$covered_target[rows] <- updated$covered_target
+  write.csv(aggregates, path, row.names = FALSE)
+}

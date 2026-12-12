@@ -50,11 +50,11 @@ function rCode(s) {
     'delta <- ' + s.delta.toFixed(2) + '  # internal minus external control mean',
     'v <- 0.75 * 7.5^2',
     'external_share <- external / (internal + external)',
-    'gap <- external_share * delta',
+    'shift <- external_share * delta',
     'se <- sqrt(v * (1/120 + 1/(internal + external)))',
-    'data.frame(design, enrolled = 120 + internal, external_share, gap, se,',
-    '           null_rejection = pnorm(gap/se - qnorm(0.975)),',
-    '           declare_benefit = pnorm((2 + gap)/se - qnorm(0.975)))'
+    'data.frame(design, enrolled = 120 + internal, external_share, shift, se,',
+    '           null_rejection = pnorm(shift/se - qnorm(0.975)),',
+    '           declare_benefit = pnorm((2 + shift)/se - qnorm(0.975)))'
   ].join('\n');
 }
 

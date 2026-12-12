@@ -89,17 +89,19 @@ aipw_ect <- function(data, nuisance = NULL, W = NULL, fold = NULL, strata = NULL
 
 aipw_hct <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
                      control_mean = c("unrestricted", "restricted"), strata = NULL, cross_fitting = TRUE,
-                     os = "empirical", ps = "empirical", variance_model = "empirical") {
+                     os = "empirical", ps = "empirical") {
   control_mean <- match.arg(control_mean)
-  if (control_mean == "restricted") return(aipw_r(data, nuisance, W, fold, e, strata, cross_fitting, os, ps, variance_model))
-  aipw_u(data, nuisance, W, fold, e, strata, cross_fitting, os, ps, variance_model)
+  if (control_mean == "restricted") return(aipw_r(data, nuisance, W, fold, e, strata, cross_fitting, os, ps))
+  aipw_u(data, nuisance, W, fold, e, strata, cross_fitting, os, ps)
 }
 
 # Restricted common-control-mean score, with a positive working variance ratio.
 aipw_r <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strata = NULL, cross_fitting = TRUE,
-                   os = "empirical", ps = "empirical", variance_model = "empirical") {
-  nuisance <- resolve_nuisance(data, nuisance, W, fold, e, "HCT-R", strata, cross_fitting, os, ps, variance_model)
-  check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "mP", "rho"))
+                   os = "empirical", ps = "empirical") {
+  nuisance <- resolve_nuisance(data, nuisance, W, fold, e, "HCT-R", strata, cross_fitting, os, ps)
+  if (is.data.frame(nuisance) && !"r_R" %in% names(nuisance) && "rho" %in% names(nuisance))
+    nuisance$r_R <- nuisance$rho
+  check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "mP", "r_R"))
   trial <- data$R == 1
   treated <- trial & data$A == 1
   internal <- trial & data$A == 0
@@ -111,7 +113,7 @@ aipw_r <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strat
   if (any(!is.finite(nuisance$m1[trial])) ||
       any(!is.finite(nuisance$mP[trial | shared])))
     stop("HCT-R requires finite treated and common control means on their support.", call. = FALSE)
-  shares <- share_probabilities(p, e, nuisance$rho, 1)
+  shares <- share_probabilities(p, e, nuisance$r_R, 1)
   terms <- matrix(0, nrow(data), 4L, dimnames = list(NULL, c(
     "standardization", "treated", "internal_control", "external_control")))
   terms[trial, 1L] <- nuisance$m1[trial] - nuisance$mP[trial]
@@ -124,8 +126,8 @@ aipw_r <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strat
 }
 
 aipw_u <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strata = NULL, cross_fitting = TRUE,
-                   os = "empirical", ps = "empirical", variance_model = "empirical") {
-  nuisance <- resolve_nuisance(data, nuisance, W, fold, e, "HCT-U", strata, cross_fitting, os, ps, variance_model)
+                   os = "empirical", ps = "empirical") {
+  nuisance <- resolve_nuisance(data, nuisance, W, fold, e, "HCT-U", strata, cross_fitting, os, ps)
   check_inputs(data, nuisance, c("R", "A", "Y"), c("p", "e", "m1", "m10", "m0", "v10", "v0"))
   trial <- data$R == 1
   treated <- trial & data$A == 1
@@ -154,8 +156,13 @@ aipw_u <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strat
     "standardization", "treated", "internal_control", "external_control",
     "source_probability", "internal_variance", "external_variance")))
   terms[trial, 1L] <- m1[trial] - m10[trial]
-  terms[shared_trial, 1L] <- terms[shared_trial, 1L] +
-    complement[shared_trial] * delta[shared_trial]
+  # Center at the more heavily weighted control mean to avoid cancellation.
+  from_internal <- shared_trial & lambda > .5
+  from_external <- shared_trial & lambda <= .5
+  terms[from_internal, 1L] <- terms[from_internal, 1L] +
+    complement[from_internal] * delta[from_internal]
+  terms[from_external, 1L] <- m1[from_external] - m0[from_external] -
+    lambda[from_external] * delta[from_external]
   terms[treated, 2L] <- (data$Y[treated] - m1[treated]) / e[treated]
   residual_internal <- data$Y[internal] - m10[internal]
   residual_external <- data$Y[external] - m0[external]
@@ -165,10 +172,13 @@ aipw_u <- function(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL, strat
   # Source and variance derivatives of the internal control share.
   terms[shared_trial, 5L] <- -derivative[shared_trial]
   terms[external, 5L] <- odds * derivative[external]
-  terms[shared_internal, 6L] <- derivative[shared_internal] / (1 - e[shared_internal]) *
-    ((data$Y[shared_internal] - m10[shared_internal])^2 / nuisance$v10[shared_internal] - 1)
-  terms[external, 7L] <- -odds * derivative[external] *
-    (residual_external^2 / nuisance$v0[external] - 1)
+  # A zero derivative removes the variance term even for very small variances.
+  active_i <- shared_internal & derivative != 0
+  active_e <- external & derivative != 0
+  terms[active_i, 6L] <- derivative[active_i] / (1 - e[active_i]) *
+    ((data$Y[active_i] - m10[active_i])^2 / nuisance$v10[active_i] - 1)
+  terms[active_e, 7L] <- -p[active_e] / (1 - p[active_e]) * derivative[active_e] *
+    ((data$Y[active_e] - m0[active_e])^2 / nuisance$v0[active_e] - 1)
 
   finish_score(terms, trial, lambda)
 }

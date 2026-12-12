@@ -64,12 +64,13 @@ arm and averages the held-out augmented contrasts over all trial records.
 ECT estimates participation by logistic regression in its eligible
 two-group sample and the outcome mean by linear regression in external controls.
 Both hybrid analyses fit participation on registry-eligible profiles. HCT-R
-fits a common linear control mean on shared support. HCT-U fits a separate
-linear mean in each of the three groups. Both fit two log-link quasi-Gamma
-regressions for the control variances using leverage-adjusted squared residuals
-in the training fold. HCT-R uses residuals from the pooled control mean and
-HCT-U uses residuals from each source's own mean. HCT-U evaluates the
-estimating equation with the original held-out residuals and their squares.
+fits a common linear control mean on shared support and uses the internal
+control mean at trial-only profiles. It divides the internal controls' mean
+squared training residual by the corresponding external control average,
+giving one variance ratio per fold. HCT-U fits a separate linear mean in each
+of the three groups. Within each control source, a log-link quasi-Gamma
+regression relates its squared training residuals to the five baseline
+covariates. The fitted variances give a ratio at each held-out profile.
 
 The ECT and both HCT fits bound the predicted trial participation probability
 to [0.01, 0.99] on shared support. At trial-only profiles the hybrid analyses

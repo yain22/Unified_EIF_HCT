@@ -37,7 +37,7 @@
     unrestricted: "The two control means and variances can differ. The final three terms account for changes in the precision share.",
     transportable: "The means are equal by restriction throughout this model. Both groups contribute to the common control mean and can have different variances.",
     rct: "Only trial records are sampled, with a two-thirds probability of treatment. The external mean and variance play no role.",
-    ect: "The external shift specifies an observed external mean for the example. The ECT has no concurrent control group from which to estimate a trial–external difference."
+    ect: "Here the external shift sets the observed external mean. The ECT identifies θ_E. The trial effect θ requires an assumption about the missing trial control mean."
   };
   const structural = {
     unrestricted: "All seven components belong to this model. Individual terms can be zero for this record or these settings.",
@@ -167,8 +167,8 @@
       pattern: by("pattern").value, overlap: by("overlap").value
     }, { x, group: by("group").value, z: Number(by("z").value) });
 
-    by("target-label").textContent = isTrial || common ? "Trial treatment effect" :
-      isEct ? "External comparison target" : "Hybrid borrowing target";
+    by("target-label").textContent = isTrial || common ? "Trial effect θ" :
+      isEct ? "ECT target θ_E" : "HCT-U target θ̃_λ";
     by("target").textContent = fmt(r.target);
     by("gap").textContent = fmt(r.gap);
     by("score").textContent = fmt(r.phi);
@@ -177,7 +177,7 @@
       isEct ? "100 treated and 150 external controls" : "100 treated, 50 internal controls, and 150 external controls";
     by("plan-detail").textContent = `For N = ${design.n} independent records (${counts} in expectation), ` +
       `the variance bound B/N is ${fmt(r.bound / design.n)} and its square root, the efficient standard error, is ${fmt(Math.sqrt(r.bound / design.n))}.`;
-    by("record-detail").textContent = `At X = ${x}, the trial source probability is ${fmt(r.p)} ` +
+    by("record-detail").textContent = `At X = ${x}, the trial participation probability is ${fmt(r.p)} ` +
       `and the internal control share is ${fmt(r.lambda)}. The selected outcome is ${fmt(r.y)} and its residual is ${fmt(r.residual)}.`;
     by("terms").replaceChildren(...termsFor(model, r.terms).map(([name, value]) => {
       const row = document.createElement("tr");

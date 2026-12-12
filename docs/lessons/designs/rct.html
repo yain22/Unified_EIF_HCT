@@ -9,9 +9,11 @@
 <header><nav aria-label="Trial design lessons"><a href="../../index.html">UnifiedEIFHCT</a><a href="rct.html" aria-current="page">RCT</a><a href="ect.html">ECT</a><a href="hct.html">HCT-R and HCT-U</a></nav></header>
 <main id="main"><h1>Estimating the trial effect in an RCT</h1>
 <p>A randomized controlled trial (RCT) randomly assigns participants to the test treatment or control treatment. The difference between the two group means estimates the trial average treatment effect θ under complete randomization. Baseline adjustment can improve precision when baseline covariates predict the outcome.</p>
+<p class="equation">θ = E<sub>R</sub>[<i>m</i><sub>1</sub>(<i>X</i>) − <i>m</i><sub>1,0</sub>(<i>X</i>)]</p>
+<p>The two conditional means refer to trial treatment and internal control, respectively. E<sub>R</sub> averages their difference over all randomized participants. Here <i>R</i> = 1 throughout, so the assignment probability is <i>e</i>(<i>x</i>) = Pr(<i>A</i> = 1 | <i>X</i> = <i>x</i>).</p>
 <h2>From group means to regression weights</h2>
 <p>In a two-group analysis of variance (ANOVA), the treatment coefficient is the difference in sample means. An analysis of covariance (ANCOVA) adds the baseline covariate <i>X</i> with a common slope. Its treatment coefficient subtracts the fitted slope times the difference in mean <i>X</i> between the randomized groups from the unadjusted difference.</p>
-<p>Switch between the two fits using the four randomized records. Change P01’s baseline covariate to 0.40 to give the two groups the same mean <i>X</i>. Compare the estimates before and after this change.</p>
+<p>The example uses the first baseline covariate and <i>n</i><sub>RCT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub> = 2 + 2 randomized records. Change P01’s baseline covariate to 0.40 to give the two groups the same mean <i>X</i>. Compare the estimates before and after this change.</p>
 <form id="settings"><label for="adjustment">Regression<select id="adjustment"><option value="anova">ANOVA · Y on A</option><option value="ancova">ANCOVA · Y on A and X</option></select></label>
 <label for="first-x"><span>P01 baseline <i>X</i> <output id="x-value" for="first-x">0.20</output></span><input id="first-x" type="range" min="0" max="1" step=".05" value=".20"></label><button type="button" id="reset-example">Reset example</button></form>
 <noscript><p>The R example below reproduces the calculations with the same inputs.</p></noscript>

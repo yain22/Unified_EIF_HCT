@@ -26,14 +26,10 @@ read_cohort <- function(path) {
   d
 }
 
-# Conditional variance fit on HC2 training residuals. Solve the log-link
+# Conditional variance fit on squared training residuals. Solve the log-link
 # quasi-Gamma score by damped Newton on its convex objective.
-fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x)), coefficients = FALSE) {
-  leverage <- rowSums(qr.Q(fit$qr)^2)
-  if (any(leverage >= 1 - 1e-10)) stop("Unit leverage in the control mean fit.")
-  response <- fit$residuals^2 / (1 - leverage)
-  response <- response[rows]
-  x <- x[rows, , drop = FALSE]
+fit_variance <- function(x, response) {
+  if (!any(response > 0)) stop("The training control variance must be positive.")
   center <- colMeans(x)
   spread <- apply(x, 2L, sd)
   center[1L] <- 0
@@ -62,13 +58,9 @@ fit_variance <- function(x, fit, x_new, rows = rep(TRUE, nrow(x)), coefficients 
   fitted_ratio <- response * exp(-drop(z %*% beta))
   if (max(abs(crossprod(z, 1 - fitted_ratio))) / nrow(z) >= 1e-10)
     stop("Conditional variance fit did not converge.")
-  if (coefficients) {
-    raw <- beta / spread
-    raw[1L] <- raw[1L] - sum(center * raw)
-    return(raw)
-  }
-  z_new <- sweep(sweep(x_new, 2L, center), 2L, spread, "/")
-  exp(drop(z_new %*% beta))
+  raw <- beta / spread
+  raw[1L] <- raw[1L] - sum(center * raw)
+  raw
 }
 
 clinical_folds <- function(d, seed = 9302026L) {
@@ -122,18 +114,20 @@ clinical_training_fit <- function(d) {
   })
   beta <- vapply(means, stats::coef, numeric(ncol(x)))
   source <- function(i) source_probability(x[i, , drop = FALSE], d$R[i], coefficients = TRUE)
-  variance <- function(name, group) {
-    i <- rows[[name]]
-    fit_variance(x[i, , drop = FALSE], means[[name]], rows = group[i], coefficients = TRUE)
+  # Trial-only profiles use the internal control mean in both training and evaluation.
+  pooled_mean <- drop(x %*% beta[,"mP"])
+  pooled_mean[!g$shared] <- drop(x[!g$shared,,drop=FALSE] %*% beta[,"m10"])
+  pooled_squared <- (d$Y - pooled_mean)^2
+  constant_variance <- function(group) {
+    mse <- mean(pooled_squared[group])
+    if (!is.finite(mse) || mse <= 0) stop("The training control variance must be positive.")
+    c(log(mse), rep(0, ncol(x)-1L))
   }
   beta <- cbind(beta, p = source(g$shared), pE = source(g$ect),
-                v10 = variance("m10", g$internal), v0 = variance("m0", g$external),
-                vP10 = variance("mP", g$internal), vP0 = variance("mP", g$external))
-  leverage <- matrix(0, nrow(d), length(means), dimnames = list(NULL, names(means)))
-  for (name in names(means)) {
-    leverage[rows[[name]], name] <- rowSums(qr.Q(means[[name]]$qr)^2)
-  }
-  list(beta = beta, leverage = leverage)
+                v10 = fit_variance(x[g$internal,,drop=FALSE], means$m10$residuals^2),
+                v0 = fit_variance(x[g$external,,drop=FALSE], means$m0$residuals^2),
+                vP10 = constant_variance(g$internal), vP0 = constant_variance(g$external))
+  list(beta = beta)
 }
 
 clinical_predictions <- function(d, beta) {
@@ -178,7 +172,7 @@ clinical_numerators <- function(d, nu, e) {
   u$p <- nu$p_used
   u$e <- rep(e, n)
   r <- u
-  r$rho <- nu$vP10 / nu$vP0
+  r$r_R <- nu$vP10 / nu$vP0
   ext <- data.frame(p = nu$pE_used[g$ect], m0 = nu$m0[g$ect])
   arm <- aipw_rct(d[trial, , drop = FALSE], u[trial, , drop = FALSE])
   ect <- aipw_ect(d[g$ect, , drop = FALSE], ext)

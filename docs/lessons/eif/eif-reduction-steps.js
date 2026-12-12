@@ -75,7 +75,7 @@
       ])
     },
     last("transport", "EIF in HCT-R",
-      "The target is the trial effect throughout this restricted model. Its causal gap is identically zero. At an equal-mean law the unrestricted borrowing EIF takes this same value, although the unrestricted gap can change along paths that move the two means apart.",
+      "The hybrid target equals the trial effect throughout HCT-R. At a common-mean law, the HCT-U influence function for the hybrid target also takes this value. In HCT-U, perturbing the external control mean alone can change the hybrid target while the trial effect stays fixed.",
       [keep, keep, emph])
   ];
 
@@ -104,7 +104,7 @@
       ])
     },
     last("rct", "EIF in the RCT",
-      "All expectations and variances now use the trial-only law. The external cohort does not enter the target or its variance, and the causal gap is zero by design.",
+      "All expectations and variances now use the trial-only law. The two randomized arms identify the trial effect under consistency, randomization and positivity.",
       [keep, emph, emph])
   ];
 
@@ -135,7 +135,7 @@
       ])
     },
     last("ect", "EIF in the ECT",
-      "With external support throughout the trial covariate distribution, the two-source data identify this standardized external contrast. The trial effect and its causal gap still require information about the trial control outcome. When forming an ECT by deleting internal controls, covariate-dependent randomization can change the retained trial population.",
+      "With external support throughout the trial covariate distribution, the two-source data identify this standardized external contrast. Under consistency and mean transportability of the control outcome, this contrast equals the trial effect for the retained participants. When forming an ECT by deleting internal controls, covariate-dependent randomization can change the retained trial population.",
       [emph, emph, emph])
   ];
 

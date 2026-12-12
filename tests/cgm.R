@@ -62,7 +62,7 @@ stopifnot(identical(result$estimator,c("AIPW","AIPW","AIPW-R","AIPW-U")),
           all(is.finite(as.matrix(result[c("estimate","analytic_se","lower","upper")]))),
           all(result$analytic_se>0))
 
-# Independently reconstruct the held-out HCT-R score and training variances.
+# Independently reconstruct both held-out HCT scores and their training variances.
 set.seed(9302026L)
 fold <- integer(n)
 for (ids in list(which(cohort$A == 1), which(cohort$R == 1 & cohort$A == 0),
@@ -71,27 +71,32 @@ for (ids in list(which(cohort$A == 1), which(cohort$R == 1 & cohort$A == 0),
 }
 x <- model.matrix(~ hba1c0 + age + duration + male + pump, cohort)
 active <- cohort$A == 1
-nu <- data.frame(p=numeric(n), e=.5, m1=numeric(n), mP=numeric(n), rho=numeric(n))
+nu <- data.frame(p=numeric(n), e=.5, m1=numeric(n), mP=numeric(n), r_R=numeric(n),
+                 m10=numeric(n), m0=numeric(n), v10=numeric(n), v0=numeric(n))
 for (k in 1:2) {
   test <- fold == k
   train <- !test
   controls <- train & !active
   mP <- lm.fit(x[controls, ],cohort$Y[controls])
-  squared <- mP$residuals^2 / (1 - rowSums(qr.Q(mP$qr)^2))
+  squared <- mP$residuals^2
   internal <- cohort$R[controls] == 1
-  variance <- function(rows) {
-    fit <- glm.fit(x[controls, ][rows, ],squared[rows],family=Gamma(link="log"),
-                   control=glm.control(epsilon=1e-12))
-    exp(drop(x[test, ] %*% coef(fit)))
+  nu$r_R[test] <- mean(squared[internal]) / mean(squared[!internal])
+  for (source in c("10","0")) {
+    group <- controls & cohort$R == as.integer(source == "10")
+    mean_fit <- lm.fit(x[group,], cohort$Y[group])
+    variance_fit <- glm.fit(x[group,], mean_fit$residuals^2, family=Gamma(link="log"),
+                            control=glm.control(epsilon=1e-14, maxit=100L))
+    nu[[paste0("m",source)]][test] <- drop(x[test,] %*% coef(mean_fit))
+    nu[[paste0("v",source)]][test] <- exp(drop(x[test,] %*% coef(variance_fit)))
   }
   pr <- glm.fit(x[train, ],cohort$R[train],family=binomial())
   nu$p[test] <- pmin(.99,pmax(.01,plogis(drop(x[test, ] %*% coef(pr)))))
   nu$m1[test] <- drop(x[test, ] %*% coef(lm.fit(x[train & active, ],cohort$Y[train & active])))
   nu$mP[test] <- drop(x[test, ] %*% coef(mP))
-  nu$rho[test] <- variance(internal)/variance(!internal)
 }
-stopifnot(diff(range(nu$rho)) > .01,
-          abs(aipw_hct(cohort,nu,control_mean="restricted")$estimate - result$estimate[3]) < 1e-7)
+stopifnot(length(unique(nu$r_R)) == 2L,
+          abs(aipw_hct(cohort,nu,control_mean="restricted")$estimate - result$estimate[3]) < 1e-7,
+          abs(aipw_hct(cohort,nu,control_mean="unrestricted")$estimate - result$estimate[4]) < 1e-7)
 # Independently check the held-out randomized contrast and its fixed-count sandwich.
 trial <- cohort$R==1
 y <- cohort$Y

@@ -7,8 +7,8 @@
   const titles = {
     unrestricted: 'AIPW-U in HCT-U',
     transportable: 'AIPW-R in HCT-R',
-    ect: 'AIPW in the ECT',
-    rct: 'ANOVA and ANCOVA in the RCT'
+    ect: 'ECT AIPW',
+    rct: 'RCT AIPW and regression comparisons'
   };
   const format = value => (Math.abs(value) < .00005 ? 0 : value).toFixed(4).replace('-', '−');
   let participant = 'P01';

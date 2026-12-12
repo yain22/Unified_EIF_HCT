@@ -4,14 +4,13 @@ The installed package reproduces the four EIF-based AIPW estimates of six-month 
 
 ## Install directly from R
 
-From the root of the full repository, install version 0.2.6 and load the package.
+From the project root, install and load the package. If you extracted the clinical bundle, run the following code from its root.
 
 ```r
-install.packages(".", repos = NULL, type = "source")
+install.packages(if (file.exists("DESCRIPTION")) "." else "UnifiedEIFHCT_0.2.9.tar.gz",
+                 repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
-
-If you downloaded the clinical code separately, install the versioned R source package first. In R, run `install.packages(file.choose(), repos = NULL, type = "source")` and select `UnifiedEIFHCT_0.2.6.tar.gz`. Run the commands below from the folder containing `replication/`.
 
 ## Prepare the study data and fit the estimators
 
@@ -70,9 +69,9 @@ RCT AIPW fits separate outcome regressions in the two randomized arms using base
 
 ECT estimates its own source probabilities from eligible treated participants and external controls and standardizes to the 228 eligible treated profiles. ECT and both hybrid analyses bound predicted source probabilities to [0.01, 0.99] on shared support. Trial-only hybrid profiles retain source probability one.
 
-AIPW-R fits one mean regression to the eligible internal and external controls in the training fold. Within each control source, a log-link quasi-Gamma regression relates squared residuals to the five baseline covariates. The residuals use the common fitted mean and the HC2 leverages from that pooled fit. In the evaluation fold, the ratio of predicted control variances determines the weights together with the allocation and source probabilities.
+AIPW-R fits a common control mean on shared support and uses the internal control mean at trial-only profiles. For each training fold, it averages squared outcome residuals separately among internal and external controls and divides the internal average by the external average. The resulting single ratio, together with the allocation and source probabilities, determines the weights in the evaluation fold.
 
-AIPW-U fits separate linear outcome regressions in the three groups using the same five covariates. The source logistic regression for each hybrid analysis uses the eligible trial and registry records in the training fold. Each control variance uses a log-link quasi-Gamma regression of leverage-adjusted squared training residuals. Raw held-out residuals enter the target equation. The two trial profiles with HbA1c of at least 10% have internal share one.
+AIPW-U fits separate linear outcome regressions in the three groups using the same five covariates. The source logistic regression for each hybrid analysis uses the eligible trial and registry records in the training fold. Within each control source, a log-link quasi-Gamma regression relates its squared training residuals to the five baseline covariates. The resulting conditional variances determine the variance ratio at each evaluation profile. The two trial profiles with HbA1c of at least 10% have internal share one.
 
 The analytic standard errors describe the fitted procedures under their stated regularity and sampling assumptions. They do not remove model bias or establish control-mean transportability.
 
@@ -105,6 +104,20 @@ Both publications adjusted their HbA1c ANCOVA models for baseline HbA1c and clin
 
 [cgm-independent-trials.csv](cgm-independent-trials.csv) gives the published CGM-minus-control difference in HbA1c percentage points, 95% confidence interval, follow-up time, endpoint, and source DOI for DIAMOND, GOLD, and CITY. DIAMOND and CITY compared change from baseline. GOLD compared HbA1c at the end of each crossover period.
 
+## Paired difference between the hybrid estimates
+
+The [paired hybrid contrast](cgm-hybrid-contrast.csv) reports HCT-U minus HCT-R in HbA1c percentage points. Both fits use the same 715 participants, the same folds, and the same 442 trial participants for standardization. The standard error uses the difference between each participant's two sandwich contributions, centered within each group and fold. The interval and two-sided Wald test use that paired standard error.
+
+To recompute the two rows from the replication root with the package installed, run the following R code. The first row uses the protocol allocation of 0.5. The sensitivity row uses the observed treated fraction of 229/442 among complete trial records. For both rows, inference conditions on the group and fold counts.
+
+```r
+source("replication/clinical/analytic-se.R")
+cohort <- read_cohort(file.choose())
+for (e in c(.5, mean(cohort$A[cohort$R == 1]))) {
+  print(analytic_cgm(cohort, e = e, hybrid_contrast = TRUE), row.names = FALSE)
+}
+```
+
 ## Optional bootstrap and paired comparisons
 
 The following optional scripts require a full repository checkout or the extracted clinical-code ZIP. Run them from the directory containing `replication/`. Bootstrap calculations are retained only when explicitly requested. An explicit `B = 0L` gives point estimates; an integer `B >= 2` requests that many resamples. The original API and covariance option remain available:
@@ -118,17 +131,13 @@ covariance <- attr(boot, "bootstrap_covariance")
 
 The bootstrap outputs include all four AIPW methods and both supplementary regression comparisons. A final command-line argument of `0` selects point estimates and `2000` requests 2,000 bootstrap draws. Omitting `B` in `refit_cgm(cohort)` gives the primary estimates and analytic intervals.
 
-The files `cgm-estimates.csv` and `cgm-bootstrap-covariance.csv` contain six estimates and their bootstrap summaries. Each resample refits the two conditional variance functions for AIPW-R. The manuscript intervals use the analytic standard errors. The optional script `paired-contrasts.R` reads the bootstrap aggregates or refits the models when given the prepared cohort and a bootstrap count.
+The files `cgm-estimates.csv` and `cgm-bootstrap-covariance.csv` contain six estimates and their bootstrap summaries. Each resample recomputes the training-fold variance ratio for AIPW-R and refits the two conditional variance regressions for AIPW-U. The manuscript intervals use the analytic standard errors. The optional script `paired-contrasts.R` reads the bootstrap aggregates or refits the models when given the prepared cohort and a bootstrap count.
 
 The paired bootstrap resamples participants within their original group and fold. Every draw refits the training regressions and evaluates the resulting predictions in the opposite fold. To reproduce the common partition from its seed, retain the original row order. Trial rows follow the participant-summary order and registry rows follow in character-valued patient-key order. The bootstrap resamples the original trial treatment group, so its number of ECT-eligible treated participants can vary. The primary analytic ECT interval conditions on the eligible counts.
 
 The standalone command-line entry scripts also use analytic inference when no bootstrap count is supplied. Their `read_cohort()` helper accepts a prepared eight-column CSV or a six-month RDS with complete-record data frames `trial` and `external_primary`; older caches may use `S` for trial membership. These script-specific helpers are separate from the installed package's public API.
 
 ## Clinical illustrations and attribution
-
-Run `Rscript Figure/Figure3.R` to draw the five study estimates with their analytic intervals alongside the published randomized comparisons. It reads only the distributed aggregate tables.
-
-To check sensitivity to the trial allocation, run `Rscript replication/clinical/allocation-sensitivity.R six-month-cohort.rds results` from the repository root with an authorized prepared cohort. The script uses the same folds at the protocol allocation of one half and at the observed treated fraction. Its two output tables report estimates, standard errors, and control weights.
 
 The cohort-flow, observed-HbA1c, and covariate-balance illustrations use distributed aggregate summaries. This R command writes their vector PDFs, together with the retained additional borrowing-profile illustration, into `figures/`:
 
@@ -143,6 +152,6 @@ system2("Rscript", c("replication/clinical/profile-summaries.R",
                      "private/cohort.rds", "replication/clinical"))
 ```
 
-The prepared eight-column CSV supplies borrowing, overlap, and within-person change summaries. The full study-cohort RDS also supplies intermediate trial measurements for the observed-outcomes panel. All clinical figures use Times New Roman. The borrowing-profile illustration and paired-comparison outputs are retained additional analyses, not part of the current main-article display.
+The prepared eight-column CSV supplies borrowing, overlap, and within-person change summaries. The full study-cohort RDS also supplies intermediate trial measurements for the observed-outcomes panel. All clinical figures use Times New Roman. The borrowing-profile illustration and paired bootstrap comparisons provide additional analyses.
 
 The source data were provided by the JDRF Continuous Glucose Monitoring Study Group and the T1D Exchange Clinic Network through the Jaeb Center for Health Research. The study groups and the Jaeb Center have not reviewed or approved the analyses, content, or conclusions, which are the author's responsibility.

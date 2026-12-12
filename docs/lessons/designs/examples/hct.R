@@ -14,6 +14,7 @@ hct_example <- function(external_shift = 0, external_variance = 1.5) {
   p <- 0.55 + 0.15 * dat$X
   v10 <- 1
   v0 <- external_variance
+  # The supplied ratio is constant across profiles for both fits.
   r <- v10 / v0
   d <- p * (1 - e) + (1 - p) * r
   lambda <- p * (1 - e) / d
@@ -31,25 +32,25 @@ hct_example <- function(external_shift = 0, external_variance = 1.5) {
   m0 <- 6.5 + 1.5 * dat$X
   m_tilde <- lambda * m10 + (1 - lambda) * m0
   c_term <- (m10 - m0) * lambda * (1 - lambda)
-  odds <- p / (1 - p)
+  q <- p / (1 - p)
   unrestricted <- cbind(
     standardization = dat$R * (m1 - m_tilde), treated = treated,
     internal = -ic * lambda / (1 - e) * (dat$Y - m10),
-    external = -ec * odds * (1 - lambda) * (dat$Y - m0),
+    external = -ec * q * (1 - lambda) * (dat$Y - m0),
     source = -c_term * (dat$R - p) / (1 - p),
     internal_variance = c_term * ic / (1 - e) * ((dat$Y - m10)^2 / v10 - 1),
-    external_variance = -c_term * ec * odds * ((dat$Y - m0)^2 / v0 - 1)
+    external_variance = -c_term * ec * q * ((dat$Y - m0)^2 / v0 - 1)
   )
   dat$lambda <- lambda
   dat$common_mean <- mP
   dat$hybrid_mean <- m_tilde
   dat$restricted <- rowSums(restricted)
   dat$unrestricted <- rowSums(unrestricted)
-  n_trial <- sum(dat$R)
-  estimates <- c(AIPW_R = sum(restricted), AIPW_U = sum(unrestricted)) / n_trial
+  n_RCT <- sum(dat$R)
+  estimates <- c(AIPW_R = sum(restricted), AIPW_U = sum(unrestricted)) / n_RCT
   list(records = dat, estimates = estimates,
-       restricted_terms = colSums(restricted) / n_trial,
-       unrestricted_terms = colSums(unrestricted) / n_trial)
+       restricted_terms = colSums(restricted) / n_RCT,
+       unrestricted_terms = colSums(unrestricted) / n_RCT)
 }
 
 if (sys.nframe() == 0L) {

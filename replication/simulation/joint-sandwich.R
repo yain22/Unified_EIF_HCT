@@ -4,12 +4,12 @@ fixed_se <- function(influence, group) {
   sqrt(sum(vapply(groups, function(u) length(u) * var(u), numeric(1)))) / length(influence)
 }
 
-# Log-link quasi-Gamma fit to HC2-adjusted squared residuals.
+# Log-link quasi-Gamma fit to squared residuals.
 fit_logvariance <- function(v, response) {
-  center <- c(0, mean(v[, 2]))
-  scale <- c(1, sd(v[, 2]))
+  center <- c(0, colMeans(v[, -1, drop = FALSE]))
+  scale <- c(1, apply(v[, -1, drop = FALSE], 2, sd))
   design <- sweep(sweep(v, 2, center, "-"), 2, scale, "/")
-  beta <- c(log(mean(response)), 0)
+  beta <- c(log(mean(response)), rep(0, ncol(v) - 1L))
   state <- function(b) {
     eta <- drop(design %*% b)
     ratio <- response * exp(-eta)
@@ -33,7 +33,7 @@ fit_logvariance <- function(v, response) {
   }
   stopifnot(max(abs(state(beta)$gradient)) < nrow(v) * 1e-10)
   beta <- beta / scale
-  beta[1] <- beta[1] - center[2] * beta[2]
+  beta[1] <- beta[1] - sum(center[-1] * beta[-1])
   beta
 }
 
@@ -41,7 +41,7 @@ fit_hybrid_sandwich <- function(data, group) {
   x <- as.matrix(data[paste0("X", 1:10)])
   g <- cbind(1, x)
   z <- cbind(g, x^2)
-  v <- g[, 1:2, drop = FALSE]
+  v <- g
   y <- data$Y
   R <- data$R
   T <- data$R * data$A
@@ -55,15 +55,12 @@ fit_hybrid_sandwich <- function(data, group) {
   # Outcome, source, and control variance regressions.
   groups <- list(bT = T, bC = C, bE = E)
   means <- list()
-  leverage <- numeric(N)
   for (name in names(groups)) {
     rows <- groups[[name]] == 1
     fit <- lm.fit(z[rows, , drop = FALSE], y[rows])
     stopifnot(fit$rank == ncol(z))
     means[[name]] <- drop(z %*% fit$coefficients)
-    leverage[rows] <- rowSums(qr.Q(fit$qr)^2)
   }
-  stopifnot(all(leverage < 1 - 1e-10))
   source <- glm.fit(g, R, family = binomial(), control = glm.control(epsilon = 1e-10, maxit = 100))
   stopifnot(source$converged, !source$boundary, source$rank == ncol(g))
   eta <- drop(g %*% source$coefficients)
@@ -73,7 +70,7 @@ fit_hybrid_sandwich <- function(data, group) {
   rC <- y - means$bC
   rE <- y - means$bE
   variance <- function(rows, residual) {
-    beta <- fit_logvariance(v[rows, , drop = FALSE], residual[rows]^2 / (1 - leverage[rows]))
+    beta <- fit_logvariance(v[rows, , drop = FALSE], residual[rows]^2)
     exp(drop(v %*% beta))
   }
   vC <- variance(C == 1, rC)
@@ -90,16 +87,16 @@ fit_hybrid_sandwich <- function(data, group) {
   RC <- rC^2 / vC
   RE <- rE^2 / vE
   equations <- cbind(z * (T * rT), z * (C * rC), z * (E * rE), g * (R - p),
-                     v * (C * (RC / (1 - leverage) - 1)),
-                     v * (E * (RE / (1 - leverage) - 1)))
+                     v * (C * (RC - 1)),
+                     v * (E * (RE - 1)))
   weights <- list(bT = T, bC = C, bE = E, eta = p * (1 - p),
-                  gC = C * RC / (1 - leverage), gE = E * RE / (1 - leverage))
+                  gC = C * RC, gE = E * RE)
   for (name in names(basis)) {
     j <- index[[name]]
     jacobian[j, j] <- -crossprod(basis[[name]], basis[[name]] * weights[[name]]) / N
   }
-  jacobian[index$gC, index$bC] <- -2 * crossprod(v, z * (C * rC / ((1 - leverage) * vC))) / N
-  jacobian[index$gE, index$bE] <- -2 * crossprod(v, z * (E * rE / ((1 - leverage) * vE))) / N
+  jacobian[index$gC, index$bC] <- -2 * crossprod(v, z * (C * rC / vC)) / N
+  jacobian[index$gE, index$bE] <- -2 * crossprod(v, z * (E * rE / vE)) / N
 
   # Differentiate the AIPW-U numerator with respect to each nuisance block.
   L <- fit$lambda

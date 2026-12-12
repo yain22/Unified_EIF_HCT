@@ -4,12 +4,17 @@
 if (!exists("clinical_crossfit", mode = "function"))
   source("replication/clinical/refit.R")
 
+clinical_free_parameters <- function(beta) {
+  free <- matrix(TRUE, nrow(beta), ncol(beta), dimnames = dimnames(beta))
+  free[-1L,c("vP10","vP0")] <- FALSE
+  which(free)
+}
+
 training_equations <- function(d, fit) {
   x <- clinical_design(d)
   g <- clinical_groups(d)
   beta <- fit$beta
   predictor <- x %*% beta
-  h <- fit$leverage
   k <- ncol(x)
   index <- split(seq_along(beta), rep(seq_len(ncol(beta)), each = k))
   names(index) <- colnames(beta)
@@ -30,21 +35,32 @@ training_equations <- function(d, fit) {
     score[,j] <- x * (rows * (d$R - p))
     derivative[j,j] <- -crossprod(x, x * (rows * p * (1-p)))
   }
-  for (name in c("v10","v0","vP10","vP0")) {
-    mean_name <- switch(name, v10="m10", v0="m0", vP10="mP", vP0="mP")
-    rows <- switch(name, v10=g$internal, v0=g$external,
-                   vP10=g$internal & g$shared, vP0=g$external)
+  for (name in c("v10","v0")) {
+    mean_name <- if (name == "v10") "m10" else "m0"
+    rows <- if (name == "v10") g$internal else g$external
     j <- index[[name]]
     residual <- d$Y[rows] - predictor[rows,mean_name]
-    weight <- exp(-predictor[rows,name]) / (1 - h[rows,mean_name])
+    weight <- exp(-predictor[rows,name])
     scaled <- residual^2 * weight
     z <- x[rows,,drop=FALSE]
     score[rows,j] <- z * (scaled - 1)
     derivative[j,j] <- -crossprod(z, z * scaled)
-    # HC2 training leverages are held at their fitted values in the Jacobian.
     derivative[j,index[[mean_name]]] <- -2 * crossprod(z, z * (residual * weight))
   }
-  list(score=score, derivative=derivative)
+  for (name in c("vP10","vP0")) {
+    j <- index[[name]][1L]
+    rows <- if (name == "vP10") g$internal else g$external
+    weight <- exp(-beta[1L,name])
+    for (mean_name in c("mP","m10")) {
+      used <- rows & if (mean_name == "mP") g$shared else !g$shared
+      residual <- d$Y[used] - predictor[used,mean_name]
+      score[used,j] <- residual^2 * weight - 1
+      derivative[j,j] <- derivative[j,j] - sum(residual^2 * weight)
+      derivative[j,index[[mean_name]]] <- -2 * crossprod(residual * weight, x[used,,drop=FALSE])
+    }
+  }
+  keep <- clinical_free_parameters(beta)
+  list(score=score[,keep,drop=FALSE], derivative=derivative[keep,keep,drop=FALSE])
 }
 
 heldout_gradient <- function(d, beta, e) {
@@ -52,16 +68,18 @@ heldout_gradient <- function(d, beta, e) {
   total <- function(b) colSums(clinical_numerators(d, clinical_predictions(d,b), e))
   step <- .Machine$double.eps^(1/3) * pmax(1, abs(beta))
   gradient <- matrix(0,length(beta),4L)
-  for (j in seq_along(beta)) {
+  keep <- clinical_free_parameters(beta)
+  for (j in keep) {
     upper <- lower <- beta
     upper[j] <- upper[j] + step[j]
     lower[j] <- lower[j] - step[j]
     gradient[j,] <- (total(upper) - total(lower)) / (2 * step[j])
   }
-  gradient
+  gradient[keep,,drop=FALSE]
 }
 
-analytic_cgm <- function(d, fold = clinical_folds(d), e = .5, include_comparators = FALSE) {
+analytic_cgm <- function(d, fold = clinical_folds(d), e = .5, include_comparators = FALSE,
+                         hybrid_contrast = FALSE) {
   fitted <- clinical_crossfit(d, fold)
   numerator <- clinical_numerators(d, fitted$nuisance, e)
   g <- clinical_groups(d)
@@ -81,6 +99,32 @@ analytic_cgm <- function(d, fold = clinical_folds(d), e = .5, include_comparator
     gradient <- heldout_gradient(d[test,,drop=FALSE], fitted$fits[[k]]$beta, e)
     correction <- solve(t(training$derivative), gradient)
     adjusted[!test,] <- adjusted[!test,,drop=FALSE] - training$score %*% correction
+  }
+
+  if (hybrid_contrast) {
+    # Both hybrid fits use the same participants and standardization count.
+    # Within each group and fold, retain the covariance of the two scores.
+    pairs <- adjusted[,c("AIPW-R","AIPW-U"),drop=FALSE] / sum(trial)
+    strata <- split(seq_len(nrow(d)), cell)
+    if (any(lengths(strata) < 2L)) stop("Each group needs two participants per fold.")
+    covariance <- Reduce(`+`, lapply(strata, function(i) {
+      length(i) * stats::cov(pairs[i,,drop=FALSE])
+    }))
+    # Differencing the scores first is stable even for very similar estimators.
+    difference <- unname(point["AIPW-U"] - point["AIPW-R"])
+    paired_scores <- pairs[,"AIPW-U"] - pairs[,"AIPW-R"]
+    paired_se <- sqrt(sum(vapply(strata, function(i) {
+      length(i) * stats::var(paired_scores[i])
+    }, numeric(1))))
+    if (!is.finite(paired_se) || paired_se <= 0)
+      stop("The paired Wald test requires positive contrast variance.")
+    z <- difference / paired_se
+    half <- stats::qnorm(.975) * paired_se
+    return(data.frame(allocation=e, difference=difference, paired_se=paired_se,
+                      lower=difference-half, upper=difference+half, z=z,
+                      p_value=2 * stats::pnorm(-abs(z)),
+                      se_R=sqrt(covariance[1L,1L]), se_U=sqrt(covariance[2L,2L]),
+                      covariance_UR=covariance[2L,1L]))
   }
 
   fixed_se <- function(j, included) {
@@ -115,4 +159,17 @@ analytic_cgm <- function(d, fold = clinical_folds(d), e = .5, include_comparator
   result$lower <- result$estimate - qnorm(.975) * result$analytic_se
   result$upper <- result$estimate + qnorm(.975) * result$analytic_se
   result[c("design","estimator","estimate","analytic_se","lower","upper","variance_method")]
+}
+
+# From the replication root: Rscript replication/clinical/analytic-se.R cohort.csv [result.csv]
+if (sys.nframe() == 0L) {
+  args <- commandArgs(TRUE)
+  if (!length(args) || length(args) > 2L) stop("Supply a prepared cohort and optional output CSV.")
+  d <- read_cohort(args[1L])
+  fold <- clinical_folds(d)
+  result <- do.call(rbind, lapply(c(.5, mean(d$A[d$R == 1])), function(e) {
+    analytic_cgm(d, fold=fold, e=e, hybrid_contrast=TRUE)
+  }))
+  if (length(args) == 2L) utils::write.csv(result, args[2L], row.names=FALSE)
+  print(result, row.names=FALSE, digits=7)
 }

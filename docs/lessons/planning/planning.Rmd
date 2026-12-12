@@ -3,13 +3,13 @@ title: "Planning with internal and external controls"
 output: html_document
 ---
 
-An illustrative fixed-weight Gaussian design calculation adapted from the prospective causal-gap study. In the SIM review, AIPW-U uses a law-dependent precision rule for the HCT-U target.
+This Gaussian planning example uses a fixed internal share $\lambda$. In the manuscript, AIPW-U estimates the HCT-U target $\widetilde\theta_\lambda$ with a precision share that depends on the data distribution.
 
-In this example, all three designs enroll 120 treated children. The hybrid randomized controlled trial (HCT) recruits 60 internal controls and borrows 300 external controls. The externally controlled single-arm trial (ECT) uses the same external cohort. The randomized controlled trial (RCT) recruits 120 internal controls. Improvement in the negative symptom score is measured in points, with larger values favoring treatment. The planned effect is two points.
+In this example, all three designs enroll 120 treated children. The hybrid randomized controlled trial (HCT) recruits 60 internal controls and borrows 300 external controls. The externally controlled single-arm trial (ECT) uses the same external cohort. The randomized controlled trial (RCT) recruits 120 internal controls. Improvement in the negative symptom score is measured in points, with larger values favoring treatment. The planned trial effect is $\theta=2$ points. We write $n_1$ for treated participants, $n_{1,0}$ for internal controls, and $n_0$ for external controls.
 
 ## Power when control outcomes agree
 
-The planning model assumes a marginal outcome standard deviation of 7.5 and a common prognostic function explaining 25% of outcome variance. The residual variance is therefore $v=7.5^2(1-0.25)$. With equal residual variances, the HCT assigns $60/(60+300)=1/6$ of its control mean to concurrent controls. The calculation uses fixed weights and independent arm means. For RCT ANCOVA, it uses the known prognostic function as a planning approximation to fitted regression adjustment.
+The planning model assumes a marginal outcome standard deviation of 7.5 and a common prognostic function explaining 25% of outcome variance. The residual variance is therefore $v=7.5^2(1-0.25)$. With equal residual variances, the HCT assigns $\lambda=n_{1,0}/(n_{1,0}+n_0)=60/(60+300)=1/6$ of its control mean to concurrent controls. The calculation uses fixed weights and independent arm means. For RCT ANCOVA, it uses the known prognostic function as a planning approximation to fitted regression adjustment.
 
 ```{r planning-calculation}
 treated <- 120
@@ -35,11 +35,11 @@ knitr::kable(
   digits = c(0, 0, 3, 3), align = c("l", "r", "r", "r"))
 ```
 
-At the two-point effect, both borrowing designs exceed the planned 80% power; the candidate randomized ANCOVA design has approximately 67% power. Those values assume equal internal and external mean control outcomes at the same baseline covariates.
+At the two-point effect, both borrowing designs exceed the planned 80% power. The candidate randomized ANCOVA design has approximately 67% power. Those values assume equal internal and external mean control outcomes at the same baseline covariates.
 
 ## What if the external controls improve less?
 
-Let $\delta$ be the internal mean control outcome minus the external mean for comparable patients. Under a constant discrepancy, the borrowing contrast minus the trial effect is $(1-\lambda)\delta$, where $\lambda$ is the internal share. Here the HCT gap is $5\delta/6$, the ECT gap is $\delta$, and the RCT gap is zero. The graph uses the **same external discrepancy** for both borrowing designs. When the true trial effect is zero, the probability of declaring benefit is $\Phi(\mathrm{gap}/s-z_{0.975})$, where $s$ is the planning standard error.
+Suppose the trial mean under control exceeds the external control mean by a constant $\delta$ at every baseline profile. In an HCT, $\delta(x)=m_{1,0}(x)-m_0(x)$. The hybrid contrast exceeds $\theta$ by $(1-\lambda)\delta=5\delta/6$. In an ECT, the trial mean under control is unobserved. Under the same hypothetical discrepancy, $\theta_E-\theta=\delta$. The RCT comparison remains centered at $\theta$. When the trial effect is zero, the probability of declaring benefit is $\Phi(t/s-z_{0.975})$, where $t$ is the planned contrast and $s$ is its standard error.
 
 ```{r common-discrepancy, fig.show='hold', fig.width=7.8, fig.height=3.95, out.width="100%", fig.alt="Under the trial null, rejection increases faster for the externally controlled design than for the hybrid design as the internal minus external difference increases. The randomized design stays at 2.5 percent."}
 external_share <- c(HCT = external_control / (hybrid_control + external_control),

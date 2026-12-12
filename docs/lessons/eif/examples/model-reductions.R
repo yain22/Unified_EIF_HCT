@@ -29,7 +29,8 @@ model_example <- function(model = c("unrestricted","transportable","rct","ect"),
       score <- score+delta*lambda*(1-lambda)*correction/pi_R
     }
     # For the ECT this directly compares the observed treatment and external
-    # regressions 1 + 0.4x and 0.4x - delta. Its causal gap is not identified.
+    # regressions 1 + 0.4x and 0.4x - delta. The ECT alone cannot identify the
+    # trial effect without an assumption about the missing control mean.
     target <- if (model=="ect") 1+delta else 1+(1-lambda)*delta
     stopifnot(abs(sum(weight)-1)<1e-12,abs(sum(weight*score))<1e-12)
     data.frame(model=model,internal_share=lambda,target=target,

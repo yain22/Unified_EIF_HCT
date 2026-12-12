@@ -130,7 +130,7 @@ const directions = {
   source: "R − p(X)",
   "case-mix": "X − ½"
 };
-const targetNames = { tce: "HCT-U statistical target", trial: "Trial effect", gap: "Causal gap" };
+const targetNames = { tce: "HCT-U statistical target", trial: "Trial effect", gap: "Hybrid target minus trial effect" };
 
 function showNumber(value, digits = 4) {
   if (Math.abs(value) < 0.5 * 10 ** (-digits)) value = 0;
@@ -216,8 +216,8 @@ function startLab() {
     get("restriction").textContent = settings.delta === 0
       ? "At this law the two control means agree in both strata. For the trial effect θ, the per-observation bound is " +
         showNumber(totals.trialBound) + " under HCT-U, and " +
-        showNumber(totals.tceBound) + " under HCT-R. The gap is zero at this law, and its HCT-U bound is " +
-        showNumber(totals.gapBound) + ". In HCT-R the gap stays zero on every path."
+        showNumber(totals.tceBound) + " under HCT-R. The difference is zero at this law, and its HCT-U bound is " +
+        showNumber(totals.gapBound) + ". In HCT-R the difference stays zero on every path."
       : "At the selected law, the control means differ in at least one stratum. Set δ to zero to compare HCT-U and HCT-R at the same law.";
   }
   for (const el of document.querySelectorAll("input, select")) el.addEventListener("input", render);

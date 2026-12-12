@@ -4,7 +4,7 @@ source("docs/lessons/designs/examples/ect.R")
 source("docs/lessons/designs/examples/hct.R")
 source("docs/lessons/eif/examples/fitted-estimators.R")
 
-# The visible selector and the interactive Figure 7 must identify the same model.
+# The selector and the model diagram must identify the same setting.
 models <- c(unrestricted = "HCT-U", transportable = "HCT-R", rct = "RCT", ect = "ECT")
 selector <- paste(readLines("docs/lessons/eif/eif-models.html", encoding = "UTF-8"), collapse = " ")
 for (key in names(models)) {
@@ -38,3 +38,23 @@ for (i in seq_len(nrow(clinical))) {
   stopifnot(grepl(displayed, guide, fixed = TRUE))
 }
 cat("The design and influence-function examples agree. Clinical summaries match the guide.\n")
+
+# Verify the release and the labels attached to the four AIPW estimates.
+version <- read.dcf("DESCRIPTION")[1, "Version"]
+package_file <- paste0("UnifiedEIFHCT_", version, ".tar.gz")
+readme <- readLines("README.md", encoding = "UTF-8")
+stopifnot(file.exists(file.path("docs/downloads", package_file)),
+          grepl(paste0('install.packages("', package_file, '"'), guide, fixed = TRUE),
+          any(grepl(paste0('install.packages("', package_file, '"'), readme, fixed = TRUE)))
+for (setting in c("RCT", "ECT", "HCT-R", "HCT-U")) {
+  estimator <- sprintf("\\widehat{\\theta}_{\\%s{%s}}",
+                       if (startsWith(setting, "HCT")) "text" else "mathrm", setting)
+  stopifnot(any(grepl(estimator, readme, fixed = TRUE)))
+}
+paired <- read.csv("replication/clinical/cgm-hybrid-contrast.csv")
+at_half <- subset(paired, allocation == 0.5)
+contrast <- with(clinical, estimate[estimator == "AIPW-U"] - estimate[estimator == "AIPW-R"])
+stopifnot(nrow(at_half) == 1L, abs(contrast - at_half$difference) < 1e-12,
+          abs(at_half$se_R^2 + at_half$se_U^2 - 2 * at_half$covariance_UR -
+              at_half$paired_se^2) < 1e-12,
+          identical(paired, read.csv("docs/downloads/cgm-hybrid-contrast.csv")))

@@ -35,22 +35,23 @@ for (k in 1:2) {
   nu$m10[test] <- predict(m10,test_data)
   nu$m0[test] <- ext_nu$m0[test] <- predict(m0,test_data)
   nu$mP[test] <- predict(pooled,test_data)
-  variance <- function(df, fit, rows) {
-    df$square <- residuals(fit)^2 / (1 - hatvalues(fit))
-    v <- glm(square ~ x+z,data=df[rows,],family=quasi("log","mu^2"),
+  variance <- function(df, fit) {
+    df$square <- residuals(fit)^2
+    v <- glm(square ~ x+z,data=df,family=quasi("log","mu^2"),
              control=glm.control(epsilon=1e-10,maxit=100L))
     predict(v,test_data,type="response")
   }
-  nu$v10[test] <- variance(int,m10,rep(TRUE,nrow(int)))
-  nu$v0[test] <- variance(ext,m0,rep(TRUE,nrow(ext)))
-  nu$rho[test] <- variance(controls,pooled,controls$R==1) /
-                  variance(controls,pooled,controls$R==0)
+  nu$v10[test] <- variance(int,m10)
+  nu$v0[test] <- variance(ext,m0)
+  pooled_squares <- residuals(pooled)^2
+  nu$rho[test] <- mean(pooled_squares[controls$R == 1]) /
+                  mean(pooled_squares[controls$R == 0])
 }
 spec <- ~ x + I(x^2) + z
 compare <- function(actual, expected)
   stopifnot(isTRUE(all.equal(actual$components,expected$components,tolerance=1e-8)))
 for (model in c("unrestricted","restricted")) {
-  estimated <- aipw_hct(d,W=W,e=e,control_mean=model,os=spec,ps="GLM",variance_model=~x+z)
+  estimated <- aipw_hct(d,W=W,e=e,control_mean=model,os=spec,ps="GLM")
   compare(estimated,aipw_hct(d,nuisance=nu,control_mean=model))
 }
 compare(aipw_ect(d[ect,],W=W[ect,],os=spec,ps="GLM"),
@@ -64,6 +65,25 @@ data("hybrid_trial")
 for (model in c("unrestricted","restricted")) {
   empirical <- aipw_hct(hybrid_trial,W=hybrid_trial$x,e=.5,control_mean=model)
   mixed <- aipw_hct(hybrid_trial,W=hybrid_trial$x,e=.5,control_mean=model,
-                    os="GLM",ps="GLM",variance_model="empirical")
+                    os="GLM",ps="GLM")
   compare(mixed,empirical)
+}
+
+# Check each binary-covariate fold against the ratios of mean squared residuals.
+predict_fold <- getFromNamespace("fit_strata", "UnifiedEIFHCT")
+u <- predict_fold(hybrid_trial, "x", "fold", .5, "HCT-U")
+r <- predict_fold(hybrid_trial, "x", "fold", .5, "HCT-R")
+for (k in unique(hybrid_trial$fold)) {
+  held <- hybrid_trial$fold == k
+  controls <- subset(hybrid_trial[!held, ], A == 0)
+  squares <- (controls$Y - ave(controls$Y, controls$x))^2
+  ratio <- mean(squares[controls$R == 1]) / mean(squares[controls$R == 0])
+  stopifnot(max(abs(r$r_R[held] - ratio)) < 1e-12)
+  for (x in unique(controls$x)) {
+    at_x <- held & hybrid_trial$x == x
+    values <- split(controls$Y[controls$x == x], controls$R[controls$x == x])
+    mse <- vapply(values, function(y) mean((y - mean(y))^2), numeric(1))
+    stopifnot(max(abs(u$v10[at_x] - mse["1"])) < 1e-12,
+              max(abs(u$v0[at_x] - mse["0"])) < 1e-12)
+  }
 }

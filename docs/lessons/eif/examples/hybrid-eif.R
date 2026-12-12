@@ -32,13 +32,13 @@ hybrid_example <- function(delta = 0.2, external_variance = 1) {
 }
 
 fit <- hybrid_example()
-print(setNames(fit$estimate, c("HCT-U statistical target", "Trial effect", "Causal gap")))
+print(setNames(fit$estimate, c("HCT-U statistical target", "Trial effect", "Hybrid target minus trial effect")))
 print(unique(fit$lambda))                    # internal-control share = 0.25
 print(mean(fit$influence$hybrid^2))          # variance coefficient = 4.528125
 print(sqrt(mean(fit$influence$hybrid^2) / 300)) # asymptotic SE for 300 iid records
 
-# At common control means, the unrestricted gap can still vary along paths
-# that move the sources apart: its EIF need not vanish at a zero gap.
+# At equal means the targets coincide. Their difference can still change
+# along paths in HCT-U, so the EIF of the difference can be nonzero.
 common <- hybrid_example(delta = 0)
 print(common$estimate["gap"])                # zero
 print(mean(common$influence$gap^2))          # 4.5

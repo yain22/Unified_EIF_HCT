@@ -24,24 +24,17 @@ evaluation_folds <- function(data, fold, design) {
       stop("Supply complete finite labels for at least two folds.", call. = FALSE)
     return(match(z, unique(z)))
   }
-  group <- if (design == "RCT") data$A else ifelse(data$R == 0, 2L, data$A)
+  # The iid expansions use a split independent of outcomes and group membership.
   had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
   if (had_seed) old_seed <- get(".Random.seed", envir = .GlobalEnv)
   on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = .GlobalEnv)
           else rm(".Random.seed", envir = .GlobalEnv))
   set.seed(1L)
-  labels <- integer(nrow(data))
-  offset <- 0L
-  for (idx in split(seq_len(nrow(data)), group)) {
-    order <- idx[sample.int(length(idx))]
-    labels[order] <- (seq_along(idx) - 1L + offset) %% 2L + 1L
-    offset <- (offset + length(idx)) %% 2L
-  }
-  labels
+  sample(rep_len(1:2, nrow(data)))
 }
 
 fit_strata <- function(data, W, fold, e, design, cross_fitting = TRUE,
-                       os = "empirical", ps = "empirical", variance_model = "empirical") {
+                       os = "empirical", ps = "empirical") {
   observations <- if (design == "RCT") c("A", "Y") else c("R", "A", "Y")
   check_data(data, observations)
   if (design == "RCT" && "R" %in% names(data) && any(data$R != 1))
@@ -62,7 +55,7 @@ fit_strata <- function(data, W, fold, e, design, cross_fitting = TRUE,
 
   hybrid <- design %in% c("HCT-R", "HCT-U")
   empirical <- function(spec) is.character(spec) && length(spec) == 1L && identical(tolower(spec), "empirical")
-  if (hybrid && all(vapply(list(os, ps, variance_model), empirical, logical(1)))) {
+  if (hybrid && all(vapply(list(os, ps), empirical, logical(1)))) {
     cell <- nuisance_cells(W, W[FALSE, , drop = FALSE])$train
     if (any(vapply(split(e, cell), function(z) length(unique(z)) != 1L, logical(1))))
       stop("The empirical hybrid fit requires e to be constant within each covariate profile.", call. = FALSE)
@@ -71,7 +64,7 @@ fit_strata <- function(data, W, fold, e, design, cross_fitting = TRUE,
     test <- which(folds == k)
     train <- which(!cross_fitting | folds != k)
     predictions <- fit_nuisance_models(data[train, , drop = FALSE], data[test, , drop = FALSE],
-      W[train, , drop = FALSE], W[test, , drop = FALSE], e[test], design, os, ps, variance_model)
+      W[train, , drop = FALSE], W[test, , drop = FALSE], e[test], design, os, ps)
     rownames(predictions) <- as.character(test)
     predictions
   })
@@ -80,7 +73,7 @@ fit_strata <- function(data, W, fold, e, design, cross_fitting = TRUE,
 }
 
 resolve_nuisance <- function(data, nuisance, W, fold, e, design, strata, cross_fitting,
-                             os, ps = "empirical", variance_model = "empirical") {
+                             os, ps = "empirical") {
   if (!is.logical(cross_fitting) || length(cross_fitting) != 1L || is.na(cross_fitting))
     stop("cross_fitting must be TRUE or FALSE.", call. = FALSE)
   if (!is.null(strata)) {
@@ -90,9 +83,9 @@ resolve_nuisance <- function(data, nuisance, W, fold, e, design, strata, cross_f
     W <- data[strata]
   }
   if (is.null(nuisance))
-    return(fit_strata(data, W, fold, e, design, cross_fitting, os, ps, variance_model))
+    return(fit_strata(data, W, fold, e, design, cross_fitting, os, ps))
   if (!is.null(W) || !is.null(fold) || !is.null(e) ||
-      !all(vapply(list(os, ps, variance_model), identical, logical(1), "empirical")))
+      !all(vapply(list(os, ps), identical, logical(1), "empirical")))
     stop("With supplied nuisance predictions, omit the nuisance fitting arguments.", call. = FALSE)
   nuisance
 }

@@ -33,18 +33,18 @@
     varianceRatio: entry('Control variance ratio r(X)', 'The internal control variance v₁,₀(X) divided by the external control variance v₀(X) on shared support.', 'At fixed source availability, a larger ratio gives external controls more weight.'),
     weightDenominator: entry('Precision-share denominator d(X)', 'The sum p(X){1 − e(X)} + {1 − p(X)}r(X).', 'It combines the relative availability and precision of the two control groups.'),
     internalShare: entry('Internal-control share λ(X)', 'The weight assigned to the trial control mean at X. The external control mean receives the remaining weight, 1 − λ(X).', 'The precision rule sets this share to p(X){1 − e(X)}/d(X) on shared support.'),
-    discrepancy: entry('Control-mean discrepancy δ(X)', 'The internal control mean minus the external control mean at X, on their shared support.', 'The trial average of this discrepancy weighted by the external share is the causal-gap.'),
+    discrepancy: entry('Control-mean discrepancy δ(X)', 'The internal control mean minus the external control mean at X, on their shared support.', 'Averaging (1 − λ)δ over trial participants gives the hybrid target minus the trial effect.'),
     derivativeMultiplier: entry('Share-derivative multiplier c(X)', 'The product δ(X)λ(X){1 − λ(X)} on shared support.', 'It scales all three corrections for estimating the precision share and vanishes when the two control means agree.'),
-    conditionalContrast: entry('Conditional borrowing contrast tλ(X)', 'The trial treatment mean minus the hybrid control mean at X, where λ(X) is the internal-control share.', 'Averaging this contrast over trial covariates gives the borrowing target.'),
-    borrowingTarget: entry('HCT-U statistical target θ̃λ', 'The average of the conditional borrowing contrast tλ(X) over the trial covariate distribution.', 'This is the statistical target of AIPW-U. It can differ from the trial treatment effect when the control means differ.'),
+    conditionalContrast: entry('Conditional treatment contrast t_λ(X)', 'The trial treatment mean minus the hybrid control mean at X, where λ(X) is the internal-control share.', 'Averaging this contrast over trial covariates gives the borrowing target.'),
+    borrowingTarget: entry('HCT-U statistical target θ̃_λ', 'The average of the conditional treatment contrast t_λ(X) over the trial covariate distribution.', 'This is the statistical target of AIPW-U. It can differ from the trial treatment effect when the control means differ.'),
     hybridExternalTarget: entry('Hybrid target with a fixed external-only comparator', 'The trial mean under treatment minus the external control mean standardized to all trial covariates, with the internal share fixed at zero.', 'This target requires external control support throughout the trial covariate distribution.'),
     hybridExternalEIF: entry('Hybrid EIF with a fixed external-only comparator', 'The efficient influence function for the external-only comparator target under the original hybrid sampling law.', 'All trial records contribute to standardization. The treated outcome residual still uses the trial randomization probability.'),
-    causalGap: entry('Causal gap', 'The HCT-U statistical target minus the trial effect.', 'This difference is expressed in outcome units.'),
-    pooledMean: entry('Common control mean mP(X)', 'The mean of Y among all controls given X. Under control-mean transportability both source-specific control means equal it on shared support.', 'The HCT-R EIF can use both groups to estimate this one mean.'),
+    causalGap: entry('Hybrid target minus trial effect', 'The HCT-U statistical target minus the trial effect.', 'This difference is expressed in outcome units.'),
+    pooledMean: entry('Common control mean m_P(X)', 'The mean of Y among all controls given X. Under control-mean transportability both source-specific control means equal it on shared support.', 'The HCT-R EIF can use both groups to estimate this one mean.'),
     trialExpectation: entry('Trial expectation E_R', 'An average over the covariate distribution among trial participants, R = 1.', 'It standardizes the treatment contrast to the trial population.'),
     eifU: entry('HCT-U efficient influence function', 'The efficient influence function for the hybrid borrowing target when the two conditional control means may differ.', 'It includes the effects of estimating source availability and both control variances.'),
-    eifTrial: entry('Trial-effect EIF under hybrid sampling', 'The efficient influence function for the trial effect in HCT-U, using only randomized trial outcomes.', 'Subtracting it from the borrowing-target EIF gives the unrestricted causal-gap EIF.'),
-    eifGap: entry('Hybrid causal-gap EIF', 'The borrowing-target EIF minus the trial-effect EIF for the same hybrid record.', 'Its variance accounts for the covariance between the two paired contributions.'),
+    eifTrial: entry('Trial-effect EIF under hybrid sampling', 'The efficient influence function for the trial effect in HCT-U, using only randomized trial outcomes.', 'Subtracting it from the borrowing-target EIF gives the EIF for the difference between the hybrid target and the trial effect.'),
+    eifGap: entry('EIF for the difference between targets', 'The borrowing-target EIF minus the trial-effect EIF for the same hybrid record.', 'Its variance accounts for the covariance between the two paired contributions.'),
     eifTransport: entry('HCT-R efficient influence function', 'The efficient influence function for the trial effect when the conditional control means agree across the two sources.', 'The source-specific control residuals combine and the share-derivative terms vanish.'),
     eifRCT: entry('RCT efficient influence function', 'The efficient influence function for the trial treatment effect in the RCT.', 'The randomized treatment and control residuals are corrected using the known allocation probability.'),
     eifECT: entry('ECT efficient influence function', 'The efficient influence function for the trial-standardized external comparison under the two-source ECT observation law.', 'The trial records supply treated outcomes and the external records supply weighted control residuals.'),
@@ -58,7 +58,7 @@
     ectFraction: entry('Marginal ECT trial participation probability π_{R,E}', 'The marginal probability that a record in the ECT belongs to its treated trial group.', 'Its sample counterpart is the observed trial fraction, n₁/(n₁ + n₀).'),
     ectMean1: entry('ECT trial treatment mean m₁(X)', 'The mean outcome at X among treated participants in the ECT trial.', 'It is the treated component of the ECT target.'),
     ectMean0: entry('ECT external control mean m₀,E(X)', 'The mean outcome at X among external controls in the ECT.', 'Standardizing this mean to ECT trial covariates supplies the external comparator.'),
-    ectTarget: entry('ECT statistical target θ_E', 'The mean treated-minus-external-control outcome contrast standardized to the ECT trial covariate distribution.', 'A causal interpretation as the trial effect requires an assumption linking the unobserved trial control mean to the external mean.'),
+    ectTarget: entry('ECT statistical target θ_E', 'The mean treated-minus-external-control outcome contrast standardized to the ECT trial covariate distribution.', 'Consistency, mean transportability of the control outcome and external support imply θ_E = θ.'),
     trialDensity: entry('Original trial covariate density f_R(X)', 'The covariate density among trial participants before the hybrid design is reduced.', 'With covariate-dependent allocation, selecting only treated trial records reweights this density by e(X).'),
     ectTrialDensity: entry('Retained trial covariate density f_R,E(X)', 'The covariate density among the retained treated trial participants after internal controls are removed.', 'It equals e(X)f_R(X)/E_R{e(X)} under this reduction.')
   });
@@ -163,7 +163,7 @@
     'Treatment allocation is known. The expectation E<sub>R</sub> averages over trial covariates.' ) +
     groupDefinition + weightDefinition + para(
     'The precision rule is defined on shared support with positive control variances. At trial-only profiles use the internal share of one and evaluate only the trial contributions. At external-only profiles the EIF is zero. The variance bound assumes square-integrable contributions.'));
-  const full = para('The target is the treated mean minus the precision-weighted control mean, standardized to trial covariates. Write ' +
+  const full = para('The HCT-U target ' + math(target) + ' averages the difference between the trial treatment mean and the precision-weighted control mean over trial covariates. The randomized groups also identify ' + math(theta) + ' under the trial assumptions. Write ' +
     math(k + eq + cdef) + ' and ' + math(eg + eq + diff(Y, mg)) + '.') +
     display('HCT-U efficient influence function', [
       [hct, eq + frac(R, piR) + braces(diff(t, target))],
@@ -176,15 +176,15 @@
     ]) +
     para('The first four terms reflect trial standardization and the three outcome means. The last three arise because the precision share changes with source membership and the internal and external control variances. With an entirely prespecified share, those three derivatives vanish for that fixed-share target.') +
     hctNote +
-    disclosure('The causal gap and its uncertainty',
-      para('Randomization identifies the trial effect θ under the trial identification assumptions. The same hybrid records identify both targets, so the gradient of their difference is the difference of their gradients.') +
-      display('Causal gap and its gradient under the HCT law', [
+    disclosure('How the hybrid target differs from the trial effect',
+      para('Under the trial assumptions, the internal controls identify the trial mean under control. Comparing this mean with the hybrid mean gives the following difference between targets.') +
+      display('Hybrid target minus trial effect and its gradient under the HCT law', [
         [gap, eq + expected + braces(braces(complement(l)) + delta)],
         [phi('gap'), eq + diff(hct, trial)],
         [trial, eq + frac(R, piR) + braces(m(1) + minus + m('10') + minus + theta)],
         ['', plus + trialResidual + minus + frac(I('10'), piR + braces(complement(e))) + res('10')]
       ]) +
-      para('Pair the two gradients for each participant when estimating the gap variance. Their shared trial data induce covariance.'));
+      para('This comparison uses the randomized trial effect as its reference. The paired U–R test in Section 5 compares the two fitted hybrid estimates. When the control means differ, the AIPW-R limit can itself differ from the trial effect.'));
 
   const transport = para('Retain the three groups and impose equal conditional control means on shared support, ' +
     math(m('10') + eq + m(0) + eq + pooled) + '. The control variances may differ.') +
@@ -200,7 +200,7 @@
       [frac(p + braces(complement(l)), complement(p)), eq + frac(p + r,d)]
     ]) +
     disclosure('Which efficiency bound applies?',
-      para('Under the common-mean restriction the borrowing target equals the trial effect throughout the model and the gap is identically zero. At a law where the two control means happen to agree, the unrestricted borrowing EIF has the displayed value. If departures from equality are allowed, the trial-effect EIF still uses only trial outcomes, and the unrestricted gap gradient can be nonzero.') +
+      para('Under the common-mean restriction the borrowing target equals the trial effect throughout the model and their difference is identically zero. At a law where the two control means happen to agree, the unrestricted borrowing EIF has the displayed value. If departures from equality are allowed, the trial-effect EIF still uses only trial outcomes, and the gradient of the difference can be nonzero.') +
       para('For the same hybrid sample, the restricted trial-effect gradient is the projection of the unrestricted trial-effect gradient onto the common-mean tangent space. Its variance cannot exceed the original bound. This comparison holds the sampling law and the number of records fixed.')) +
     hctNote;
 
@@ -229,13 +229,13 @@
   const fR = mark('trialDensity', atX(sub(id('f'), roman('R'))));
   const fRE = mark('ectTrialDensity', atX(sub(id('f'), roman('R,E'))));
   const Eres = braces(diff(Y,mE(0)));
-  const ect = para('All trial participants receive treatment, and all observed controls come from the external source. Under this two-group law, the estimand is the trial-standardized external comparison.') +
+  const ect = para('All trial participants receive treatment and all controls are external. The ECT statistical target ' + math(thetaE) + ' averages the contrast with the external control mean over the treated trial participants.') +
     display('ECT statistical target and efficient influence function', [
       [thetaE, eq + exE + braces(mE(1) + minus + mE(0) + given(R + eq + one))],
       [phi('ECT'), eq + frac(R,piRE) + braces(Y + minus + mE(0) + minus + thetaE)],
       ['', minus + frac(wrap(complement(R)) + oddsE, piRE) + Eres]
     ]) +
-    para('The internal share is fixed at zero. Under the ECT law the treated residual and trial standardization combine because all trial participants are treated. The external residual is reweighted by the ECT source odds. With no internal control arm, the data identify the external comparison. A causal interpretation requires an assumption linking the unobserved trial control mean to the external mean.') +
+    para('The internal share is fixed at zero. Under the ECT law the treated residual and trial standardization combine because all trial participants are treated. The external residual is reweighted by the ECT source odds. Under consistency, mean transportability of the control outcome and external support, ' + math(thetaE + eq + theta) + ' for the ECT trial population.') +
     display('Combining the two treated terms', [
       [braces(mE(1) + minus + mE(0) + minus + thetaE) + plus + braces(diff(Y,mE(1))), eq + Y + minus + mE(0) + minus + thetaE]
     ]) +

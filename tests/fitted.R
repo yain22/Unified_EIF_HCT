@@ -8,12 +8,12 @@ fits <- list(RCT = aipw_rct(randomized, W = "x", fold = "fold", e = .5),
              "HCT-R" = aipw_hct(d, W = "x", fold = "fold", e = .5, control_mean = "restricted"),
              "HCT-U" = aipw_hct(d, W = "x", fold = "fold", e = .5, control_mean = "unrestricted"))
 observed <- do.call(rbind, lapply(fits, function(fit) fit$summary))
-# Frozen results from the original explicit-nuisance demonstration, version 0.2.0.
+# Reference values for the four estimators on the fixed two-fold example.
 expected <- matrix(c(
   .935249509918513, .0435179679679042, .849955860021053, 1.02054315981597,
   .987477643912359, .0431634113294570, .902878912256735, 1.07207637556798,
-  .958646390318000, .0381505018524391, .883872780695090, 1.03341999994091,
-  .955962155939478, .0381961622093204, .881099053661561, 1.03082525821740),
+  .962557240151148, .0382946901915196, .887501026576650, 1.03761345372565,
+  .955953947454565, .0381961637515218, .881090842153988, 1.03081705275514),
   nrow = 4, byrow = TRUE, dimnames = dimnames(observed))
 stopifnot(identical(rownames(observed), c("RCT", "ECT", "HCT-R", "HCT-U")),
           max(abs(observed - expected)) < 1e-12)
