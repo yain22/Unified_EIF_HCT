@@ -151,3 +151,82 @@ dd { margin: 0; }
 .lesson-list ul { margin: 0; padding-left: 1.1rem; }
 .lesson-list li { margin-bottom: .65rem; }
 
+
+/* Paired U–R example and lesson navigation */
+.mast-inner, nav { flex-wrap: wrap; }
+.ur { padding: clamp(2rem, 4vw, 3.6rem) 0 3.5rem; }
+.ur-kicker, .ur .step { color: var(--teal); font-weight: 700; font-size: .765rem; text-transform: uppercase; letter-spacing: .105em; }
+.ur h1 { margin: .45rem 0 .85rem; font-size: clamp(2.45rem, 5vw, 4.3rem); letter-spacing: -.05em; }
+.ur-intro { max-width: 88ch; font-size: clamp(1rem, 1.35vw, 1.13rem); line-height: 1.57; color: var(--soft-ink); }
+.ur fieldset { margin: 1.4rem 0 0; border: 0; padding: 0; min-width: 0; }
+.ur label { display: inline-block; text-align: center; padding: .56rem 1.08rem; cursor: pointer; color: var(--teal); background: white; border: 1px solid #7f9995; font-size: .94rem; font-weight: 620; }
+.ur label:hover { background: #e8efea; }
+.ur input:checked + label { background: var(--teal); color: white; border-color: var(--teal); }
+.case-info { margin-left: .95rem; font-size: .93rem; color: var(--soft-ink); }
+.results { margin-top: 1rem; }
+.case, .two-profile .zero, #cancel:checked ~ .profile-results .add { display: none; }
+#equal:checked ~ .results .same, #unequal:checked ~ .results .gap { display: block; }
+#cancel:checked ~ .profile-results .zero { display: inline; }
+.case { background: #fff; border: 1px solid var(--rule); }
+.case h2 { font-size: 1rem; line-height: 1.5; font-weight: 500; padding: .75rem 1.45rem; border-bottom: 1px solid var(--rule); background: #eaf0ea; }
+.case h2 span { font-family: var(--serif); font-size: 1.08em; }
+.case h2 small { float: right; font-size: .85rem; line-height: 1.95; color: var(--soft-ink); }
+.ur-plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ur-plots figure { margin: 0; padding: 1.25rem 1.45rem .95rem; }
+.ur-plots figure + figure { border-left: 1px solid var(--rule); }
+.ur-plots figcaption { font-weight: 620; font-size: 1rem; }
+.ur .step { margin-right: .5rem; }
+.ur svg { display: block; margin: .6rem auto 0; width: 100%; max-width: 29rem; height: auto; }
+.ur-plots p { margin: .55rem 0 0; font-size: .92rem; line-height: 1.47; color: var(--soft-ink); }
+.ur .decision { background: #f0f5f2; border-top: 1px solid var(--rule); padding: .9rem 1.45rem; line-height: 1.45; font-size: .99rem; }
+.ur .gap .decision { background: #faf0e9; }
+.decision strong { color: var(--teal); }
+.gap .decision strong { color: var(--copper); }
+.ur-resources { display: flex; gap: .5rem 1.8rem; flex-wrap: wrap; margin: 1.05rem 0 1.55rem; font-weight: 600; font-size: .93rem; }
+.ur details + details { border-top: 0; }
+.ur summary { padding-inline: 0; }
+.ur .explain { max-width: 83ch; padding: 0 0 1.25rem; color: var(--soft-ink); }
+.ur .explain p + p, .ur .explain fieldset + p { margin-top: .85rem; }
+.ur table { margin-top: 1rem; max-width: 40rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ur caption { text-align: left; padding-bottom: .4rem; font-size: .9rem; }
+.ur th, .ur td { padding: .52rem .8rem; }
+.ur td, .ur th:not(:first-child) { text-align: right; }
+.ur .outcome { margin-top: .7rem; color: var(--teal); }
+#designs .intro { padding-block: 2.6rem 0; }
+#designs .intro h3 { font: 500 clamp(1.6rem, 2.7vw, 2.4rem)/1.15 var(--serif); letter-spacing: -.04em; }
+#designs .intro p { margin-top: .7rem; }
+#use h3 { margin-top: 1.8rem; }
+#use .install-links { margin-bottom: 1.15rem; }
+#use .context { max-width: 84ch; }
+#use pre { margin-bottom: 1.1rem; }
+@media (max-width: 64rem) {
+  .case-info { display: block; margin: .8rem 0 0; }
+  .ur-plots figure { padding: 1rem; }
+  .case h2, .ur .decision { padding: .8rem 1rem; }
+}
+@media (max-width: 48rem) {
+  .mast-inner { padding-block: .85rem; gap: .6rem 1.1rem; }
+  nav { gap: .4rem 1rem; }
+  .ur-plots { grid-template-columns: 1fr; }
+  .ur-plots figure + figure { border-left: 0; border-top: 1px solid var(--rule); }
+  .case h2 small { float: none; display: block; line-height: 1.5; }
+  .ur-resources { gap: .65rem 1.5rem; }
+}
+@media (max-width: 30rem) {
+  .ur label { font-size: .86rem; padding: .62rem .28rem; width: 48.5%; }
+  .ur-plots figure { padding: .95rem .65rem; }
+  .ur-plots figcaption, .ur-plots p { padding-inline: .18rem; }
+  .ur-plots figcaption { font-size: .91rem; }
+  .ur th, .ur td { padding: .5rem .18rem; font-size: .78rem; }
+  .ur .two-profile th { overflow-wrap: anywhere; }
+  .ur .decision, .case h2 { font-size: .95rem; padding: .72rem .86rem; }
+}
+@media print {
+  .ur, .ur h1 { padding: 0; }
+  .ur h1 { font-size: 2rem; }
+  .ur label, .ur-resources, .case-info { display: none; }
+  .ur .results .case { display: block; break-inside: avoid; margin-bottom: 1rem; }
+  .ur .ur-plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ur .ur-plots figure { padding: .5rem; border: none; }
+  .ur .ur-plots figcaption, .ur .ur-plots p, .ur .decision { font-size: .82rem; }
+}

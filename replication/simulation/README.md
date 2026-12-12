@@ -21,6 +21,8 @@ Separate linear regressions include all ten covariates and their squares for eac
 
 ## Type I error of the paired HCT-U versus HCT-R test (Section S3.5, Table S10)
 
+For the two Figure 7 examples on fixed datasets, start with the [worked example](../four-settings/worked-example.R) and [paired test illustration](../../Figure/paired-test.pdf). The experiments below assess rejection rates over repeated samples.
+
 Both scripts generate datasets under a common conditional control mean. On the same participants, they compare the fitted test with a benchmark that uses the true nuisance functions. Both use the paired analytic standard error and a two-sided 5% rejection threshold. Run these commands from the software root.
 
 - `Rscript replication/simulation/paired-share-null.R 6` reproduces the design with three equally likely groups at each enrollment using 20,000 datasets. It writes `paired-share-null.csv`.
