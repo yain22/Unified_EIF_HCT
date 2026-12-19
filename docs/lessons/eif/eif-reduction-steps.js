@@ -84,7 +84,7 @@
       [emph, emph, emph, keep, keep, keep, keep]),
     {
       title: "Use the trial-only contrast in the hybrid sample",
-      explanation: "First choose a fixed internal share of one. The target becomes the trial effect. The external residual has coefficient zero, and a fixed share has no derivative. The factor R/π_R still standardizes over trial participants within the hybrid mixture.",
+      explanation: "First choose a fixed internal control share of one. The target becomes the trial effect. The external control residual has coefficient zero, and a fixed share has no derivative. The factor R/π_R still standardizes over trial participants within the hybrid mixture.",
       html: display("Trial-only target in a hybrid mixture", [
         [l, op("≡") + one + op(",") + t + eq + tTrial, emph],
         [braces(complement(l)), eq + zero, gone],
@@ -113,7 +113,7 @@
       [emph, emph, keep, emph, keep, keep, keep]),
     {
       title: "Define the external comparison in the hybrid population",
-      explanation: "First choose a fixed internal share of zero. The trial-standardized contrast compares the treated mean with the external control mean. Fixed-share derivative terms and the internal residual vanish. At this stage p(X), π_R, and the randomization probability still refer to the hybrid law.",
+      explanation: "First choose a fixed internal control share of zero. The trial-standardized contrast compares the treated mean with the external control mean. Fixed-share derivative terms and the internal control residual vanish. At this stage p(X), π_R, and the randomization probability still refer to the hybrid law.",
       html: display("External comparison while all hybrid records are sampled", [
         [l, op("≡") + zero + op(",") + thetaH0 + eq + expected + braces(t0), emph],
         [phiH0, eq + frac(R,piR) + prediction(m(1),m(0),thetaH0), keep],
@@ -129,7 +129,7 @@
         [oddsE, eq + e + odds, emph],
         [piRE, eq + frac(piR + expected + braces(e), complement(piR) + plus + piR + expected + braces(e)), emph],
         [fRE, eq + frac(e + fR, expected + braces(e)), emph]
-      ]) + display("Combining the two trial contributions and reweighting the external residual", [
+      ]) + display("Combining the two trial contributions and reweighting the external control residual", [
         [frac(R,piRE) + braces(tE + minus + thetaE + plus + wrap(diff(Y,mE(1)))), eq + frac(R,piRE) + braces(Y + minus + mE(0) + minus + thetaE), emph],
         ["", minus + frac(wrap(complement(R)) + oddsE, piRE) + Eres, emph]
       ])

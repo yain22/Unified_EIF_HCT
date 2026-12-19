@@ -78,7 +78,7 @@
     'It reweights an external record toward the distribution of trial covariates.');
   const lambda = fittedAt('fittedShare', 'λ', roman('U'), X, 'Fitted internal-control share λ̂_U(Xᵢ)',
     'The internal-control weight from the fitted source probability and ratio of the two fitted control variances.',
-    'The complementary weight goes to the external mean. Use a share of one at trial-only profiles.');
+    'The complementary weight goes to the external control mean. Use a share of one at trial-only profiles.');
   const delta = fittedAt('fittedDrift', 'δ', '', X, 'Fitted control-mean difference δ̂(Xᵢ)',
     'The predicted internal control mean minus the predicted external control mean at the same covariates.',
     'It multiplies the three corrections for fitting the precision share.');
@@ -95,11 +95,11 @@
     'The sum p̂(Xᵢ){1 − e(Xᵢ)} + {1 − p̂(Xᵢ)}r̂_R.',
     'It scales the two control groups’ residual corrections.');
   const mE = fittedAt('fittedExternalECT', 'm', zero + comma + roman('E'), X,
-    'Fitted external mean m̂₀,E(Xᵢ)', 'The external control outcome predicted at Xᵢ from the ECT analysis cohort.',
+    'Fitted external control mean m̂₀,E(Xᵢ)', 'The external control outcome predicted at Xᵢ from the ECT analysis cohort.',
     'Predictions at the treated patients’ covariates standardize the comparator to the treated group.');
   const oddsE = fittedAt('fittedOddsECT', 'q', roman('E'), X, 'Fitted ECT participation odds q̂_E(Xᵢ)',
     'The ratio p̂_E(Xᵢ)/{1 − p̂_E(Xᵢ)} under the ECT sampling law.',
-    'External residuals receive these weights. The clinical fit clips the source probability to [0.01, 0.99] before forming the odds.');
+    'External control residuals receive these weights. The clinical fit clips the source probability to [0.01, 0.99] before forming the odds.');
   const resE = fittedAt('fittedResidualECT', 'ε', zero + comma + roman('E'), O, 'ECT residual ε̂₀,E(Oᵢ)',
     'The observed outcome Yᵢ minus m̂₀,E(Xᵢ), evaluated for either source.',
     'The treated records supply the standardized contrast and the external records correct its comparator.');
@@ -175,13 +175,13 @@
       [trialFractionHat, eq + frac(nR, N)],
       [sU, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(diff(phi, phiMean))]
     ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The interval measures uncertainty around the hybrid statistical target.') +
-    P('At trial-only covariate profiles, set the internal share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The clinical analysis uses a joint sandwich variance with influence contributions centered within each group and fold.'));
+    P('At trial-only covariate profiles, set the internal control share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The clinical analysis uses a joint sandwich variance with influence contributions centered within each group and fold.'));
 
   const pooledCorrection = frac(p + braces(I10 + plus + I0 + ratio), denominator) + braces(diff(Y, mP));
   const HR = symbol('fittedHR', indexed('H', roman('R') + comma + i), 'Restricted numerator H_R,i',
     'The terms inside the square brackets, evaluated at participant i.',
     'It combines trial standardization with a treated residual and a pooled control residual.');
-  const transportable = P('Under HCT-R, both control sources inform the trial effect ' + math(window.EifMath.theta) + '. Fit a common control mean on shared support. Within each training fold, divide the internal mean squared residual by the external mean squared residual to obtain ' + math(ratio) + '. Write H<sub>R,i</sub> for the fitted contribution.') +
+  const transportable = P('Under HCT-R, both control sources inform the trial effect ' + math(window.EifMath.theta) + '. Fit a common control mean on shared support. Within each training fold, divide the internal control mean squared residual by the external control mean squared residual to obtain ' + math(ratio) + '. Write H<sub>R,i</sub> for the fitted contribution.') +
     display('AIPW-R in HCT-R', [[thetaR, eq + hybridSum + HR]]) +
     details('Expand the participant sum', display('AIPW-R in HCT-R', [
       [thetaR, eq + hybridSum + op('[') + R + braces(diff(m[0], mP)) + plus + treatedTerm],
@@ -198,7 +198,7 @@
     ]) + details('Expand the participant sum', display('ECT treated and external sums', [
       [thetaE, eq + frac(one, n1) + sumSet(trialSet) + braces(diff(Y, mE))],
       ['', minus + frac(one, n1) + sumSet(externalSet) + oddsE + braces(diff(Y, mE))]
-    ]) + P('Each treated trial participant contributes the observed outcome minus the predicted external control mean at the same covariates. The weighted external residuals correct the standardized predictions.')) +
+    ]) + P('Each treated trial participant contributes the observed outcome minus the predicted external control mean at the same covariates. The weighted external control residuals correct the standardized predictions.')) +
     details('Uncertainty and support', display('ECT plug-in variance', [
       [sE, eq + frac(nE, wrap(diff(nE, one)) + sq(n1)) + sum(nE) + op('[') + R + bracesSq(diff(resE, thetaE))],
       ['', plus + wrap(complement(R)) + sq(oddsE) + sq(resE) + op(']')]

@@ -36,8 +36,8 @@
   const notes = {
     unrestricted: "The two control means and variances can differ. The final three terms account for changes in the precision share.",
     transportable: "The means are equal by restriction throughout this model. Both groups contribute to the common control mean and can have different variances.",
-    rct: "Only trial records are sampled, with a two-thirds probability of treatment. The external mean and variance play no role.",
-    ect: "Here the external shift sets the observed external mean. The ECT identifies θ_E. The trial effect θ requires an assumption about the missing trial control mean."
+    rct: "Only trial records are sampled, with a two-thirds probability of treatment. The external control mean and variance play no role.",
+    ect: "Here the external control shift sets the observed external control mean. The ECT identifies θ_E. The trial effect θ requires an assumption about the missing trial control mean."
   };
   const structural = {
     unrestricted: "All seven components belong to this model. Individual terms can be zero for this record or these settings.",
@@ -159,7 +159,7 @@
     by("delta").closest("label").hidden = isTrial;
     by("pattern").closest("label").hidden = isTrial || common;
     by("v0").closest("label").hidden = isTrial;
-    by("delta-label").textContent = isEct ? "External mean shift below 0.4X" : "Control-mean difference";
+    by("delta-label").textContent = isEct ? "External control mean shift below 0.4X" : "Control-mean difference";
     by("law-note").textContent = notes[model];
     const x = Number(by("x").value);
     const r = EifModels.evaluate(model, {

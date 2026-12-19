@@ -25,7 +25,7 @@
         <legend class="sr">Choose the conditional control means in Figure 7</legend>
         <input class="sr" type="radio" id="equal" name="scenario" checked><label for="equal">Equal means</label>
         <input class="sr" type="radio" id="unequal" name="scenario"><label for="unequal">Unequal means</label>
-        <span class="case-info">Both examples use the same 4,000 participants and two folds. Only the external outcomes change.</span>
+        <span class="case-info">Both examples use the same 4,000 participants and two folds. Only the external control outcomes change.</span>
         <div class="results" aria-live="polite" aria-atomic="true">
           <article class="case same" aria-label="Equal control means">
             <h2><small>Figure 7(a) and (c)</small>Both control means are <span>1 + <i>x</i></span>.</h2>
@@ -84,7 +84,7 @@
             <p class="decision"><strong>Do not reject at 5%.</strong> The observed <i>Z</i> lies between the critical values. This result cannot establish equality of the control means.</p>
           </article>
           <article class="case gap" aria-label="Unequal control means">
-            <h2><small>Figure 7(b) and (d)</small>Internal mean <span>1 + <i>x</i></span> · External mean <span>3<i>x</i></span>.</h2>
+            <h2><small>Figure 7(b) and (d)</small>Internal control mean <span>1 + <i>x</i></span> · External control mean <span>3<i>x</i></span>.</h2>
             <div class="ur-plots">
               <figure><figcaption><span class="step">01</span> Compare the two estimates</figcaption>
 <svg role="img" aria-label="HCT-R 0.9737 to HCT-U 1.0405. Signed difference 0.0668." viewBox="0 0 448 222" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
@@ -114,7 +114,7 @@
 <text x="196.06" y="157.00" fill="#183840" font-size="17" font-weight="600" text-anchor="middle">0.9737</text>
 <text x="260.00" y="213.00" fill="#183840" font-size="16" font-weight="400" text-anchor="middle">Estimated treatment contrast</text>
 </svg>
-              <p>Subtract 1 from each external outcome at <i>x</i> = 0 and add 1 at <i>x</i> = 1. HCT-U now gives the larger estimate.</p></figure>
+              <p>Subtract 1 from each external control outcome at <i>x</i> = 0 and add 1 at <i>x</i> = 1. HCT-U now gives the larger estimate.</p></figure>
               <figure><figcaption><span class="step">02</span> Divide by the paired standard error</figcaption>
 <svg role="img" aria-label="Observed Z 4.39. The rejection regions lie below −1.96 and above 1.96." viewBox="0 0 448 222" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
 <polygon points="145.6,163 145.6,144.5 149.5,140.7 153.4,136.4 157.4,131.5 161.3,126.1 165.2,120.2 169.1,113.8 173.0,107.0 177.0,99.9 180.9,92.5 184.8,85.0 188.7,77.6 192.6,70.3 196.6,63.4 200.5,56.9 204.4,51.2 208.3,46.3 212.2,42.3 216.2,39.3 220.1,37.5 224.0,36.9 227.9,37.5 231.8,39.3 235.8,42.3 239.7,46.3 243.6,51.2 247.5,56.9 251.4,63.4 255.4,70.3 259.3,77.6 263.2,85.0 267.1,92.5 271.0,99.9 275.0,107.0 278.9,113.8 282.8,120.2 286.7,126.1 290.6,131.5 294.6,136.4 298.5,140.7 302.4,144.5 302.4,163" fill="#dceee9"/>
@@ -158,7 +158,7 @@
         <summary>How can unequal control means go undetected?</summary>
         <div class="explain">
           <p>The null hypothesis is equality of the two conditional control means at almost every profile represented in both sources. The test measures a single weighted average. Contributions can cancel across profiles even when both conditional means differ by source.</p>
-          <p>Consider a separate population with two equally common trial profiles. At each profile let <i>δ</i> be the internal mean minus the external mean. The limiting internal shares are 0.5 for HCT-R at both profiles and 0.8 and 0.2 for HCT-U. Change the sign of the first mean difference to see what happens.</p>
+          <p>Consider a separate population with two equally common trial profiles. At each profile let <i>δ</i> be the internal control mean minus the external control mean. The limiting internal control shares are 0.5 for HCT-R at both profiles and 0.8 and 0.2 for HCT-U. Change the sign of the first mean difference to see what happens.</p>
           <fieldset class="two-profile">
             <legend class="sr">Choose the control mean differences across profiles</legend>
             <input class="sr" type="radio" name="direction" id="reinforce" checked><label for="reinforce">Opposite signs</label>
@@ -170,10 +170,10 @@
                 <tbody><tr><th scope="row"><i>x</i> = 0</th><td>−0.30</td><td><span class="add">−0.25</span><span class="zero">+0.25</span></td><td><span class="add">+0.0375</span><span class="zero">−0.0375</span></td></tr>
                 <tr><th scope="row"><i>x</i> = 1</th><td>+0.30</td><td>+0.25</td><td>+0.0375</td></tr></tbody>
               </table>
-              <p class="outcome"><span class="add"><strong>Population U − R = 0.075.</strong> The two contributions have the same sign and add.</span><span class="zero"><strong>Population U − R = 0.</strong> The contributions cancel even though the internal mean exceeds the external mean at both profiles.</span></p>
+              <p class="outcome"><span class="add"><strong>Population U − R = 0.075.</strong> The two contributions have the same sign and add.</span><span class="zero"><strong>Population U − R = 0.</strong> The contributions cancel even though the internal control mean exceeds the external control mean at both profiles.</span></p>
             </div>
           </fieldset>
-          <p>These are population contrasts under the working limits in Section 5. For example, take equally likely treatment, internal control and external control groups at each profile, with internal variances (1, 4) and external variances (4, 1). The pooled working ratio is one in both scenarios.</p>
+          <p>These are population contrasts under the working limits in Section 5. For example, take equally likely treatment, internal control and external control groups at each profile, with internal control variances (1, 4) and external control variances (4, 1). The pooled working ratio is one in both scenarios.</p>
           <p>The U–R contrast compares two analyses. To measure how far the HCT-U target lies from the trial effect, we would need the trial effect as the reference. When the common-mean assumption fails, HCT-R itself can depart from the trial effect.</p>
         </div>
       </details>
@@ -201,7 +201,7 @@
         <li><a href="#paired-test">Paired U–R test</a> · Switch the conditional control means in Figure 7 and read the paired comparison.</li>
         <li><a href="lessons/designs/rct.html">RCT</a> · Compare ANOVA and ANCOVA for the same participants.</li>
         <li><a href="lessons/designs/ect.html">ECT</a> · Recalculate the source odds in the eligible two-group sample.</li>
-        <li><a href="lessons/designs/hct.html">HCT-R and HCT-U</a> · Vary external outcomes and the external control variance to see how each enters the estimate.</li>
+        <li><a href="lessons/designs/hct.html">HCT-R and HCT-U</a> · Vary external control outcomes and the external control variance to see how each enters the estimate.</li>
       </ul></div>
       <div><h3>Influence functions and efficiency</h3><ul>
         <li><a href="lessons/eif/eif-models.html">Four observed-data models</a> · Trace each estimator to the groups it uses.</li>
@@ -240,24 +240,24 @@
     </table></div>
     <p>The scorer standard error is the standard deviation of its normalized influence values divided by the square root of that design's total analyzed size. The influence values already account for the trial fraction.</p>
     <div class="notes">
-      <div><h3>What the weight uses</h3><p>The internal share, λ(<i>x</i>), depends on how many controls each source contributes at that profile and how variable their outcomes are. The hybrid analysis uses the randomized control mean alone where only trial participants are observed.</p></div>
+      <div><h3>What the weight uses</h3><p>Let λ(<i>x</i>) ∈ [0, 1] denote the internal control share at a shared profile <i>x</i>. The external control share is 1 − λ(<i>x</i>). Under the precision rule, each control group receives a share proportional to its probability of observation divided by its outcome variance at that profile. At trial-only profiles use the internal control mean alone.</p></div>
       <div><h3>What the estimate means</h3><p>The randomized contrast identifies the trial effect under trial consistency, randomization, and treatment positivity. The ECT identifies its trial effect under consistency for the trial treatment and for the external control mean, mean transportability, and external support. AIPW-R pools controls under a common conditional mean and allows unequal control variances. AIPW-U estimates a contrast defined by the precision-weighted control mean. A discrepancy between the control means can shift that target away from the trial effect.</p><a class="text-link" href="downloads/control-means.pdf">Compare the two control-mean models <span>(PDF)</span></a></div>
     </div>
     <div class="intro">
       <div class="intro-text"><h3>Choosing how much to borrow</h3>
-        <p>A larger external variance gives less weight to external controls. If the two means differ, changing this weight also changes the hybrid treatment contrast.</p>
+        <p>Under the precision rule, a larger external control variance gives less weight to external controls. If the two means differ, changing this weight also changes the hybrid treatment contrast.</p>
         <p>Try the three variances, then <a href="lessons/designs/hct.html">compare the fitted control means</a> in the six-record example. Return to the <a href="#paired-test">paired U–R test</a> for inference using the two fitted weighting rules.</p></div>
     <div class="weight-box">
       <h3>How the hybrid control mean moves</h3>
-      <p>At one covariate profile, set the trial control mean to 0 and the external mean to 3. The diamond shows the hybrid mean as the external variance changes.</p>
+      <p>At one covariate profile, set the internal control mean to 0 and the external control mean to 3. The diamond shows the hybrid mean as the external control variance changes.</p>
       <fieldset class="experiment"><legend>External control variance</legend>
-        <input type="radio" id="v1" name="variance" aria-label="Variance 1, internal share one third, hybrid mean 2.0" checked><label for="v1">1</label>
-        <input type="radio" id="v2" name="variance" aria-label="Variance 2, internal share one half, hybrid mean 1.5"><label for="v2">2</label>
-        <input type="radio" id="v4" name="variance" aria-label="Variance 4, internal share two thirds, hybrid mean 1.0"><label for="v4">4</label>
+        <input type="radio" id="v1" name="variance" aria-label="External control variance 1, internal control share one third, hybrid mean 2.0" checked><label for="v1">1</label>
+        <input type="radio" id="v2" name="variance" aria-label="External control variance 2, internal control share one half, hybrid mean 1.5"><label for="v2">2</label>
+        <input type="radio" id="v4" name="variance" aria-label="External control variance 4, internal control share two thirds, hybrid mean 1.0"><label for="v4">4</label>
         <div class="readings">
-          <div class="reading r1"><div class="scale" aria-hidden="true" style="--at:66.667%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Trial</span><span>External · 3</span></div><p><strong>2.0</strong> hybrid mean <span>·</span> <b>⅓</b> internal share</p></div>
-          <div class="reading r2"><div class="scale" aria-hidden="true" style="--at:50%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Trial</span><span>External · 3</span></div><p><strong>1.5</strong> hybrid mean <span>·</span> <b>½</b> internal share</p></div>
-          <div class="reading r4"><div class="scale" aria-hidden="true" style="--at:33.333%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Trial</span><span>External · 3</span></div><p><strong>1.0</strong> hybrid mean <span>·</span> <b>⅔</b> internal share</p></div>
+          <div class="reading r1"><div class="scale" aria-hidden="true" style="--at:66.667%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Internal controls</span><span>External controls · 3</span></div><p><strong>2.0</strong> hybrid mean <span>·</span> <b>⅓</b> internal control share</p></div>
+          <div class="reading r2"><div class="scale" aria-hidden="true" style="--at:50%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Internal controls</span><span>External controls · 3</span></div><p><strong>1.5</strong> hybrid mean <span>·</span> <b>½</b> internal control share</p></div>
+          <div class="reading r4"><div class="scale" aria-hidden="true" style="--at:33.333%"><i></i></div><div class="ends" aria-hidden="true"><span>0 · Internal controls</span><span>External controls · 3</span></div><p><strong>1.0</strong> hybrid mean <span>·</span> <b>⅔</b> internal control share</p></div>
         </div>
       </fieldset>
       <p class="assumptions">Trial participation and randomization probabilities are both 0.5. The trial control variance is 1.</p>
@@ -281,7 +281,7 @@ source("worked-example.R")</code></pre>
     <details><summary>Input columns and returned estimates</summary>
       <div class="details-inner"><p><code>Y</code> is the outcome, <code>A</code> indicates active treatment, and <code>R</code> indicates trial participation. An RCT uses trial records only. In an ECT, <code>A == R</code>.</p>
       <dl><dt><code>aipw_rct()</code></dt><dd><code>e, m1, m10</code></dd><dt><code>aipw_ect()</code></dt><dd><code>p, m0</code></dd><dt><code>aipw_hct(&hellip;, control_mean = "restricted")</code></dt><dd><code>p, e, m1, mP, r_R</code></dd><dt><code>aipw_hct(&hellip;, control_mean = "unrestricted")</code></dt><dd><code>p, e, m1, m10, m0, v10, v0</code></dd></dl>
-      <p><code>p</code> is the probability of trial participation. <code>e</code> is the trial treatment probability. <code>m1</code>, <code>m10</code>, and <code>m0</code> are the three group means. <code>v10</code> and <code>v0</code> are the internal and external control variances. For AIPW-R, <code>mP</code> is the shared control mean and <code>r_R</code> is the working internal-to-external variance ratio. For AIPW-U the conditional ratio is <code>v10 / v0</code>. In an ECT, <code>p</code> and <code>m0</code> correspond to <i>p</i><sub>E</sub> and <i>m</i><sub>0,E</sub> in the two-group sample.</p>
+      <p><code>p</code> is the probability of trial participation. <code>e</code> is the trial treatment probability. <code>m1</code>, <code>m10</code>, and <code>m0</code> are the three group means. <code>v10</code> and <code>v0</code> are the internal and external control variances. For AIPW-R, <code>mP</code> is the shared control mean and <code>r_R</code> is the working internal-to-external control variance ratio. For AIPW-U the conditional ratio is <code>v10 / v0</code>. In an ECT, <code>p</code> and <code>m0</code> correspond to <i>p</i><sub>E</sub> and <i>m</i><sub>0,E</sub> in the two-group sample.</p>
       <p>Each estimator returns the estimate, an influence-function standard error for independent mixture sampling, centered influence values, and their components. Both hybrid estimators also return the internal control share. These standard errors require the model-specific assumptions, finite influence-function variance, and sufficiently accurate nuisance predictions. The clinical analysis above uses a joint sandwich conditional on the group counts in each evaluation fold.</p></div>
     </details>
   </section>

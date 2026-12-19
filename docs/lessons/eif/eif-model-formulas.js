@@ -37,7 +37,7 @@
     derivativeMultiplier: entry('Share-derivative multiplier c(X)', 'The product δ(X)λ(X){1 − λ(X)} on shared support.', 'It scales all three corrections for estimating the precision share and vanishes when the two control means agree.'),
     conditionalContrast: entry('Conditional treatment contrast t_λ(X)', 'The trial treatment mean minus the hybrid control mean at X, where λ(X) is the internal-control share.', 'Averaging this contrast over trial covariates gives the borrowing target.'),
     borrowingTarget: entry('HCT-U statistical target θ̃_λ', 'The average of the conditional treatment contrast t_λ(X) over the trial covariate distribution.', 'This is the statistical target of AIPW-U. It can differ from the trial treatment effect when the control means differ.'),
-    hybridExternalTarget: entry('Hybrid target with a fixed external-only comparator', 'The trial mean under treatment minus the external control mean standardized to all trial covariates, with the internal share fixed at zero.', 'This target requires external control support throughout the trial covariate distribution.'),
+    hybridExternalTarget: entry('Hybrid target with a fixed external-only comparator', 'The trial mean under treatment minus the external control mean standardized to all trial covariates, with the internal control share fixed at zero.', 'This target requires external control support throughout the trial covariate distribution.'),
     hybridExternalEIF: entry('Hybrid EIF with a fixed external-only comparator', 'The efficient influence function for the external-only comparator target under the original hybrid sampling law.', 'All trial records contribute to standardization. The treated outcome residual still uses the trial randomization probability.'),
     causalGap: entry('Hybrid target minus trial effect', 'The HCT-U statistical target minus the trial effect.', 'This difference is expressed in outcome units.'),
     pooledMean: entry('Common control mean m_P(X)', 'The mean of Y among all controls given X. Under control-mean transportability both source-specific control means equal it on shared support.', 'The HCT-R EIF can use both groups to estimate this one mean.'),
@@ -162,7 +162,7 @@
     'The trial is indicated by R = 1. Groups 1, (1, 0), and 0 denote trial treatment, trial control, and external control. ' +
     'Treatment allocation is known. The expectation E<sub>R</sub> averages over trial covariates.' ) +
     groupDefinition + weightDefinition + para(
-    'The precision rule is defined on shared support with positive control variances. At trial-only profiles use the internal share of one and evaluate only the trial contributions. At external-only profiles the EIF is zero. The variance bound assumes square-integrable contributions.'));
+    'The precision rule is defined on shared support with positive control variances. At trial-only profiles use the internal control share of one and evaluate only the trial contributions. At external-only profiles the EIF is zero. The variance bound assumes square-integrable contributions.'));
   const full = para('The HCT-U target ' + math(target) + ' averages the difference between the trial treatment mean and the precision-weighted control mean over trial covariates. The randomized groups also identify ' + math(theta) + ' under the trial assumptions. Write ' +
     math(k + eq + cdef) + ' and ' + math(eg + eq + diff(Y, mg)) + '.') +
     display('HCT-U efficient influence function', [
@@ -204,15 +204,15 @@
       para('For the same hybrid sample, the restricted trial-effect gradient is the projection of the unrestricted trial-effect gradient onto the common-mean tangent space. Its variance cannot exceed the original bound. This comparison holds the sampling law and the number of records fixed.')) +
     hctNote;
 
-  const rct = para('Removing external records leaves a randomized trial. The internal share is fixed at one and the borrowing target equals the trial effect. Each record now belongs to the trial, so R = π<sub>R</sub> = 1.') +
+  const rct = para('Removing external records leaves a randomized trial. The internal control share is fixed at one and the borrowing target equals the trial effect. Each record now belongs to the trial, so R = π<sub>R</sub> = 1.') +
     display('RCT efficient influence function', [
       [phi('RCT'), eq + m(1) + minus + m('10') + minus + theta],
       ['', plus + frac(A,e) + res(1)],
       ['', minus + frac(complement(A),complement(e)) + res('10')]
     ]) +
-    para('The external residual and all three share derivatives drop out. The two remaining residuals correct the treatment and control means with their known randomization probabilities.') +
+    para('The external control residual and all three share derivatives drop out. The two remaining residuals correct the treatment and control means with their known randomization probabilities.') +
     disclosure('Using only trial outcomes in a hybrid sample',
-      para('If all hybrid records are retained but the internal share is fixed at one, the external records contribute zero. The trial contribution still has to be normalized for the hybrid mixture. Conditioning the sample on trial membership gives the pure RCT expression above.') +
+      para('If all hybrid records are retained but the internal control share is fixed at one, the external records contribute zero. The trial contribution still has to be normalized for the hybrid mixture. Conditioning the sample on trial membership gives the pure RCT expression above.') +
       display('Trial-only gradient normalized for HCT mixture sampling', [
         [trial, eq + frac(R,piR) + braces(m(1) + minus + m('10') + minus + theta)],
         ['', plus + trialResidual + minus + frac(I('10'), piR + braces(complement(e))) + res('10')]
@@ -235,7 +235,7 @@
       [phi('ECT'), eq + frac(R,piRE) + braces(Y + minus + mE(0) + minus + thetaE)],
       ['', minus + frac(wrap(complement(R)) + oddsE, piRE) + Eres]
     ]) +
-    para('The internal share is fixed at zero. Under the ECT law the treated residual and trial standardization combine because all trial participants are treated. The external residual is reweighted by the ECT source odds. Under consistency, mean transportability of the control outcome and external support, ' + math(thetaE + eq + theta) + ' for the ECT trial population.') +
+    para('The internal control share is fixed at zero. Under the ECT law the treated residual and trial standardization combine because all trial participants are treated. The external control residual is reweighted by the ECT source odds. Under consistency, mean transportability of the control outcome and external support, ' + math(thetaE + eq + theta) + ' for the ECT trial population.') +
     display('Combining the two treated terms', [
       [braces(mE(1) + minus + mE(0) + minus + thetaE) + plus + braces(diff(Y,mE(1))), eq + Y + minus + mE(0) + minus + thetaE]
     ]) +

@@ -22,10 +22,10 @@
 
 <section id="law">
 <h2>Borrowing and the trial effect</h2>
-<p>In HCT-U the conditional control means are unrestricted. Consider an iid mixture of trial and external records. Each record has a binary covariate <i>X</i>. Trial participants (<i>R</i> = 1) receive treatment (<i>A</i> = 1) with known probability ⅔ or concurrent control with probability ⅓. External participants (<i>R</i> = 0) all receive control. Treatment adds one unit to the trial control mean in both strata.</p>
+<p>In HCT-U the conditional control means are unrestricted. Consider an iid mixture of trial and external control records. Each record has a binary covariate <i>X</i>. Trial participants (<i>R</i> = 1) receive treatment (<i>A</i> = 1) with known probability ⅔ or concurrent control with probability ⅓. External controls have <i>R</i> = 0. Treatment adds one unit to the trial control mean in both strata.</p>
 
 <form id="settings" class="controls">
-<div><label for="delta">Internal minus external control mean, δ</label><div class="range"><input id="delta" type="range" min="-1" max="1" step=".05" value=".2"><output for="delta" id="delta-value">0.20</output></div></div>
+<div><label for="delta">Control mean difference, δ (internal controls minus external controls)</label><div class="range"><input id="delta" type="range" min="-1" max="1" step=".05" value=".2"><output for="delta" id="delta-value">0.20</output></div></div>
 <div><label for="v0">External control variance, <i>v</i>₀</label><div class="range"><input id="v0" type="range" min=".25" max="4" step=".05" value="1"><output for="v0" id="v0-value">1.00</output></div></div>
 <div><label for="pattern">Discrepancy across strata</label><select id="pattern"><option value="constant">Same δ in both strata</option><option value="concentrated">Zero at X = 0 and 2δ at X = 1</option></select></div>
 <div><label for="overlap">Trial membership probability, <i>p</i>(<i>x</i>)</label><select id="overlap"><option value="even">½ in each stratum</option><option value="uneven">⅓ at X = 0 and ⅔ at X = 1</option></select></div>
@@ -33,18 +33,23 @@
 
 <div class="table-wrap" role="region" aria-label="Calculated stratum values" tabindex="0">
 <table><caption>How each covariate stratum enters the target</caption>
-<thead><tr><th scope="col"><i>x</i></th><th scope="col">Pr(<i>R</i> = 1 | <i>x</i>)</th><th scope="col">Trial mix<br>Pr(<i>x</i> | <i>R</i> = 1)</th><th scope="col">Discrepancy<br>δ(<i>x</i>)</th><th scope="col">Internal share<br>λ(<i>x</i>)</th><th scope="col">Stratum difference<br>[1 − λ(<i>x</i>)]δ(<i>x</i>)</th></tr></thead>
+<thead><tr><th scope="col"><i>x</i></th><th scope="col">Pr(<i>R</i> = 1 | <i>x</i>)</th><th scope="col">Trial profile share<br>Pr(<i>x</i> | <i>R</i> = 1)</th><th scope="col">Discrepancy<br>δ(<i>x</i>)</th><th scope="col">Internal control share<br>λ(<i>x</i>)</th><th scope="col">Stratum difference<br>[1 − λ(<i>x</i>)]δ(<i>x</i>)</th></tr></thead>
 <tbody id="strata-rows"></tbody></table></div>
 <div class="measures" aria-live="polite" aria-atomic="true">
 <div><span>Trial effect θ</span><strong id="trial-value">1.000</strong></div>
 <div><span>HCT-U target θ̃<sub>λ</sub></span><strong id="tce-value">1.150</strong></div>
 <div><span>Difference θ̃<sub>λ</sub> − θ</span><strong id="gap-value">0.150</strong></div>
 </div>
-<p>The precision rule assigns internal controls a share proportional to their availability divided by their variance. At the starting settings, the external share is ¾. A control discrepancy of 0.20 then shifts the borrowing target by 0.15 outcome units. Increase the external variance to see why a less precise external cohort has a smaller effect on the contrast.</p>
+<p>Let λ(<i>x</i>) ∈ [0, 1] denote the internal control share at a shared profile <i>x</i>. The external control share is 1 − λ(<i>x</i>). This example uses the share that minimizes the conditional variance of the combined control residuals. At the starting settings, the two control variances are equal. Internal controls account for ¼ of the controls in each stratum and receive ¼ of the weight. The external control share is ¾, so the contrast increases by ¾ × 0.20 = 0.15 outcome units. Increase the external control variance to see how its weight falls.</p>
 <details><summary>See the data law and target formulas</summary>
 <p>At the central law, Pr(<i>X</i> = 1) = ½. Write <i>p</i>(<i>x</i>) = Pr(<i>R</i> = 1 | <i>X</i> = <i>x</i>). Set <i>e</i> = ⅔ and &pi;<sub>R</sub> = Pr(<i>R</i> = 1). Conditional means are <i>m</i><sub>1,0</sub>(<i>x</i>) = 0.4<i>x</i> for internal controls, <i>m</i><sub>1</sub>(<i>x</i>) = 0.4<i>x</i> + 1 for treated participants, and <i>m</i><sub>0</sub>(<i>x</i>) = 0.4<i>x</i> − δ(<i>x</i>) for external controls. The two trial variances are one. For each group <i>g</i>, generate <i>Y</i> = <i>m</i><sub>g</sub>(<i>x</i>) + √<i>v</i><sub>g</sub>(<i>x</i>) <i>Z</i>, with <i>Z</i> equal to −√3, 0, or √3 with probabilities ⅙, ⅔, and ⅙. Exact sums over these 18 possible records give every expectation below.</p>
+<p>Fix <i>x</i> and vary λ = λ(<i>x</i>). Write <i>s</i><sub>1,0</sub> = <i>p</i>(1 − <i>e</i>) and <i>s</i><sub>0</sub> = 1 − <i>p</i> for the probabilities of observing an internal control and an external control. Subtract the corresponding control mean from each outcome. Weight the residual by λ/<i>s</i><sub>1,0</sub> for an internal control or (1 − λ)/<i>s</i><sub>0</sub> for an external control. The conditional variance of the resulting contribution is</p>
+<p class="equation"><i>V</i><sub>x</sub>(λ) = λ²<i>v</i><sub>1,0</sub>/<i>s</i><sub>1,0</sub> + (1 − λ)²<i>v</i><sub>0</sub>/<i>s</i><sub>0</sub>.</p>
+<p>At this profile the two groups contribute the following amounts of precision.</p>
 <p class="equation"><i>J</i><sub>1,0</sub>(<i>x</i>) = <i>p</i>(<i>x</i>)(1 − <i>e</i>) / <i>v</i><sub>1,0</sub>(<i>x</i>), &nbsp; <i>J</i><sub>0</sub>(<i>x</i>) = [1 − <i>p</i>(<i>x</i>)] / <i>v</i><sub>0</sub>(<i>x</i>)</p>
-<p class="equation">λ(<i>x</i>) = <i>J</i><sub>1,0</sub>(<i>x</i>) / [<i>J</i><sub>1,0</sub>(<i>x</i>) + <i>J</i><sub>0</sub>(<i>x</i>)]</p>
+<p>With <i>r</i>(<i>x</i>) = <i>v</i><sub>1,0</sub>(<i>x</i>)/<i>v</i><sub>0</sub>(<i>x</i>), the unique minimizer is</p>
+<p class="equation">λ<sub>opt</sub>(<i>x</i>) = λ(<i>x</i>;<i>r</i>(<i>x</i>)) = <i>J</i><sub>1,0</sub>(<i>x</i>) / [<i>J</i><sub>1,0</sub>(<i>x</i>) + <i>J</i><sub>0</sub>(<i>x</i>)]</p>
+<p>Hereafter λ denotes this precision rule. In HCT-U, the minimum concerns only the control residual variance. When the control means differ, the share also enters the target.</p>
 <p>The HCT-U statistical target θ̃<sub>λ</sub> averages <i>m</i><sub>1</sub>(<i>X</i>) − λ(<i>X</i>)<i>m</i><sub>1,0</sub>(<i>X</i>) − [1 − λ(<i>X</i>)]<i>m</i><sub>0</sub>(<i>X</i>) over trial covariates. The trial effect θ averages <i>m</i><sub>1</sub>(<i>X</i>) − <i>m</i><sub>1,0</sub>(<i>X</i>) over the same distribution. Their difference averages [1 − λ(<i>X</i>)]δ(<i>X</i>) over trial covariates. This comparison uses the trial effect as its reference. The paired U–R test in Section 5 instead compares the AIPW-U and AIPW-R estimates fitted to the same hybrid records.</p>
 </details>
 </section>
@@ -69,14 +74,14 @@
 <div><span>Slope from E[φℓ]</span><strong id="gradient">−0.03750</strong></div>
 <div><span>Slope by finite difference</span><strong id="difference">−0.03750</strong></div>
 </div>
-<p>At the starting settings, a first-order increase in external log variance moves the HCT-U target at −0.0375 units per unit ε. The trial effect stays fixed. The two slopes come from separate calculations. The first uses the EIF at ε = 0. The second evaluates the selected target at ε = ±0.0001 and divides the difference by 0.0002.</p>
+<p>At the starting settings, a first-order increase in log external control variance moves the HCT-U target at −0.0375 units per unit ε. The trial effect stays fixed. The two slopes come from separate calculations. The first uses the EIF at ε = 0. The second evaluates the selected target at ε = ±0.0001 and divides the difference by 0.0002.</p>
 <details><summary>Trace the score through the EIF</summary>
 <p>For the selected path, ℓ(<i>O</i>) = <strong id="path-score"></strong>. Here <i>I</i><sub>0</sub> indicates an external control, and <i>I</i><sub>1,0</sub> an internal control. An outcome path multiplies each baseline atom’s probability by exp(εℓ) and normalizes the probabilities within its stratum and group. The source and covariate paths instead add ε to the corresponding log odds.</p>
 <table class="components"><caption>Contributions to the slope for <span id="selected-target"></span></caption><thead><tr><th scope="col">EIF contributions</th><th scope="col">E[term × ℓ]</th></tr></thead><tbody>
 <tr><th scope="row">Trial standardization and outcome means</th><td id="fixed-part"></td></tr>
 <tr><th scope="row">Borrowing share through source probabilities</th><td id="source-part"></td></tr>
-<tr><th scope="row">Borrowing share through internal variance</th><td id="internal-part"></td></tr>
-<tr><th scope="row">Borrowing share through external variance</th><td id="external-part"></td></tr>
+<tr><th scope="row">Borrowing share through internal control variance</th><td id="internal-part"></td></tr>
+<tr><th scope="row">Borrowing share through external control variance</th><td id="external-part"></td></tr>
 </tbody></table>
 <p>The first row treats the share as fixed when taking the derivative. For the borrowing target, the remaining rows differentiate the share itself. At each stratum they enter the target derivative through −δ(<i>x</i>) <i>d</i>λ(<i>x</i>)/<i>d</i>ε. For the difference between targets, subtract the trial-effect EIF from the HCT-U target EIF. The trial effect itself has no borrowing-share terms.</p>
 </details>

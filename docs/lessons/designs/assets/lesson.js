@@ -42,10 +42,10 @@ function refreshLesson() {
       result = hybrid(model, shift, Number(byId("external-v").value));
       const restricted = model === "hct-r";
       byId("method").textContent = restricted ? "AIPW-R" : "AIPW-U";
-      byId("control-heading").textContent = restricted ? "Common mean" : "Hybrid mean";
+      byId("control-heading").textContent = restricted ? "Common control mean" : "Hybrid control mean";
       byId("interpretation").textContent = restricted ?
-        "The common control regression is refitted to both control groups when external outcomes change. The variance ratio weights their residuals." :
-        "The working control means are supplied separately. Changing the external outcomes changes their residuals. Changing their variance also changes the internal share and the hybrid mean.";
+        "The common control regression is refitted to both control groups when external control outcomes change. The variance ratio weights their residuals." :
+        "The working control means are supplied separately. Changing the external control outcomes changes their residuals. Changing their variance also changes the internal control share and the hybrid control mean.";
       writeRows("records", result.rows.map(row => [row.id, group(row), row.x.toFixed(2),
         row.y.toFixed(1), number(row.lambda), number(row.control), number(row.value)]));
       writeRows("terms", result.terms.map(([label, value]) => [label, number(value)]));

@@ -101,11 +101,36 @@ The statistical target is a population quantity. A hat marks the AIPW estimate c
 | HCT-R | $`\mathbb{E}_{R}[m_{1} - m_{\mathrm{P}}]`$ | $`\widehat{\theta}_{\text{HCT-R}}`$ | `aipw_hct()`<br>`control_mean = "restricted"` |
 | HCT-U | $`\widetilde{\theta}_{\lambda} = \mathbb{E}_{R}[m_{1} - \widetilde{m}_{\lambda}]`$ | $`\widehat{\theta}_{\text{HCT-U}}`$ | `aipw_hct()`<br>`control_mean = "unrestricted"` |
 
-Under the identification assumptions in Table 1, the first three targets equal the trial effect $`\theta`$ in their respective trial populations. In HCT-U, the two control means can differ. On shared support, the hybrid mean is $`\widetilde{m}_{\lambda} = \lambda m_{1,0} + (1-\lambda)m_0`$. At trial-only profiles it is $`m_{1,0}`$.
+Under the identification assumptions in Table 1, the first three targets equal the trial effect $`\theta`$ in their respective trial populations.
 
 **ECT.** After selecting the trial treatment and external control groups, `p` and `m0` represent $`p_E`$ and $`m_{0,E}`$. The estimator uses the observed trial treatment outcomes directly.
 
 **HCT.** The columns `m1`, `m10` and `m0` represent $`m_1`$, $`m_{1,0}`$ and $`m_0`$. AIPW-R uses the pooled control mean `mP` ($`m_{\mathrm{P}}`$) and one working variance ratio `r_R` per training fold. AIPW-U uses the conditional ratio $`r(x)=v_{1,0}(x)/v_0(x)`$ from `v10` and `v0`.
+
+### How much weight should each control group receive?
+
+At a shared baseline profile $`x`$, let $`\lambda(x)\in[0,1]`$ be the internal control share. The external control share is $`1-\lambda(x)`$. The hybrid control mean is
+
+$$
+\widetilde m_\lambda(x)=\lambda(x)m_{1,0}(x)+\{1-\lambda(x)\}m_0(x).
+$$
+
+At trial-only profiles we use the internal control mean alone. In HCT-R the two means agree on shared support, so the choice of share affects precision while leaving the mean unchanged.
+
+Fix $`x`$ and write $`\lambda=\lambda(x)`$. Write $`p=p(x)`$ for the trial participation probability and $`e=e(x)`$ for the treatment probability in the trial. Let $`s_{1,0}=p(1-e)`$ and $`s_0=1-p`$ be the probabilities of observing an internal control and an external control. Center each control outcome at its own group's conditional mean. Weight the internal control residual by $`\lambda/s_{1,0}`$ and the external control residual by $`(1-\lambda)/s_0`$. Each participant contributes to at most one of these terms, so the conditional variance of their sum is
+
+$$
+V_x(\lambda)=\lambda^2\frac{v_{1,0}(x)}{s_{1,0}}+(1-\lambda)^2\frac{v_0(x)}{s_0}.
+$$
+
+For finite, positive conditional control variances, the precision contributions are $`J_{1,0}=s_{1,0}/v_{1,0}(x)`$ and $`J_0=s_0/v_0(x)`$. With $`r(x)=v_{1,0}(x)/v_0(x)`$, setting the derivative to zero gives the unique minimizer
+
+$$
+\lambda_{\mathrm{opt}}(x)=\lambda(x;r(x))=\frac{J_{1,0}}{J_{1,0}+J_0}
+=\frac{p(1-e)}{p(1-e)+(1-p)r(x)}.
+$$
+
+`precision_share(p, e, v10, v0)` returns this share. For example, with equal control probabilities and conditional variances of 1 for internal controls and 4 for external controls, internal controls supply four fifths of the precision. In HCT-U, the minimum applies only to the control residual variance. When the means differ, varying the share can change the treatment contrast itself.
 
 ## Reproduce the SIM review
 
@@ -177,7 +202,7 @@ In the RCT and HCT, `e` is the known treatment probability within the trial. In 
 
 For HCT-R, `r_R` is the working ratio of mean squared residuals around the pooled regression. The earlier column name `rho` is accepted for compatibility. The efficient score uses the true conditional variance ratio, which can vary by covariate profile.
 
-For **HCT-U**, the estimator uses separate means and both variances. Their conditional ratio enters the internal share $`\lambda(x)`$. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda}-\theta=\mathbb{E}_R[(1-\lambda)(m_{1,0}-m_0)]`$, with zero contribution at trial-only profiles.
+For **HCT-U**, the estimator uses separate means and both variances. The fitted variance ratio, trial participation probability and treatment allocation determine the internal control share. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda}-\theta=\mathbb{E}_R[(1-\lambda)(m_{1,0}-m_0)]`$, with zero contribution at trial-only profiles.
 
 Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both options of `aipw_hct()` also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
 

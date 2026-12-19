@@ -117,8 +117,8 @@ function inspect(settings) {
 }
 
 const pathNotes = {
-  "external-variance": "Tilt external outcomes toward both tails. The external mean stays fixed. Its log variance grows at unit speed at ε = 0, so the precision rule gives more weight to internal controls.",
-  "external-mean": "Tilt external outcomes toward larger values. At ε = 0 the external mean increases by one outcome unit per unit ε. Symmetry makes its first-order variance change zero.",
+  "external-variance": "Tilt external control outcomes toward both tails. The external control mean stays fixed. Its log variance grows at unit speed at ε = 0, so the precision rule gives more weight to internal controls.",
+  "external-mean": "Tilt external control outcomes toward larger values. At ε = 0 the external control mean increases by one outcome unit per unit ε. Symmetry makes its first-order variance change zero.",
   "internal-variance": "Tilt internal control outcomes toward both tails. Their mean stays fixed and their log variance grows at unit speed at ε = 0. The precision rule shifts weight toward external controls.",
   source: "Increase the log odds of trial membership by ε in both strata. This can change both the borrowing share and the distribution of X among trial participants.",
   "case-mix": "Increase the population log odds of X = 1 by ε. The conditional outcome laws and borrowing shares stay fixed. Choose discrepancy concentrated at X = 1 to see the effect of changing the trial mix."
