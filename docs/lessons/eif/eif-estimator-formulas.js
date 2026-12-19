@@ -109,7 +109,7 @@
       'The estimate is in outcome units.');
   }
   const thetaU = pointEstimate('U','HCT-U','AIPW-U estimate in HCT-U',
-    'Estimates the precision-weighted statistical target θ̃_λ, which can differ from the trial effect θ.');
+    'Estimates the precision-weighted statistical target θ̃_{λ∗}, which can differ from the trial effect θ.');
   const thetaR = pointEstimate('R','HCT-R','AIPW-R estimate in HCT-R',
     'Estimates the trial effect θ under the common control mean and trial identification assumptions.');
   const thetaE = pointEstimate('E','ECT','ECT AIPW estimate',

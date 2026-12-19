@@ -40,17 +40,17 @@ The U–R difference compares two fitted analyses. The displacement $`\widetilde
 
 ## Installation
 
-For the archived replication, download the [0.2.9 source package](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz) and the [standalone worked example](docs/downloads/worked-example.R) to the same folder. In a fresh R session, run the installation commands from that folder. If you use a newer release, keep this archived version in a separate library.
+For the archived replication, download the [0.2.10 source package](docs/downloads/UnifiedEIFHCT_0.2.10.tar.gz) and the [standalone worked example](docs/downloads/worked-example.R) to the same folder. In a fresh R session, run the installation commands from that folder. If you use a newer release, keep this archived version in a separate library.
 
 ```r
-install.packages("UnifiedEIFHCT_0.2.9.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.2.10.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
 <details>
 <summary>Earlier archived source packages</summary>
 
-Earlier source packages are available for [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
+Earlier source packages are available for [0.2.9](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz), [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
 </details>
 
@@ -123,10 +123,12 @@ $$
 V_x\{\lambda(x)\}=\lambda(x)^2\frac{v_{1,0}(x)}{s_{1,0}(x)}+\{1-\lambda(x)\}^2\frac{v_0(x)}{s_0(x)}.
 $$
 
+For a scalar $`\rho>0`$ shared across profiles, define $`\lambda(x;\rho)=s_{1,0}(x)/\{s_{1,0}(x)+s_0(x)\rho\}`$. Even for a constant ratio, the share can vary with $`x`$. Equal conditional variances give $`\lambda(x;1)`$. Evaluating the rule at the true conditional ratio $`r(x)`$ gives the precision share.
+
 For finite, positive conditional control variances, the precision contributions are $`J_{1,0}(x)=s_{1,0}(x)/v_{1,0}(x)`$ and $`J_0(x)=s_0(x)/v_0(x)`$. With $`r(x)=v_{1,0}(x)/v_0(x)`$, setting the derivative to zero gives the unique minimizer
 
 $$
-\lambda_{\mathrm{opt}}(x)=\lambda(x;r(x))=\frac{J_{1,0}(x)}{J_{1,0}(x)+J_0(x)}
+\lambda^\ast(x)=\lambda(x;r(x))=\frac{J_{1,0}(x)}{J_{1,0}(x)+J_0(x)}
 =\frac{p(x)\{1-e(x)\}}{p(x)\{1-e(x)\}+\{1-p(x)\}r(x)}.
 $$
 
@@ -200,14 +202,16 @@ For your own records, pass an outcome data frame and a nuisance-prediction data 
 
 In the RCT and HCT, `e` is the known treatment probability within the trial. In the clinical HCT analysis the reference allocation is 0.5.
 
-For HCT-R, `r_R` is the working ratio of mean squared residuals around the pooled regression. The earlier column name `rho` is accepted for compatibility. The efficient score uses the true conditional variance ratio, which can vary by covariate profile.
+For HCT-R, the input column `r_R` gives one fitted ratio of mean squared residuals about the pooled regression per training fold. The earlier name `rho` is accepted for compatibility. Write $`r_R=\operatorname{plim}\widehat r_R`$ for its positive, finite population limit. Under a common mean and consistent residual moments, it equals the ratio of the two group averages of the conditional variances. If the means differ, each group’s mean squared residual also includes squared error from centering at the pooled regression.
 
-For **HCT-U**, the estimator uses separate means and both variances. The fitted variance ratio, trial participation probability and treatment allocation determine the internal control share. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda}-\theta=\mathbb{E}_R[\{1-\lambda(X)\}\{m_{1,0}(X)-m_0(X)\}]`$, with zero contribution at trial-only profiles.
+The population shares are $`\lambda_R(x)=\lambda(x;r_R)`$ for AIPW-R and $`\lambda_U(x)=\lambda(x;r(x))=\lambda^\ast(x)`$ for AIPW-U. Their difference $`w(x)=\lambda_R(x)-\lambda_U(x)`$ is the change in external share from AIPW-R to AIPW-U. Set $`w(x)=0`$ outside shared support.
+
+For **HCT-U**, the estimator uses separate means and both variances. The fitted variance ratio, trial participation probability and treatment allocation determine the internal control share. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda_U}-\theta=\mathbb{E}_R[\{1-\lambda_U(X)\}\{m_{1,0}(X)-m_0(X)\}]`$, with zero contribution at trial-only profiles.
 
 Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both options of `aipw_hct()` also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
 
 ## Checking the implementation
 
-To check the archived 0.2.9 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.9.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+To check the archived 0.2.10 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.10.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
 The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.

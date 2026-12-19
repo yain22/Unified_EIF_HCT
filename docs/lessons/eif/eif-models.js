@@ -168,7 +168,7 @@
     }, { x, group: by("group").value, z: Number(by("z").value) });
 
     by("target-label").textContent = isTrial || common ? "Trial effect θ" :
-      isEct ? "ECT target θ_E" : "HCT-U target θ̃_λ";
+      isEct ? "ECT target θ_E" : "HCT-U target θ̃_{λ∗}";
     by("target").textContent = fmt(r.target);
     by("gap").textContent = fmt(r.gap);
     by("score").textContent = fmt(r.phi);

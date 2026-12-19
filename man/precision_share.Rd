@@ -27,10 +27,13 @@ contribution is zero for a treated participant and has conditional variance
 V_x(lambda) = lambda^2 * v10/s10 + (1-lambda)^2 * v0/s0.}
 Let \eqn{J_{1,0}=s_{1,0}/v_{1,0}}{J10=s10/v10} and
 \eqn{J_0=s_0/v_0}{J0=s0/v0} denote the two precision contributions.
+For a positive scalar \eqn{\rho}{rho} common to all profiles, the rule is
+\eqn{\lambda(x;\rho)=s_{1,0}/(s_{1,0}+s_0\rho)}{lambda(x; rho) = s10/(s10+s0*rho)}.
+Equal conditional variances give \eqn{\lambda(x;1)}{lambda(x; 1)}.
 With \eqn{r(x)=v_{1,0}/v_0}{r(x)=v10/v0}, the unique minimizer is
-\deqn{\lambda_{\mathrm{opt}}(x)=\lambda(x;r(x))=
+\deqn{\lambda^{\ast}(x)=\lambda(x;r(x))=
 \frac{J_{1,0}}{J_{1,0}+J_0}=\frac{p(1-e)}{p(1-e)+(1-p)r(x)}.}{
-lambda_opt(x) = lambda(x; r(x)) = J10/(J10+J0) = p*(1-e)/(p*(1-e)+(1-p)*r(x)).}
+lambda*(x) = lambda(x; r(x)) = J10/(J10+J0) = p*(1-e)/(p*(1-e)+(1-p)*r(x)).}
 In HCT-R both control means agree, so every share gives the same mean.
 In HCT-U the means may differ. The share can then change the
 target. The minimum concerns only the control residual variance.

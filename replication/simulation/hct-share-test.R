@@ -41,9 +41,9 @@ paired_share_estimate <- function(d, e = 0.5) {
       colSums(count[, controls])
     odds <- (count[,1L]+count[,2L])/count[,3L]
     r_R <- pooled_mse[1L]/pooled_mse[2L]
-    r_U <- v[,2L]/v[,3L]
+    r_x <- v[,2L]/v[,3L]
     share_R <- odds*(1-e)/(odds*(1-e)+r_R)
-    share_U <- odds*(1-e)/(odds*(1-e)+r_U)
+    share_U <- odds*(1-e)/(odds*(1-e)+r_x)
     gap <- mu[,2L]-mu[,3L]
     deriv <- gap*share_U*(1-share_U)
 

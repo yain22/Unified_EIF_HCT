@@ -94,14 +94,16 @@ shared support, and estimates the trial effect using their common regression
 \code{mP}. For the built-in fit, average the squared residuals about this
 pooled mean separately in each control source. The ratio of the internal to
 external averages gives one positive working ratio \code{r_R} per training fold.
+Write \eqn{r_R}{r_R} for its positive, finite probability limit. The population
+share is \eqn{\lambda_R(x)=\lambda(x;r_R)}{lambda_R(x) = lambda(x; r_R)}.
 Efficient weighting requires the true conditional variance ratio. With the same variance ratio,
 the restricted score equals the unrestricted score evaluated at
 \code{m10 = m0 = mP}. It contains only
 standardization and the three outcome-residual components. Unequal true control means violate this restriction; the
 restricted-model standard error then has no automatic trial-effect interpretation.
 HCT-U estimates
-\eqn{E_R[m_1-\lambda m_{1,0}-(1-\lambda)m_0]}{E_R[m1 - lambda*m10 - (1-lambda)*m0]}.
-See \code{\link{precision_share}} for the weight.
+\eqn{E_R[m_1-\lambda_U m_{1,0}-(1-\lambda_U)m_0]}{E_R[m1 - lambda_U*m10 - (1-lambda_U)*m0]}.
+Here \eqn{\lambda_U(x)=\lambda^{\ast}(x)=\lambda(x;r(x))}{lambda_U(x) = lambda*(x) = lambda(x; r(x))}. See \code{\link{precision_share}}.
 If the two control means differ, the HCT-U and ECT contrasts can differ from
 the treatment effect in the trial population.
 

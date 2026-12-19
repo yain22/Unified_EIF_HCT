@@ -33,12 +33,12 @@
 
 <div class="table-wrap" role="region" aria-label="Calculated stratum values" tabindex="0">
 <table><caption>How each covariate stratum enters the target</caption>
-<thead><tr><th scope="col"><i>x</i></th><th scope="col">Pr(<i>R</i> = 1 | <i>x</i>)</th><th scope="col">Trial profile share<br>Pr(<i>x</i> | <i>R</i> = 1)</th><th scope="col">Discrepancy<br>δ(<i>x</i>)</th><th scope="col">Internal control share<br>λ(<i>x</i>)</th><th scope="col">Stratum difference<br>[1 − λ(<i>x</i>)]δ(<i>x</i>)</th></tr></thead>
+<thead><tr><th scope="col"><i>x</i></th><th scope="col">Pr(<i>R</i> = 1 | <i>x</i>)</th><th scope="col">Trial profile share<br>Pr(<i>x</i> | <i>R</i> = 1)</th><th scope="col">Discrepancy<br>δ(<i>x</i>)</th><th scope="col">Internal control share<br>λ<sup>∗</sup>(<i>x</i>)</th><th scope="col">Stratum difference<br>[1 − λ<sup>∗</sup>(<i>x</i>)]δ(<i>x</i>)</th></tr></thead>
 <tbody id="strata-rows"></tbody></table></div>
 <div class="measures" aria-live="polite" aria-atomic="true">
 <div><span>Trial effect θ</span><strong id="trial-value">1.000</strong></div>
-<div><span>HCT-U target θ̃<sub>λ</sub></span><strong id="tce-value">1.150</strong></div>
-<div><span>Difference θ̃<sub>λ</sub> − θ</span><strong id="gap-value">0.150</strong></div>
+<div><span>HCT-U target θ̃<sub>λ<sup>∗</sup></sub></span><strong id="tce-value">1.150</strong></div>
+<div><span>Difference θ̃<sub>λ<sup>∗</sup></sub> − θ</span><strong id="gap-value">0.150</strong></div>
 </div>
 <p>Let λ(<i>x</i>) ∈ [0, 1] denote the internal control share at a shared profile <i>x</i>. The external control share is 1 − λ(<i>x</i>). This example uses the share that minimizes the conditional variance of the combined control residuals. At the starting settings, the two control variances are equal. Internal controls account for ¼ of the controls in each stratum and receive ¼ of the weight. The external control share is ¾, so the contrast increases by ¾ × 0.20 = 0.15 outcome units. Increase the external control variance to see how its weight falls.</p>
 <details><summary>See the data law and target formulas</summary>
@@ -48,9 +48,9 @@
 <p>At this profile the two groups contribute the following amounts of precision.</p>
 <p class="equation"><i>J</i><sub>1,0</sub>(<i>x</i>) = <i>p</i>(<i>x</i>)(1 − <i>e</i>) / <i>v</i><sub>1,0</sub>(<i>x</i>), &nbsp; <i>J</i><sub>0</sub>(<i>x</i>) = [1 − <i>p</i>(<i>x</i>)] / <i>v</i><sub>0</sub>(<i>x</i>)</p>
 <p>With <i>r</i>(<i>x</i>) = <i>v</i><sub>1,0</sub>(<i>x</i>)/<i>v</i><sub>0</sub>(<i>x</i>), the unique minimizer is</p>
-<p class="equation">λ<sub>opt</sub>(<i>x</i>) = λ(<i>x</i>;<i>r</i>(<i>x</i>)) = <i>J</i><sub>1,0</sub>(<i>x</i>) / [<i>J</i><sub>1,0</sub>(<i>x</i>) + <i>J</i><sub>0</sub>(<i>x</i>)]</p>
-<p>Hereafter λ denotes this precision rule. In HCT-U, the minimum concerns only the control residual variance. When the control means differ, the share also enters the target.</p>
-<p>The HCT-U statistical target θ̃<sub>λ</sub> averages <i>m</i><sub>1</sub>(<i>X</i>) − λ(<i>X</i>)<i>m</i><sub>1,0</sub>(<i>X</i>) − [1 − λ(<i>X</i>)]<i>m</i><sub>0</sub>(<i>X</i>) over trial covariates. The trial effect θ averages <i>m</i><sub>1</sub>(<i>X</i>) − <i>m</i><sub>1,0</sub>(<i>X</i>) over the same distribution. Their difference averages [1 − λ(<i>X</i>)]δ(<i>X</i>) over trial covariates. This comparison uses the trial effect as its reference. The paired U–R test in Section 5 instead compares the AIPW-U and AIPW-R estimates fitted to the same hybrid records.</p>
+<p class="equation">λ<sup>∗</sup>(<i>x</i>) = λ(<i>x</i>;<i>r</i>(<i>x</i>)) = <i>J</i><sub>1,0</sub>(<i>x</i>) / [<i>J</i><sub>1,0</sub>(<i>x</i>) + <i>J</i><sub>0</sub>(<i>x</i>)]</p>
+<p>In HCT-U, the minimum concerns only the control residual variance. When the control means differ, the share also enters the target.</p>
+<p>The HCT-U statistical target θ̃<sub>λ<sup>∗</sup></sub> averages <i>m</i><sub>1</sub>(<i>X</i>) − λ<sup>∗</sup>(<i>X</i>)<i>m</i><sub>1,0</sub>(<i>X</i>) − [1 − λ<sup>∗</sup>(<i>X</i>)]<i>m</i><sub>0</sub>(<i>X</i>) over trial covariates. The trial effect θ averages <i>m</i><sub>1</sub>(<i>X</i>) − <i>m</i><sub>1,0</sub>(<i>X</i>) over the same distribution. Their difference averages [1 − λ<sup>∗</sup>(<i>X</i>)]δ(<i>X</i>) over trial covariates. This comparison uses the trial effect as its reference. The paired U–R test in Section 5 instead compares the AIPW-U and AIPW-R estimates fitted to the same hybrid records.</p>
 </details>
 </section>
 
@@ -83,7 +83,7 @@
 <tr><th scope="row">Borrowing share through internal control variance</th><td id="internal-part"></td></tr>
 <tr><th scope="row">Borrowing share through external control variance</th><td id="external-part"></td></tr>
 </tbody></table>
-<p>The first row treats the share as fixed when taking the derivative. For the borrowing target, the remaining rows differentiate the share itself. At each stratum they enter the target derivative through −δ(<i>x</i>) <i>d</i>λ(<i>x</i>)/<i>d</i>ε. For the difference between targets, subtract the trial-effect EIF from the HCT-U target EIF. The trial effect itself has no borrowing-share terms.</p>
+<p>The first row treats the share as fixed when taking the derivative. For the borrowing target, the remaining rows differentiate the share itself. At each stratum they enter the target derivative through −δ(<i>x</i>) <i>d</i>λ<sup>∗</sup>(<i>x</i>)/<i>d</i>ε. For the difference between targets, subtract the trial-effect EIF from the HCT-U target EIF. The trial effect itself has no borrowing-share terms.</p>
 </details>
 </section>
 

@@ -17,9 +17,9 @@ known_allocation_estimate <- function(d, p, e) {
   # Conditional control variances are (1,4) at x=0 and (4,1) at x=1.
   # The two sources have the same X distribution, so the scalar ratio is one.
   q <- p / (1-p)
-  r_U <- (1 + 3*d$x) / (4 - 3*d$x)
+  r_x <- (1 + 3*d$x) / (4 - 3*d$x)
   lambda_R <- q * (1-e) / (q * (1-e) + 1)
-  lambda_U <- q * (1-e) / (q * (1-e) + r_U)
+  lambda_U <- q * (1-e) / (q * (1-e) + r_x)
   internal <- d$R == 1L & d$A == 0L
   external <- d$R == 0L
   h <- (lambda_R - lambda_U) * (internal/(1-e) - external*q) * (d$Y - 1 - d$x)
