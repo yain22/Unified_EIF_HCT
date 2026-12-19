@@ -50,7 +50,7 @@ stopifnot(file.exists(file.path("docs/downloads", package_file)),
 targets <- c(RCT = "\\mathbb{E}_{R}[m_{1} - m_{1,0}]",
              ECT = "\\theta_{E} = \\mathbb{E}_{R}[m_{1} - m_{0,E}]",
              "HCT-R" = "\\mathbb{E}_{R}[m_{1} - m_{\\mathrm{P}}]",
-             "HCT-U" = "\\widetilde{\\theta}_{\\lambda} = \\mathbb{E}_{R}[m_{1} - \\widetilde{m}_{\\lambda}]")
+             "HCT-U" = "\\widetilde{\\theta}_{\\lambda} = \\mathbb{E}_{R}[m_{1}(X) - \\widetilde m(X;\\lambda(X))]")
 calls <- c(RCT = "aipw_rct()", ECT = "aipw_ect()",
            "HCT-R" = 'aipw_hct()`<br>`control_mean = "restricted"',
            "HCT-U" = 'aipw_hct()`<br>`control_mean = "unrestricted"')
