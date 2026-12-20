@@ -78,14 +78,14 @@ The total analyzed sizes are
 \eqn{n_{\mathrm{RCT}}=n_1+n_{1,0}}{n_RCT = n_1 + n_10},
 \eqn{n_{\mathrm{ECT}}=n_1+n_0}{n_ECT = n_1 + n_0}, and
 \eqn{n_{\mathrm{HCT}}=n_1+n_{1,0}+n_0}{n_HCT = n_1 + n_10 + n_0}.
-The estimating-equation numerator is divided by the trial count:
-all \eqn{n_{\mathrm{RCT}}} records in RCT, \eqn{n_1} in ECT, and
-\eqn{n_1+n_{1,0}} in HCT. The empirical trial fraction is this count divided
-by the design's total size. It is already incorporated into \code{influence}.
+We divide the estimating-equation numerator by the trial count. This count is
+\eqn{n_{\mathrm{RCT}}}{n_RCT} in RCT, \eqn{n_1} in ECT, and \eqn{n_R=n_1+n_{1,0}}{n_R = n_1 + n_10} in HCT.
+Dividing the trial count by the design's total size gives the empirical trial fraction,
+which is already incorporated into \code{influence}.
 
 Write \eqn{E_R} for expectation over the trial covariates.
-RCT estimates \eqn{E_R(m_1-m_{1,0})}{E_R(m1 - m10)}.
-ECT estimates \eqn{E_R(m_1-m_0)}{E_R(m1 - m0)} under the single-arm trial
+RCT estimates \eqn{E_R[m_1(X)-m_{1,0}(X)]}{E_R[m1(X) - m10(X)]}.
+ECT estimates \eqn{E_R[m_1(X)-m_0(X)]}{E_R[m1(X) - m0(X)]} under the single-arm trial
 and external control sampling law. The \code{p} predictions must represent this
 law when internal trial controls are removed. External control support is
 required throughout the ECT trial population.
@@ -102,8 +102,8 @@ the restricted score equals the unrestricted score evaluated at
 standardization and the three outcome-residual components. Unequal true control means violate this restriction; the
 restricted-model standard error then has no automatic trial-effect interpretation.
 HCT-U estimates
-\eqn{E_R[m_1-\lambda_U m_{1,0}-(1-\lambda_U)m_0]}{E_R[m1 - lambda_U*m10 - (1-lambda_U)*m0]}.
-Here \eqn{\lambda_U(x)=\lambda^{\ast}(x)=\lambda(x;r(x))}{lambda_U(x) = lambda*(x) = lambda(x; r(x))}. See \code{\link{precision_share}}.
+\eqn{\widetilde\theta_{\lambda^{\ast}}=E_R[m_1(X)-\lambda^{\ast}(X)m_{1,0}(X)-\{1-\lambda^{\ast}(X)\}m_0(X)]}{theta_tilde_lambda* = E_R[m1(X) - lambda*(X)*m10(X) - (1-lambda*(X))*m0(X)]}.
+Here \eqn{\lambda^{\ast}(x)=\lambda(x;r(x))}{lambda*(x) = lambda(x; r(x))}. See \code{\link{precision_share}}.
 If the two control means differ, the HCT-U and ECT contrasts can differ from
 the treatment effect in the trial population.
 
@@ -155,8 +155,11 @@ whose row sums equal \code{influence}. \code{se} is the sample standard
 deviation of \code{influence} divided by \eqn{\sqrt{n_d}}{sqrt(n_d)},
 where \eqn{n_d=\mathrm{nrow}(data)}{n_d = nrow(data)} is the total analyzed
 size for that function's design (\code{NA} for a single observation).
-It is not divided by the square root of the trial count again. Both hybrid options also return the internal precision
-share \code{lambda}. Under HCT-U, \code{source_probability},
+In HCT the denominator is \eqn{\sqrt{n_{\mathrm{HCT}}}}{sqrt(n_HCT)}.
+Both hybrid options also return the fitted internal control
+share \code{lambda}. It is \eqn{\widehat\lambda_R(X_i)}{lambda_R_hat(X_i)} for AIPW-R
+and \eqn{\widehat\lambda^{\ast}(X_i)}{lambda_star_hat(X_i)} for AIPW-U.
+Under HCT-U, \code{source_probability},
 \code{internal_variance}, and \code{external_variance} are the corrections
 for the estimated borrowing weight.
 }
@@ -164,14 +167,14 @@ for the estimated borrowing weight.
 data("hybrid_trial", package = "UnifiedEIFHCT")
 randomized <- subset(hybrid_trial, R == 1)
 external_comparison <- subset(hybrid_trial, A == 1 | R == 0)
-rct <- aipw_rct(randomized, W = randomized["x"], cross_fitting = TRUE, e = 0.5,
-      os = "GLM")
-ect <- aipw_ect(external_comparison, W = external_comparison["x"], cross_fitting = TRUE,
-      os = "GLM", ps = "GLM")
-hct_r <- aipw_hct(hybrid_trial, W = hybrid_trial["x"], cross_fitting = TRUE, e = 0.5, control_mean = "restricted",
-      os = "GLM", ps = "GLM")
-hct_u <- aipw_hct(hybrid_trial, W = hybrid_trial["x"], cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted",
-      os = "GLM", ps = "GLM")
+rct <- aipw_rct(randomized, W = randomized["x"],
+      cross_fitting = TRUE, e = 0.5, os = "GLM")
+ect <- aipw_ect(external_comparison, W = external_comparison["x"],
+      cross_fitting = TRUE, os = "GLM", ps = "GLM")
+hct_r <- aipw_hct(hybrid_trial, W = hybrid_trial["x"],
+      cross_fitting = TRUE, e = 0.5, control_mean = "restricted", os = "GLM", ps = "GLM")
+hct_u <- aipw_hct(hybrid_trial, W = hybrid_trial["x"],
+      cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted", os = "GLM", ps = "GLM")
 rbind(RCT = rct$summary, ECT = ect$summary,
       "HCT-R" = hct_r$summary, "HCT-U" = hct_u$summary)
 

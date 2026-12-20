@@ -1,4 +1,4 @@
-# Figure 2: six invented observations illustrating the trial designs.
+# Six hypothetical observations from Figure 2 of the archived four-setting example.
 # Save this file beside observed-records.csv, then run Rscript observed-records.R.
 # Or use source("docs/lessons/eif/examples/observed-records.R", chdir = TRUE) in the project.
 # When sourced with chdir = TRUE, R temporarily uses the script directory.

@@ -1,4 +1,4 @@
-/* Six hypothetical records from Figure 2. Keep the guide usable offline. */
+/* Six hypothetical records from Figure 2 of the archived four-setting example. Keep the guide usable offline. */
 (() => {
   "use strict";
   const records = [

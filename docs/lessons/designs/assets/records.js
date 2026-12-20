@@ -64,16 +64,16 @@ function hybrid(model, shift, externalVariance) {
     const d = p * (1 - allocation) + (1 - p) * r;
     const lambda = p * (1 - allocation) / d;
     const m1 = 8 + 2 * x, m10 = 7 + 1.5 * x, m0 = externalMean(x);
-    const c = (m10 - m0) * lambda * (1 - lambda);
+    const zetaStar = (m10 - m0) * lambda * (1 - lambda);
     const mp = pooledMean(x);
     row.lambda = lambda;
     row.control = unrestricted ? lambda * m10 + (1 - lambda) * m0 : mp;
     row.parts = [R * (m1 - row.control), it * (y - m1) / allocation];
     if (unrestricted) {
       row.parts.push(-ic * lambda / (1 - allocation) * (y - m10),
-        -ec * odds * (1 - lambda) * (y - m0), -c * (R - p) / (1 - p),
-        c * ic / (1 - allocation) * ((y - m10) ** 2 - 1),
-        -c * ec * odds * ((y - m0) ** 2 / externalVariance - 1));
+        -ec * odds * (1 - lambda) * (y - m0), -zetaStar * (R - p) / (1 - p),
+        zetaStar * ic / (1 - allocation) * ((y - m10) ** 2 - 1),
+        -zetaStar * ec * odds * ((y - m0) ** 2 / externalVariance - 1));
     } else {
       row.parts.push(-p * (ic + ec * r) / d * (y - mp));
     }

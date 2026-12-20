@@ -1,4 +1,4 @@
-/* Sample estimators in Section 4 and regression comparisons in Supporting Information S3.2. The formulas use the same MathML and glossary
+/* Hybrid estimators in Section 4. Regression comparisons follow the archived four-setting supplement, Section S3.2. The formulas use the same MathML and glossary
    as the population influence functions on this page. */
 (function () {
   'use strict';
@@ -27,7 +27,7 @@
   }
   const trialSet = symbol('trialIndexSet', '<mi mathvariant="normal">ℛ</mi>', 'Trial index set ℛ',
     'The indices i of trial participants, Rᵢ = 1, in the current analysis.',
-    'Its size is n_RCT in an HCT and n₁ in an ECT.');
+    'Its size is n_R in an HCT and n₁ in an ECT.');
   const externalSet = symbol('externalIndexSet', '<mi mathvariant="normal">ℰ</mi>', 'External index set ℰ',
     'The indices i of external controls, Rᵢ = 0, in the current analysis.',
     'Together with ℛ it partitions the records included in the analysis.');
@@ -44,7 +44,7 @@
   const N = symbol('fitN', indexed('n', roman('HCT')), 'HCT sample size n_HCT',
     'The total number of treated trial participants, randomized controls, and external controls.',
     'All three observed groups enter the hybrid sum.');
-  const nR = symbol('fitNR', indexed('n', roman('RCT')), 'RCT sample size n_RCT',
+  const nR = symbol('fitNR', indexed('n', id('R')), 'Trial sample size n_R',
     'The total number in the two randomized arms.', 'This count normalizes the hybrid sum. It is also the sample size of the trial-only regression.');
   const nE = symbol('fitNE', indexed('n', roman('ECT')), 'ECT sample size n_ECT',
     'The number of treated trial records plus the external controls in this analysis.', 'Both groups enter the ECT sum.');
@@ -76,13 +76,13 @@
   const oddsH = fittedAt('fittedOddsH', 'q', '', X, 'Fitted hybrid participation odds q̂(Xᵢ)',
     'The fitted hybrid probability p̂(Xᵢ) divided by 1 − p̂(Xᵢ) on shared support.',
     'It reweights an external record toward the distribution of trial covariates.');
-  const lambda = fittedAt('fittedShare', 'λ', roman('U'), X, 'Fitted internal-control share λ̂_U(Xᵢ)',
+  const lambda = symbol('fittedShare', at(sup(hat(id('λ')), op('∗')), X), 'Fitted internal-control share λ̂∗(Xᵢ)',
     'The internal-control weight from the fitted source probability and ratio of the two fitted control variances.',
     'The complementary weight goes to the external control mean. Use a share of one at trial-only profiles.');
   const delta = fittedAt('fittedDrift', 'δ', '', X, 'Fitted control-mean difference δ̂(Xᵢ)',
     'The predicted internal control mean minus the predicted external control mean at the same covariates.',
     'It multiplies the three corrections for fitting the precision share.');
-  const t = fittedAt('fittedContrast', 't', '', X, 'Fitted conditional contrast t̂(Xᵢ)',
+  const t = fittedAt('fittedContrast', 't', sup(id('λ'), op('∗')), X, 'Fitted conditional contrast t̂_{λ∗}(Xᵢ)',
     'The fitted treated mean minus the precision-weighted average of the two fitted control means.',
     'The trial participants supply the covariates at which this contrast is averaged.');
   const mP = fittedAt('fittedPooled', 'm', roman('pool'), X, 'Fitted pooled control mean m̂_pool(Xᵢ)',
@@ -99,7 +99,7 @@
     'Predictions at the treated patients’ covariates standardize the comparator to the treated group.');
   const oddsE = fittedAt('fittedOddsECT', 'q', roman('E'), X, 'Fitted ECT participation odds q̂_E(Xᵢ)',
     'The ratio p̂_E(Xᵢ)/{1 − p̂_E(Xᵢ)} under the ECT sampling law.',
-    'External control residuals receive these weights. The clinical fit clips the source probability to [0.01, 0.99] before forming the odds.');
+    'External control residuals receive these weights. The archived four-setting clinical analysis clips the source probability to [0.01, 0.99] before forming the odds.');
   const resE = fittedAt('fittedResidualECT', 'ε', zero + comma + roman('E'), O, 'ECT residual ε̂₀,E(Oᵢ)',
     'The observed outcome Yᵢ minus m̂₀,E(Xᵢ), evaluated for either source.',
     'The treated records supply the standardized contrast and the external records correct its comparator.');
@@ -129,17 +129,21 @@
   const HL = symbol('fittedHL', sub(hat(id('H')), id('λ') + comma + i), 'Share contribution Ĥ_λ,i',
     'The corrections for fitting the source probability and the two control variances.',
     'These terms enter because the precision share determines the borrowing target.');
-  const phi = symbol('fittedInfluence', sub(hat(id('φ')), i), 'Fitted participant influence value φ̂ᵢ',
+  const phi = symbol('fittedInfluence', at(sup(sub(hat(id('φ')), roman('HCT-U')), roman('eff')), O), 'Fitted AIPW-U influence value φ̂_HCT-U^eff(Oᵢ)',
     'The fitted numerator minus the estimated HCT-U contrast times Rᵢ, divided by the observed trial fraction.',
     'Its sample variance divided by n_HCT estimates the estimator variance under iid sampling and the stated convergence conditions.');
-  const phiMean = symbol('fittedInfluenceMean', bar(hat(id('φ'))), 'Mean fitted influence value',
-    'The arithmetic mean of the fitted influence values over all HCT records.', 'Subtract it to form the sample variance.');
+  const phiR = symbol('fittedInfluenceR', at(sub(hat(id('φ')), roman('HCT-R') + comma + sub(id('r'), id('R'))), O), 'Fitted AIPW-R influence value φ̂_{HCT-R,r_R}(Oᵢ)',
+    'The restricted numerator minus Rᵢ times the AIPW-R estimate, divided by the observed trial fraction. The subscript r_R is the probability limit of the scalar fitted ratio.',
+    'Under the common-mean restriction it estimates the efficient influence function only when r_R = r(X) almost surely on shared support.');
   const trialFractionHat = symbol('fittedFraction', sub(hat(id('π')), id('R')), 'Observed trial fraction π̂_R',
     'The number of randomized trial participants divided by the total hybrid sample size.', 'It normalizes the fitted influence values under mixture sampling.');
   const varianceLabel = (key, index, label, definition) => symbol(key, sq(sub(hat(id('s')), roman(index))),
     label, definition, 'Taking the square root gives the estimated standard error.');
-  const sU = varianceLabel('fitVarianceIID','iid','Estimated iid sampling variance',
-    'Sample variance of the fitted influence values divided by the total number of observations.');
+  const hybridVariance = (key, estimate, method) => symbol(key, at(sq(hat(roman('SE'))), estimate),
+    'Squared standard error of ' + method, 'The sample variance of its fitted influence values divided by n_HCT under independent mixture sampling.',
+    'The fitted values sum to zero by the estimating equation, so the sum of their squares needs no centering term.');
+  const sU = hybridVariance('fitVarianceIID', thetaU, 'AIPW-U');
+  const sR = hybridVariance('fitVarianceR', thetaR, 'AIPW-R');
   const sE = varianceLabel('fitVarianceECT','ECT','ECT plug-in variance',
     'The sample variance of the fitted ECT influence values divided by the ECT sample size.');
   const sRCT = varianceLabel('fitVarianceRCT','HC2','HC2 variance for the treatment coefficient',
@@ -170,26 +174,31 @@
       [thetaU, eq + hybridSum + H], [H, eq + HM + plus + HL]
     ]) +
     details('Expand the participant sum', expandedU + P('The first four terms use the fitted contrast and the three outcome residuals. The remaining three correct for fitting the source probability and each control variance. The variance corrections use raw squared residuals.') + fitDefinitions) +
-    details('Uncertainty and support', display('Plug-in variance under independent mixture sampling', [
+    details('Uncertainty and support', display('AIPW-U under independent mixture sampling', [
       [phi, eq + frac(diff(H, R + thetaU), trialFractionHat)],
       [trialFractionHat, eq + frac(nR, N)],
-      [sU, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(diff(phi, phiMean))]
-    ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The interval measures uncertainty around the hybrid statistical target.') +
-    P('At trial-only covariate profiles, set the internal control share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The clinical analysis uses a joint sandwich variance with influence contributions centered within each group and fold.'));
+      [sU, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(phi)]
+    ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The fitted influence values sum to zero. Under Theorem 3(ii), the 95% interval for the hybrid target uses the AIPW-U estimate plus or minus 1.96 times this standard error.') +
+    P('At trial-only covariate profiles, set the internal control share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The archived four-setting clinical analysis uses a joint sandwich variance with influence contributions centered within each group and fold.'));
 
   const pooledCorrection = frac(p + braces(I10 + plus + I0 + ratio), denominator) + braces(diff(Y, mP));
   const HR = symbol('fittedHR', indexed('H', roman('R') + comma + i), 'Restricted numerator H_R,i',
     'The terms inside the square brackets, evaluated at participant i.',
     'It combines trial standardization with a treated residual and a pooled control residual.');
-  const transportable = P('Under HCT-R, both control sources inform the trial effect ' + math(window.EifMath.theta) + '. Fit a common control mean on shared support. Within each training fold, divide the internal control mean squared residual by the external control mean squared residual to obtain ' + math(ratio) + '. Write H<sub>R,i</sub> for the fitted contribution.') +
+  const transportable = P('Under HCT-R, both control sources inform the trial effect ' + math(window.EifMath.theta) + '. Fit a common control mean on shared support. In each training sample, divide the internal control mean squared residual by the external control mean squared residual to obtain ' + math(ratio) + '. Write H<sub>R,i</sub> for the fitted contribution.') +
     display('AIPW-R in HCT-R', [[thetaR, eq + hybridSum + HR]]) +
     details('Expand the participant sum', display('AIPW-R in HCT-R', [
       [thetaR, eq + hybridSum + op('[') + R + braces(diff(m[0], mP)) + plus + treatedTerm],
       ['', minus + pooledCorrection + op(']')],
       [denominator, eq + p + braces(complement(e)) + plus + braces(complement(p)) + ratio]
     ]) + P('Both control groups use the same fitted mean. Their residual weights depend on trial participation, randomization and the working ratio for the fold. The six-record example fixes the ratio at 1/1.5.')) +
+    details('Uncertainty under independent mixture sampling', display('AIPW-R under independent mixture sampling', [
+      [phiR, eq + frac(diff(HR, R + thetaR), trialFractionHat)],
+      [trialFractionHat, eq + frac(nR, N)],
+      [sR, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(phiR)]
+    ]) + P('Under Theorem 2(ii), the 95% interval for the trial effect uses the AIPW-R estimate plus or minus 1.96 times this standard error. The fitted influence values sum to zero. The subscript r_R denotes the probability limit of the scalar working ratio. We omit the efficiency superscript because the influence function equals the HCT-R EIF only when r_R = r(X) almost surely on shared support.')) +
     details('Interpretation and support', P('Under equal conditional control means, the efficient weights use the conditional variance ratio r(X). One working ratio per fold can preserve the target without attaining the efficiency bound. Trial-only profiles use the trial control regression. External-only profiles contribute zero.') +
-    P('If the conditional means differ, the conventional score with correct source and allocation probabilities targets the contrast induced by the working ratio. The clinical analysis accounts for estimating the ratio in its joint sandwich variance.'));
+    P('If the conditional means differ, the conventional score with correct source and allocation probabilities targets the contrast induced by the working ratio. The archived four-setting clinical analysis accounts for estimating the ratio in its joint sandwich variance.'));
 
   const weightE = braces(diff(R, wrap(complement(R)) + oddsE));
   const ect = P('To estimate ' + math(window.EifMath.thetaE) + ', fit the outcome regression among external controls and the participation probability ' + math(window.EifMath.pE) + ' in both ECT groups. The treated mean enters through the observed trial outcomes. Divide by the number of retained trial participants.') +
@@ -203,7 +212,7 @@
       [sE, eq + frac(nE, wrap(diff(nE, one)) + sq(n1)) + sum(nE) + op('[') + R + bracesSq(diff(resE, thetaE))],
       ['', plus + wrap(complement(R)) + sq(oddsE) + sq(resE) + op(']')]
     ]) + P('Under consistency, mean transportability of the control outcome and external support, ' + math(window.EifMath.thetaE + eq + window.EifMath.theta) + '. The variance formula uses independent mixture sampling.') +
-    P('The clinical analysis bounds fitted ECT participation probabilities to [0.01, 0.99]. All fitted values fell inside these limits. If clipping changes the limiting odds, the usual protection against outcome-regression misspecification can fail. The plug-in variance requires convergence of the fitted score and a negligible remainder.'));
+    P('The archived four-setting clinical analysis bounds fitted ECT participation probabilities to [0.01, 0.99]. All fitted values fell inside these limits. If clipping changes the limiting odds, the usual protection against outcome-regression misspecification can fail. The plug-in variance requires convergence of the fitted score and a negligible remainder.'));
 
   const betaA = symbol('fittedBetaA', sub(hat(id('β')), id('A')), 'Treatment coefficient β̂_A',
     'The coefficient of randomized treatment in the fitted trial-only regression.', 'The selected design matrix determines whether baseline covariates adjust the estimate.');
@@ -252,7 +261,7 @@
       [thetaTrial, eq + frac(one, nR) + sumSet(trialSet) + op('[') + diff(m[0], m[1])],
       ['', plus + frac(A, e) + residual[0] + minus + frac(complement(A), complement(e)) + residual[1] + op(']')]
     ]) +
-    P('The six-record calculator below illustrates two regression comparisons from Supporting Information S3.2. ANOVA and ANCOVA each estimate a treatment coefficient using the four randomized participants.') +
+    P('The six-record calculator below illustrates two regression comparisons from Section S3.2 of the archived four-setting supplement. ANOVA and ANCOVA each estimate a treatment coefficient using the four randomized participants.') +
     display('Shared trial regression form', [
       [betaA, eq + sum(nR) + LA + Y],
       [L, eq + sup(wrap(transpose(D) + D), minus + one) + transpose(D)]
@@ -272,7 +281,7 @@
     ]) +
     '</div></div>' + details('HC2 variance for either regression', display('HC2 variance of the treatment coefficient', [
       [sRCT, eq + sum(nR) + sq(LA) + frac(sq(rTrial), complement(leverage))]
-    ]) + P('Use the weights, fitted outcome residuals and leverages from the selected regression. The design matrix must have full column rank, with leverage below one for each contributing record. The paper assumes constant treatment allocation for these coefficient comparisons. With covariate-dependent allocation, recovering the trial effect generally requires trial standardization or appropriate weighting.'));
+    ]) + P('Use the weights, fitted outcome residuals and leverages from the selected regression. The design matrix must have full column rank, with leverage below one for each contributing record. The regression example assumes constant treatment allocation for these coefficient comparisons. With covariate-dependent allocation, recovering the trial effect generally requires trial standardization or appropriate weighting.'));
 
   const j = id('j');
   function trialWeights(adjustment) {

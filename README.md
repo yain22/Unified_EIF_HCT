@@ -10,7 +10,7 @@
 
 ## Paired U–R test
 
-Fit the same 4,000 participants twice, keeping both cross-fitting folds fixed. The restricted analysis (**HCT-R**) pools the control means. The unrestricted analysis (**HCT-U**) fits a separate mean for each source and combines them using precision weights. Each arrow runs from the restricted estimate to the unrestricted estimate.
+In Figure 7 of the four-design review, we fit the same 4,000 participants twice, keeping both cross-fitting folds fixed. The restricted analysis (**HCT-R**) pools the control means. The unrestricted analysis (**HCT-U**) fits a separate mean for each source and combines them using precision weights. Each arrow runs from the restricted estimate to the unrestricted estimate.
 
 [![Paired U–R test. With equal means the difference is −0.0066 and Z is −1.61. Changing only the external outcomes gives a difference of 0.0668 and Z of 4.39.](docs/assets/paired-comparison.svg)](Figure/paired-test.pdf)
 
@@ -25,32 +25,39 @@ The first example gives **p = 0.108**. In the second, subtracting one unit from 
 <details>
 <summary>Test statistic, assumptions and interpretation</summary>
 
-The null hypothesis is $`m_{1,0}(x)=m_0(x)`$ at almost every baseline profile shared by the two control sources. Section 5 tests an implication of this restriction using the signed difference
+The null hypothesis is $`m_{1,0}(x)=m_0(x)`$ at almost every baseline profile shared by the two control sources. Theorem 4 of the hybrid-trial paper tests an implication of this restriction using the signed difference
 
 $$
 \widehat{D} = \widehat{\theta}_{\text{HCT-U}} - \widehat{\theta}_{\text{HCT-R}},
 \qquad Z = \frac{\widehat{D}}{\widehat{\mathrm{SE}}(\widehat{D})}.
 $$
 
-Under independent mixture sampling, `UR_test()` divides the sample standard deviation of the paired influence differences by the square root of the total number of records. The standard normal calibration in Section 5.2 requires a positive limiting variance. If the limiting internal control shares agree almost everywhere on shared support, that variance is zero.
+Under independent mixture sampling, pair the fitted contributions from AIPW-U (23) and AIPW-R (20) by participant. For $`n_{\mathrm{HCT}}`$ observations the standard error in (25) uses the sample standard deviation of these differences.
 
-The U–R difference compares two fitted analyses. The displacement $`\widetilde{\theta}_{\lambda} - \theta`$ compares the HCT-U target with the trial effect. These can differ because HCT-R can also depart from the trial effect when the common-mean assumption fails. The clinical example uses a joint sandwich variance for fixed group counts.
+$$
+\widehat{\psi}_D(O_i)=\widehat{\phi}_{\mathrm{HCT-U}}^{\mathrm{eff}}(O_i)-\widehat{\phi}_{\mathrm{HCT-R},r_R}(O_i),\qquad
+\widehat{\mathrm{SE}}(\widehat D)=\frac{\operatorname{sd}_i\{\widehat{\psi}_D(O_i)\}}{\sqrt{n_{\mathrm{HCT}}}}.
+$$
+
+Under the assumptions of Theorem 4, the paired Wald statistic is asymptotically standard normal when $`r_R\ne r(X)`$ with positive probability on shared support. AIPW-U is efficient for the hybrid contrast under Theorem 3. The AIPW-R influence function attains the HCT-R bound only when $`r_R=r(X)`$ almost surely on shared support. In that case the first-order difference vanishes, so the usual Wald calibration does not follow.
+
+The U–R difference compares two fitted analyses. The displacement $`\widetilde{\theta}_{\lambda^\ast} - \theta`$ compares the HCT-U target with the trial effect. These can differ because HCT-R can also depart from the trial effect when the common-mean assumption fails. The clinical example uses a joint sandwich variance for fixed group counts.
 
 </details>
 
 ## Installation
 
-For the archived replication, download the [0.2.10 source package](docs/downloads/UnifiedEIFHCT_0.2.10.tar.gz) and the [standalone worked example](docs/downloads/worked-example.R) to the same folder. In a fresh R session, run the installation commands from that folder. If you use a newer release, keep this archived version in a separate library.
+For the archived replication, download the [0.2.11 source package](docs/downloads/UnifiedEIFHCT_0.2.11.tar.gz) and the [standalone worked example](docs/downloads/worked-example.R) to the same folder. In a fresh R session, run the installation commands from that folder. If you use a newer release, keep this archived version in a separate library.
 
 ```r
-install.packages("UnifiedEIFHCT_0.2.10.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.2.11.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
 <details>
 <summary>Earlier archived source packages</summary>
 
-Earlier source packages are available for [0.2.9](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz), [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
+Earlier source packages are available for [0.2.10](docs/downloads/UnifiedEIFHCT_0.2.10.tar.gz), [0.2.9](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz), [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
 </details>
 
@@ -58,7 +65,7 @@ Earlier source packages are available for [0.2.9](docs/downloads/UnifiedEIFHCT_0
 
 ## Worked example across four settings
 
-The [worked example for Sections 5.4 and 6](replication/four-settings/worked-example.R) runs the four AIPW estimators and both U–R comparisons. The RCT uses the 2,075 randomized participants, the ECT uses 3,005 treated-trial and external records, and both HCTs use all 4,000 records.
+The [worked example for Sections 5.4 and 6 of the four-design review](replication/four-settings/worked-example.R) runs the four AIPW estimators and both U–R comparisons. The RCT uses the 2,075 randomized participants, the ECT uses 3,005 treated-trial and external records, and both HCTs use all 4,000 records.
 
 With the standalone download, open `worked-example.R` and source it in an interactive R session to draw Figure 7. With a full checkout, run the following command from the repository root.
 
@@ -92,20 +99,20 @@ These lessons adapt teaching materials from the [companion project on prospectiv
 
 ## From the paper to R
 
-The statistical target is a population quantity. A hat marks the AIPW estimate computed from the data. In each row, $`\mathbb{E}_R`$ averages over the trial participants in that analysis. The notation follows Table 1 and Supporting Information Table S2.
+The statistical target is a population quantity. A hat marks the AIPW estimate computed from the data. In each row, $`\mathbb{E}_R`$ averages over the trial participants in that analysis. For the hybrid designs, see Supporting Information Table S1 of the hybrid-trial paper. The four-design comparison appears in Table 1 of the review.
 
 | Setting | Statistical target | AIPW estimate | R function and option |
 | --- | --- | --- | --- |
-| RCT | $`\mathbb{E}_{R}[m_{1} - m_{1,0}]`$ | $`\widehat{\theta}_{\mathrm{RCT}}`$ | `aipw_rct()` |
-| ECT | $`\theta_{E} = \mathbb{E}_{R}[m_{1} - m_{0,E}]`$ | $`\widehat{\theta}_{\mathrm{ECT}}`$ | `aipw_ect()` |
-| HCT-R | $`\mathbb{E}_{R}[m_{1} - m_{\mathrm{pool}}]`$ | $`\widehat{\theta}_{\text{HCT-R}}`$ | `aipw_hct()`<br>`control_mean = "restricted"` |
-| HCT-U | $`\widetilde{\theta}_{\lambda} = \mathbb{E}_{R}[m_{1}(X) - \widetilde m(X;\lambda(X))]`$ | $`\widehat{\theta}_{\text{HCT-U}}`$ | `aipw_hct()`<br>`control_mean = "unrestricted"` |
+| RCT | $`\mathbb{E}_{R}[m_{1}(X) - m_{1,0}(X)]`$ | $`\widehat{\theta}_{\mathrm{RCT}}`$ | `aipw_rct()` |
+| ECT | $`\theta_{E} = \mathbb{E}_{R}[m_{1}(X) - m_{0,E}(X)]`$ | $`\widehat{\theta}_{\mathrm{ECT}}`$ | `aipw_ect()` |
+| HCT-R | $`\mathbb{E}_{R}[m_{1}(X) - m_{\mathrm{pool}}(X)]`$ | $`\widehat{\theta}_{\text{HCT-R}}`$ | `aipw_hct()`<br>`control_mean = "restricted"` |
+| HCT-U | $`\widetilde{\theta}_{\lambda^\ast} = \mathbb{E}_{R}[m_{1}(X) - \widetilde m(X;\lambda^\ast(X))]`$ | $`\widehat{\theta}_{\text{HCT-U}}`$ | `aipw_hct()`<br>`control_mean = "unrestricted"` |
 
-Under the identification assumptions in Table 1, the first three targets equal the trial effect $`\theta`$ in their respective trial populations. In $`\widetilde{\theta}_{\lambda}`$, the subscript $`\lambda`$ denotes the entire function $`x\mapsto\lambda(x)`$. At each profile $`x`$, $`\widetilde m(x;\lambda(x))`$ uses the share assigned at that profile.
+Under the identification assumptions in Table 1 of the review, the first three targets equal the trial effect $`\theta`$ in their respective trial populations. In $`\widetilde{\theta}_{\lambda^\ast}`$, the subscript $`\lambda^\ast`$ denotes the entire function $`x\mapsto\lambda^\ast(x)`$. At each profile $`x`$, $`\widetilde m(x;\lambda^\ast(x))`$ uses the share assigned at that profile.
 
-**ECT.** After selecting the trial treatment and external control groups, `p` and `m0` represent $`p_E`$ and $`m_{0,E}`$. The estimator uses the observed trial treatment outcomes directly.
+**ECT.** After selecting the trial treatment and external control groups, `p` and `m0` represent $`p_E(x)`$ and $`m_{0,E}(x)`$. The estimator uses the observed trial treatment outcomes directly.
 
-**HCT.** The columns `m1`, `m10` and `m0` represent $`m_1`$, $`m_{1,0}`$ and $`m_0`$. AIPW-R uses the pooled control mean `mP` ($`m_{\mathrm{pool}}`$) and one working variance ratio `r_R` per training fold. AIPW-U uses the conditional ratio $`r(x)=v_{1,0}(x)/v_0(x)`$ from `v10` and `v0`.
+**HCT.** The columns `m1`, `m10` and `m0` represent $`m_1(x)`$, $`m_{1,0}(x)`$ and $`m_0(x)`$. AIPW-R uses the pooled control mean `mP` ($`m_{\mathrm{pool}}(x)`$) and one working variance ratio `r_R` per training fold. AIPW-U uses the conditional ratio $`r(x)=v_{1,0}(x)/v_0(x)`$ from `v10` and `v0`.
 
 ### How much weight should each control group receive?
 
@@ -185,7 +192,7 @@ Write `n_1`, `n_{1,0}`, and `n_0` for the treated trial, internal-control, and e
 | --- | --- | --- |
 | RCT | `n_RCT = n_1 + n_{1,0}` | `n_RCT` |
 | ECT | `n_ECT = n_1 + n_0` | `n_1` |
-| HCT-R or HCT-U | `n_HCT = n_1 + n_{1,0} + n_0` | `n_1 + n_{1,0}` |
+| HCT-R or HCT-U | `n_HCT = n_1 + n_{1,0} + n_0` | `n_R = n_1 + n_{1,0}` |
 
 Each scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` counts all records analyzed under that design. The influence values already include division by the observed trial fraction. For the ECT this fraction is $`\widehat{\pi}_{R,E}=n_1/(n_1+n_0)`$, where $`n_1`$ counts trial participants and $`n_0`$ counts external controls. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_RCT = 442`, `n_ECT = 501`, and `n_HCT = 715`. The HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is an alias for the generated `n_HCT`.
 
@@ -204,14 +211,14 @@ In the RCT and HCT, `e` is the known treatment probability within the trial. In 
 
 For HCT-R, the input column `r_R` gives one fitted ratio of mean squared residuals about the pooled regression per training fold. The earlier name `rho` is accepted for compatibility. Write $`r_R=\operatorname{plim}\widehat r_R`$ for its positive, finite population limit. Under a common mean and consistent residual moments, it equals the ratio of the two group averages of the conditional variances. If the means differ, each group’s mean squared residual also includes squared error from centering at the pooled regression.
 
-The population shares are $`\lambda_R(x)=\lambda(x;r_R)`$ for AIPW-R and $`\lambda_U(x)=\lambda(x;r(x))=\lambda^\ast(x)`$ for AIPW-U. Their difference $`w(x)=\lambda_R(x)-\lambda_U(x)`$ is the change in external share from AIPW-R to AIPW-U. Set $`w(x)=0`$ outside shared support.
+The population shares are $`\lambda_R(x)=\lambda(x;r_R)`$ for AIPW-R and $`\lambda^\ast(x)=\lambda(x;r(x))`$ for AIPW-U. Their difference $`w(x)=\lambda_R(x)-\lambda^\ast(x)`$ is the change in external share from AIPW-R to AIPW-U. Set $`w(x)=0`$ outside shared support.
 
-For **HCT-U**, the estimator uses separate means and both variances. The fitted variance ratio, trial participation probability and treatment allocation determine the internal control share. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda_U}-\theta=\mathbb{E}_R[\{1-\lambda_U(X)\}\{m_{1,0}(X)-m_0(X)\}]`$, with zero contribution at trial-only profiles.
+For **HCT-U**, the estimator uses separate means and both variances. The fitted variance ratio, trial participation probability and treatment allocation determine the internal control share. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda^\ast}-\theta=\mathbb{E}_R[\{1-\lambda^\ast(X)\}\{m_{1,0}(X)-m_0(X)\}]`$, with zero contribution at trial-only profiles.
 
 Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both options of `aipw_hct()` also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
 
 ## Checking the implementation
 
-To check the archived 0.2.10 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.10.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+To check the archived 0.2.11 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.11.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
 The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.

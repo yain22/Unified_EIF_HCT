@@ -34,9 +34,15 @@ UR_test(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
 The null hypothesis is that internal and external controls have the same
 conditional mean outcome at almost every shared baseline profile. Under
 this restriction the two analyses target the same trial effect. For
-\eqn{N} independent participants sampled from the trial and external
-mixture, the paired standard error is
-\eqn{\mathrm{sd}(\widehat\phi_U-\widehat\phi_R)/\sqrt{N}}{sd(phi_U - phi_R) / sqrt(N)}.
+\eqn{n_{\mathrm{HCT}}}{n_HCT} independent participants sampled from the trial and external
+mixture, form the paired contribution from Theorems 3 and 2, in that order,
+\deqn{\widehat\psi_D(O_i)=\widehat\phi^{\mathrm{eff}}_{\mathrm{HCT-U}}(O_i)-
+\widehat\phi_{\mathrm{HCT-R},r_R}(O_i).}{
+psi_D_hat(O_i) = phi_eff_HCT-U_hat(O_i) - phi_HCT-R,r_R_hat(O_i).}
+The paired standard error in Theorem 4 is
+\deqn{\widehat{\mathrm{SE}}(\widehat D)=
+\frac{\mathrm{sd}_i\{\widehat\psi_D(O_i)\}}{\sqrt{n_{\mathrm{HCT}}}}.}{
+SE_hat(D_hat) = sd(psi_D_hat(O_i)) / sqrt(n_HCT).}
 Each subtraction uses contributions from the same participant. The CGM
 analysis with fixed group counts uses a separate joint sandwich calculation.
 

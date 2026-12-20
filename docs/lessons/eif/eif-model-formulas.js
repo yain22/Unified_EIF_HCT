@@ -33,8 +33,8 @@
     varianceRatio: entry('Control variance ratio r(X)', 'The internal control variance v₁,₀(X) divided by the external control variance v₀(X) on shared support.', 'At fixed source availability, a larger ratio gives external controls more weight.'),
     weightDenominator: entry('Precision-share denominator d(X)', 'The sum p(X){1 − e(X)} + {1 − p(X)}r(X).', 'It combines the relative availability and precision of the two control groups.'),
     internalShare: entry('Internal-control share λ∗(X)', 'The weight assigned to the trial control mean at X. The external control mean receives the remaining weight, 1 − λ∗(X).', 'The precision rule sets this share to p(X){1 − e(X)}/d(X) on shared support.'),
-    discrepancy: entry('Control-mean discrepancy δ(X)', 'The internal control mean minus the external control mean at X, on their shared support.', 'Averaging (1 − λ∗)δ over trial participants gives the hybrid target minus the trial effect.'),
-    derivativeMultiplier: entry('Share-derivative multiplier c(X)', 'The product δ(X)λ∗(X){1 − λ∗(X)} on shared support.', 'It scales all three corrections for estimating the precision share and vanishes when the two control means agree.'),
+    discrepancy: entry('Control-mean discrepancy δ(X)', 'The internal control mean minus the external control mean at X, on their shared support.', 'Averaging {1 − λ∗(X)}δ(X) over trial participants gives the hybrid target minus the trial effect.'),
+    derivativeMultiplier: entry('Share-derivative multiplier ζ∗(X)', 'The product δ(X)λ∗(X){1 − λ∗(X)} on shared support.', 'It scales all three corrections for estimating the precision share and vanishes when the two control means agree.'),
     conditionalContrast: entry('Conditional treatment contrast t_{λ∗}(X)', 'The trial treatment mean minus the hybrid control mean at X, where λ∗(X) is the internal-control share.', 'Averaging this contrast over trial covariates gives the borrowing target.'),
     borrowingTarget: entry('HCT-U statistical target θ̃_{λ∗}', 'The average of the conditional treatment contrast t_{λ∗}(X) over the trial covariate distribution.', 'This is the statistical target of AIPW-U. It can differ from the trial treatment effect when the control means differ.'),
     hybridExternalTarget: entry('Hybrid target with a fixed external-only comparator', 'The trial mean under treatment minus the external control mean standardized to all trial covariates, with the internal control share fixed at zero.', 'This target requires external control support throughout the trial covariate distribution.'),
@@ -106,7 +106,7 @@
   const precisionShare = sup(id('λ'), op('∗'));
   const l = mark('internalShare', atX(precisionShare));
   const delta = mark('discrepancy', term('δ', rawX));
-  const k = mark('derivativeMultiplier', term('c', rawX));
+  const k = mark('derivativeMultiplier', atX(sup(id('ζ'), op('∗'))));
   const t = mark('conditionalContrast', atX(sub(id('t'), precisionShare)));
   const ttilde = '<mover>' + rawTheta + '<mo>~</mo></mover>';
   const target = mark('borrowingTarget', sub(ttilde, precisionShare));
@@ -194,7 +194,7 @@
       ['', plus + trialResidual],
       ['', minus + frac(p + braces(I('10') + plus + I(0) + r), piR + d) + braces(diff(Y, pooled))]
     ]) +
-    para('The discrepancy and its multiplier c(X) are zero, so all three share-derivative terms vanish. Both control residuals become ' +
+    para('The discrepancy and its multiplier ζ∗(X) are zero, so all three share-derivative terms vanish. Both control residuals become ' +
       math(diff(Y, pooled)) + '. The two precision identities give their combined coefficient.') +
     display('Combining control residuals under transportability', [
       [frac(l, complement(e)), eq + frac(p,d)],

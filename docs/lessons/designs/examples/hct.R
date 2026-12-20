@@ -31,26 +31,26 @@ hct_example <- function(external_shift = 0, external_variance = 1.5) {
   m10 <- 7 + 1.5 * dat$X
   m0 <- 6.5 + 1.5 * dat$X
   m_tilde <- lambda * m10 + (1 - lambda) * m0
-  c_term <- (m10 - m0) * lambda * (1 - lambda)
+  zeta_star <- (m10 - m0) * lambda * (1 - lambda)
   q <- p / (1 - p)
   unrestricted <- cbind(
     standardization = dat$R * (m1 - m_tilde), treated = treated,
     internal = -ic * lambda / (1 - e) * (dat$Y - m10),
     external = -ec * q * (1 - lambda) * (dat$Y - m0),
-    source = -c_term * (dat$R - p) / (1 - p),
-    internal_variance = c_term * ic / (1 - e) * ((dat$Y - m10)^2 / v10 - 1),
-    external_variance = -c_term * ec * q * ((dat$Y - m0)^2 / v0 - 1)
+    source = -zeta_star * (dat$R - p) / (1 - p),
+    internal_variance = zeta_star * ic / (1 - e) * ((dat$Y - m10)^2 / v10 - 1),
+    external_variance = -zeta_star * ec * q * ((dat$Y - m0)^2 / v0 - 1)
   )
   dat$lambda <- lambda
   dat$common_mean <- mP
   dat$hybrid_mean <- m_tilde
   dat$restricted <- rowSums(restricted)
   dat$unrestricted <- rowSums(unrestricted)
-  n_RCT <- sum(dat$R)
-  estimates <- c(AIPW_R = sum(restricted), AIPW_U = sum(unrestricted)) / n_RCT
+  n_R <- sum(dat$R)
+  estimates <- c(AIPW_R = sum(restricted), AIPW_U = sum(unrestricted)) / n_R
   list(records = dat, estimates = estimates,
-       restricted_terms = colSums(restricted) / n_RCT,
-       unrestricted_terms = colSums(unrestricted) / n_RCT)
+       restricted_terms = colSums(restricted) / n_R,
+       unrestricted_terms = colSums(unrestricted) / n_R)
 }
 
 if (sys.nframe() == 0L) {

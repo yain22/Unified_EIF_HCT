@@ -1,4 +1,4 @@
-# Six hypothetical observations from Figure 2. Run with base R.
+# Six hypothetical observations from Figure 2 of the archived four-setting example. Run with base R.
 # Set the external outcome shift to 1 to repeat the example with higher
 # observed external-control outcomes. X is the first baseline covariate.
 records <- data.frame(
@@ -15,7 +15,7 @@ worked_estimates <- function(external_shift = 0, data = records) {
     it <- R * A
     ic <- R * (1 - A)
     ec <- 1 - R
-    n_trial <- sum(R)
+    n_R <- sum(R)
     # Fixed illustrative predictions for the unrestricted and ECT scores.
     e <- 0.5
     p <- 0.55 + 0.15 * X
@@ -24,29 +24,32 @@ worked_estimates <- function(external_shift = 0, data = records) {
     m0 <- 6.5 + 1.5 * X
     v10 <- 1
     v0 <- 1.5
-    rho <- v10 / v0
-    d <- p * (1 - e) + (1 - p) * rho
-    lambda <- p * (1 - e) / d
+    r_x <- v10 / v0
+    d_star <- p * (1 - e) + (1 - p) * r_x
+    lambda_star <- p * (1 - e) / d_star
     odds <- p / (1 - p)
     delta <- m10 - m0
-    correction <- delta * lambda * (1 - lambda)
+    zeta_star <- delta * lambda_star * (1 - lambda_star)
     hct_u <- cbind(
-      standardize = R * (m1 - lambda * m10 - (1 - lambda) * m0),
+      standardize = R * (m1 - lambda_star * m10 - (1 - lambda_star) * m0),
       treated = it / e * (Y - m1),
-      internal = -ic * lambda / (1 - e) * (Y - m10),
-      external = -ec * odds * (1 - lambda) * (Y - m0),
-      source = -correction * (R - p) / (1 - p),
-      internal_var = correction * ic / (1 - e) * ((Y - m10)^2 / v10 - 1),
-      external_var = -correction * ec * odds * ((Y - m0)^2 / v0 - 1)
+      internal = -ic * lambda_star / (1 - e) * (Y - m10),
+      external = -ec * odds * (1 - lambda_star) * (Y - m0),
+      source = -zeta_star * (R - p) / (1 - p),
+      internal_var = zeta_star * ic / (1 - e) * ((Y - m10)^2 / v10 - 1),
+      external_var = -zeta_star * ec * odds * ((Y - m0)^2 / v0 - 1)
     )
 
+    # AIPW-R uses a single supplied ratio, numerically equal to r_x here.
+    r_R <- 1 / 1.5
+    d_R <- p * (1 - e) + (1 - p) * r_R
     # Refit Y on X across both control sources for every displayed scenario.
     pooled <- lm(Y ~ X, data = data, subset = A == 0)
     mp <- predict(pooled, newdata = data)
     hct_r <- cbind(
       standardize = R * (m1 - mp),
       treated = it / e * (Y - m1),
-      pooled = -p * (ic + ec * rho) / d * (Y - mp)
+      pooled = -p * (ic + ec * r_R) / d_R * (Y - mp)
     )
 
     # The ECT observes the treated trial subset and the external controls.
@@ -69,7 +72,7 @@ worked_estimates <- function(external_shift = 0, data = records) {
     rownames(ect) <- id[keep]
     components <- list(AIPW_U = hct_u, AIPW_R = hct_r, ECT = ect,
                        ANOVA = trial_contributions(Y ~ A), ANCOVA = trial_contributions(Y ~ A + X))
-    denominator <- c(AIPW_U = n_trial, AIPW_R = n_trial, ECT = sum(it), ANOVA = 1, ANCOVA = 1)
+    denominator <- c(AIPW_U = n_R, AIPW_R = n_R, ECT = sum(it), ANOVA = 1, ANCOVA = 1)
     numerator <- vapply(components, sum, numeric(1))
     list(summary = data.frame(numerator, denominator, estimate = numerator / denominator),
          components = components)

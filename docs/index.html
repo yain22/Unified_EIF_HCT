@@ -18,7 +18,7 @@
 <main id="main" class="shell">
   <section id="lessons" aria-labelledby="ur-title">
     <div id="paired-test" class="ur">
-      <div class="ur-kicker">Hybrid trials &nbsp; / &nbsp; Section 5 &nbsp; / &nbsp; Figure 7</div>
+      <div class="ur-kicker">Four-design review &nbsp; / &nbsp; Section 5 &nbsp; / &nbsp; Figure 7</div>
       <h1 id="ur-title">The paired U–R test</h1>
       <p class="ur-intro">Do internal and external controls have the same mean outcome at a given baseline profile? The restricted analysis (HCT-R) assumes they do. The unrestricted analysis (HCT-U) fits separate means. Compare the two estimates on the same hybrid trial, then divide their difference by its paired standard error.</p>
       <fieldset class="cases">
@@ -149,24 +149,24 @@
       <details id="pairing">
         <summary>Why does pairing change the standard error?</summary>
         <div class="explain">
-          <p>Each participant contributes to both fits. Under independent mixture sampling, subtract that participant’s HCT-R influence value from their HCT-U value. The sample standard deviation of these differences, divided by √4,000, gives the paired standard error.</p>
+          <p>For each participant, subtract the fitted AIPW-R influence value in Theorem 2 from the fitted AIPW-U influence value in Theorem 3 of the hybrid-trial paper. Call the difference ψ̂<sub>D</sub>(<i>O</i><sub>i</sub>). Under independent mixture sampling, divide the sample standard deviation of these differences by √<i>n</i><sub>HCT</sub> to obtain the paired standard error in (25). Here <i>n</i><sub>HCT</sub> = 4,000.</p>
           <p>In the equal-means example the two estimates each have a standard error of about 0.038. Their influence values have correlation 0.994, so much of the sampling variation cancels. The paired standard error is 0.00411. Treating the fits as independent would give 0.05409.</p>
-          <p>The statistic <i>Z</i> uses unrounded estimates. Its standard normal calibration requires a positive limiting variance under the null. If the two limiting internal control shares coincide almost everywhere on shared support, that variance is zero. A small observed difference between fitted shares cannot establish that the calibration applies.</p>
+          <p>The statistic <i>Z</i> uses unrounded estimates. Under the assumptions of Theorem 4, the statistic is asymptotically standard normal when <i>r</i><sub>R</sub> differs from <i>r</i>(<i>X</i>) with positive probability on shared support. If the two limiting internal control shares coincide almost everywhere on shared support, that variance is zero. A small observed difference between fitted shares cannot establish that the calibration applies.</p>
         </div>
       </details>
       <details id="cancellation">
         <summary>How can unequal control means go undetected?</summary>
         <div class="explain">
           <p>The null hypothesis is equality of the two conditional control means at almost every profile represented in both sources. The test measures a single weighted average. Contributions can cancel across profiles even when both conditional means differ by source.</p>
-          <p>Consider a separate population with two equally common trial profiles. At each profile let <i>δ</i> be the internal control mean minus the external control mean. The limiting internal control shares are 0.5 for HCT-R at both profiles and 0.8 and 0.2 for HCT-U. Change the sign of the first mean difference to see what happens.</p>
+          <p>Consider a separate population with two equally common trial profiles. At each profile <i>x</i>, let <i>δ</i>(<i>x</i>) be the internal control mean minus the external control mean. The limiting internal control shares are 0.5 for HCT-R at both profiles and 0.8 and 0.2 for HCT-U. Write <i>w</i>(<i>x</i>) = λ<sub>R</sub>(<i>x</i>) − λ<sup>∗</sup>(<i>x</i>) for their difference. Change the sign of the first mean difference to see what happens.</p>
           <fieldset class="two-profile">
             <legend class="sr">Choose the control mean differences across profiles</legend>
             <input class="sr" type="radio" name="direction" id="reinforce" checked><label for="reinforce">Opposite signs</label>
             <input class="sr" type="radio" name="direction" id="cancel"><label for="cancel">Same sign</label>
             <div class="profile-results" aria-live="polite">
               <table>
-                <caption>Each contribution is ½ × (R share − U share) × <i>δ</i>.</caption>
-                <thead><tr><th scope="col">Profile</th><th scope="col">R − U share</th><th scope="col"><i>δ</i></th><th scope="col">Contribution</th></tr></thead>
+                <caption>Each contribution is ½ × {λ<sub>R</sub>(<i>x</i>) − λ<sup>∗</sup>(<i>x</i>)} × <i>δ</i>(<i>x</i>).</caption>
+                <thead><tr><th scope="col">Profile</th><th scope="col"><i>w</i>(<i>x</i>)</th><th scope="col"><i>δ</i>(<i>x</i>)</th><th scope="col">Contribution</th></tr></thead>
                 <tbody><tr><th scope="row"><i>x</i> = 0</th><td>−0.30</td><td><span class="add">−0.25</span><span class="zero">+0.25</span></td><td><span class="add">+0.0375</span><span class="zero">−0.0375</span></td></tr>
                 <tr><th scope="row"><i>x</i> = 1</th><td>+0.30</td><td>+0.25</td><td>+0.0375</td></tr></tbody>
               </table>
@@ -224,10 +224,10 @@
         <tr><th scope="row">RCT &nbsp; <i>θ̂</i><sub>RCT</sub> <span>Randomized controlled trial</span></th><td>Randomized controls<br><span class="math"><i>m</i><sub>1,0</sub>(<i>x</i>)</span></td><td><code>aipw_rct()</code></td></tr>
         <tr><th scope="row">ECT &nbsp; <i>θ̂</i><sub>ECT</sub> <span>Externally controlled single-arm trial</span></th><td>External controls under the two-group ECT law<br><span class="math"><i>m</i><sub>0,E</sub>(<i>x</i>)</span></td><td><code>aipw_ect()</code></td></tr>
         <tr><th scope="row">HCT-R &nbsp; <i>θ̂</i><sub>HCT-R</sub> <span>Common conditional control mean</span></th><td>Common mean on shared support<br><span class="math"><i>m</i><sub>pool</sub>(<i>x</i>) = <i>m</i><sub>1,0</sub>(<i>x</i>) = <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_hct(&hellip;, control_mean = "restricted")</code></td></tr>
-        <tr><th scope="row">HCT-U &nbsp; <i>θ̂</i><sub>HCT-U</sub> <span>Unrestricted conditional control means</span></th><td>Precision-weighted controls<br><span class="math"><i>m̃</i>(<i>x</i>; λ(<i>x</i>)) = λ(<i>x</i>) <i>m</i><sub>1,0</sub>(<i>x</i>) + {1 − λ(<i>x</i>)} <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_hct(&hellip;, control_mean = "unrestricted")</code></td></tr>
+        <tr><th scope="row">HCT-U &nbsp; <i>θ̂</i><sub>HCT-U</sub> <span>Unrestricted conditional control means</span></th><td>Precision-weighted controls<br><span class="math"><i>m̃</i>(<i>x</i>; λ<sup>∗</sup>(<i>x</i>)) = λ<sup>∗</sup>(<i>x</i>) <i>m</i><sub>1,0</sub>(<i>x</i>) + {1 − λ<sup>∗</sup>(<i>x</i>)} <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_hct(&hellip;, control_mean = "unrestricted")</code></td></tr>
       </tbody>
     </table></div>
-    <p class="table-note">At each baseline profile, subtract the control mean shown above from the trial treatment mean <i>m</i><sub>1</sub>(<i>x</i>). Averaging over that design’s trial participants gives its statistical target. Under the identification assumptions in Table 1, the first three targets equal the trial effect <i>θ</i> in their respective populations. The HCT-U target <i>θ̃</i><sub>λ</sub> can differ from <i>θ</i>. Its subscript λ denotes the rule assigning a share λ(<i>x</i>) to each profile <i>x</i>.</p>
+    <p class="table-note">At each baseline profile, subtract the control mean shown above from the trial treatment mean <i>m</i><sub>1</sub>(<i>x</i>). Averaging over that design’s trial participants gives its statistical target. Under the identification assumptions in Table 1 of the review, the first three targets equal the trial effect <i>θ</i> in their respective populations. The HCT-U target <i>θ̃</i><sub>λ<sup>∗</sup></sub> can differ from <i>θ</i>. Its subscript λ<sup>∗</sup> denotes the rule assigning a share λ<sup>∗</sup>(<i>x</i>) to each profile <i>x</i>.</p>
     <h3>Total analysis size and trial count</h3>
     <p>Let <i>n</i><sub>1</sub>, <i>n</i><sub>1,0</sub>, and <i>n</i><sub>0</sub> count treated trial, internal-control, and external-control records after eligibility restrictions.</p>
     <div class="table-wrap"><table><caption class="sr">Analyzed sample sizes and trial-standardization counts</caption>
@@ -235,7 +235,7 @@
       <tbody>
         <tr><th scope="row">RCT</th><td><i>n</i><sub>RCT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub></td><td><i>n</i><sub>RCT</sub></td></tr>
         <tr><th scope="row">ECT</th><td><i>n</i><sub>ECT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>0</sub></td><td><i>n</i><sub>1</sub></td></tr>
-        <tr><th scope="row">HCT-R / HCT-U</th><td><i>n</i><sub>HCT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub> + <i>n</i><sub>0</sub></td><td><i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub></td></tr>
+        <tr><th scope="row">HCT-R / HCT-U</th><td><i>n</i><sub>HCT</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub> + <i>n</i><sub>0</sub></td><td><i>n</i><sub>R</sub> = <i>n</i><sub>1</sub> + <i>n</i><sub>1,0</sub></td></tr>
       </tbody>
     </table></div>
     <p>The scorer standard error is the standard deviation of its normalized influence values divided by the square root of that design's total analyzed size. The influence values already account for the trial fraction.</p>
@@ -266,11 +266,11 @@
   </section>
   <section id="use" class="chapter">
     <h2>Use the estimators in R</h2>
-    <p class="context">The archived example for Sections 5.4 and 6 reproduces both columns of Figure 7 and the four AIPW estimates. Download the matching source package (0.2.10) and standalone script to the same folder. In an interactive R session, run the following commands from that folder.</p>
-    <pre><code>install.packages("UnifiedEIFHCT_0.2.10.tar.gz", repos = NULL, type = "source")
+    <p class="context">The archived example for Sections 5.4 and 6 reproduces both columns of Figure 7 and the four AIPW estimates. Download the matching source package (0.2.11) and standalone script to the same folder. In an interactive R session, run the following commands from that folder.</p>
+    <pre><code>install.packages("UnifiedEIFHCT_0.2.11.tar.gz", repos = NULL, type = "source")
 source("worked-example.R")</code></pre>
-    <div class="resource-links install-links"><a href="downloads/worked-example.R" download>Four fits and U–R test <span>(R)</span></a><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.10.tar.gz" download>Package source <span>(0.2.10)</span></a><a href="downloads/paired-test.pdf">Figure 7 <span>(PDF)</span></a></div>
-    <details><summary>Earlier source packages</summary><div class="resource-links"><a href="downloads/UnifiedEIFHCT_0.2.9.tar.gz" download>0.2.9</a><a href="downloads/UnifiedEIFHCT_0.2.6.tar.gz" download>0.2.6</a><a href="downloads/UnifiedEIFHCT_0.2.5.tar.gz" download>0.2.5</a><a href="downloads/UnifiedEIFHCT_0.2.4.tar.gz" download>0.2.4</a><a href="downloads/UnifiedEIFHCT_0.2.3.tar.gz" download>0.2.3</a><a href="downloads/UnifiedEIFHCT_0.2.2.tar.gz" download>0.2.2</a><a href="downloads/UnifiedEIFHCT_0.2.1.tar.gz" download>0.2.1</a><a href="downloads/UnifiedEIFHCT_0.2.0.tar.gz" download>0.2.0</a><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>0.1.0</a></div></details>
+    <div class="resource-links install-links"><a href="downloads/worked-example.R" download>Four fits and U–R test <span>(R)</span></a><a href="downloads/hybrid-trial.csv" download>Simulated trial data <span>(CSV)</span></a><a href="downloads/reference.pdf">Package reference <span>(PDF)</span></a><a href="downloads/UnifiedEIFHCT_0.2.11.tar.gz" download>Package source <span>(0.2.11)</span></a><a href="downloads/paired-test.pdf">Figure 7 <span>(PDF)</span></a></div>
+    <details><summary>Earlier source packages</summary><div class="resource-links"><a href="downloads/UnifiedEIFHCT_0.2.10.tar.gz" download>0.2.10</a><a href="downloads/UnifiedEIFHCT_0.2.9.tar.gz" download>0.2.9</a><a href="downloads/UnifiedEIFHCT_0.2.6.tar.gz" download>0.2.6</a><a href="downloads/UnifiedEIFHCT_0.2.5.tar.gz" download>0.2.5</a><a href="downloads/UnifiedEIFHCT_0.2.4.tar.gz" download>0.2.4</a><a href="downloads/UnifiedEIFHCT_0.2.3.tar.gz" download>0.2.3</a><a href="downloads/UnifiedEIFHCT_0.2.2.tar.gz" download>0.2.2</a><a href="downloads/UnifiedEIFHCT_0.2.1.tar.gz" download>0.2.1</a><a href="downloads/UnifiedEIFHCT_0.2.0.tar.gz" download>0.2.0</a><a href="downloads/UnifiedEIFHCT_0.1.0.tar.gz" download>0.1.0</a></div></details>
     <h3 id="test-in-r">Read the paired result</h3>
     <p class="context">The script draws Figure 7 in an interactive session and prints the estimates, paired standard error, <i>Z</i> and two-sided <i>p</i>-value. To inspect the original example separately, call <code>UR_test()</code> after running the script.</p>
     <pre><code>UR_test(hybrid_trial, W = hybrid_trial["x"], e = 0.5,
@@ -281,7 +281,7 @@ source("worked-example.R")</code></pre>
     <details><summary>Input columns and returned estimates</summary>
       <div class="details-inner"><p><code>Y</code> is the outcome, <code>A</code> indicates active treatment, and <code>R</code> indicates trial participation. An RCT uses trial records only. In an ECT, <code>A == R</code>.</p>
       <dl><dt><code>aipw_rct()</code></dt><dd><code>e, m1, m10</code></dd><dt><code>aipw_ect()</code></dt><dd><code>p, m0</code></dd><dt><code>aipw_hct(&hellip;, control_mean = "restricted")</code></dt><dd><code>p, e, m1, mP, r_R</code></dd><dt><code>aipw_hct(&hellip;, control_mean = "unrestricted")</code></dt><dd><code>p, e, m1, m10, m0, v10, v0</code></dd></dl>
-      <p><code>p</code> is the probability of trial participation. <code>e</code> is the trial treatment probability. <code>m1</code>, <code>m10</code>, and <code>m0</code> are the three group means. <code>v10</code> and <code>v0</code> are the internal and external control variances. For AIPW-R, <code>mP</code> is the shared control mean and <code>r_R</code> is a single fitted ratio of internal to external mean squared residuals per training fold. For AIPW-U the conditional ratio is <code>v10 / v0</code>. In an ECT, <code>p</code> and <code>m0</code> correspond to <i>p</i><sub>E</sub> and <i>m</i><sub>0,E</sub> in the two-group sample.</p>
+      <p><code>p</code> is the probability of trial participation. <code>e</code> is the trial treatment probability. <code>m1</code>, <code>m10</code>, and <code>m0</code> are the three group means. <code>v10</code> and <code>v0</code> are the internal and external control variances. For AIPW-R, <code>mP</code> is the shared control mean and <code>r_R</code> is a single fitted ratio of internal to external mean squared residuals per training fold. For AIPW-U the conditional ratio is <code>v10 / v0</code>. In an ECT, <code>p</code> and <code>m0</code> correspond to <i>p</i><sub>E</sub>(<i>x</i>) and <i>m</i><sub>0,E</sub>(<i>x</i>) in the two-group sample.</p>
       <p>Each estimator returns the estimate, an influence-function standard error for independent mixture sampling, centered influence values, and their components. Both hybrid estimators also return the internal control share. These standard errors require the model-specific assumptions, finite influence-function variance, and sufficiently accurate nuisance predictions. The clinical analysis above uses a joint sandwich conditional on the group counts in each evaluation fold.</p></div>
     </details>
   </section>

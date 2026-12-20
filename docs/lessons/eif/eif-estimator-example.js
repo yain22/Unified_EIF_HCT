@@ -1,4 +1,4 @@
-/* Evaluate the paper's estimators on the six illustrative records in Figure 2. */
+/* Evaluate the estimators on the six records from Figure 2 of the archived four-setting example. */
 (() => {
   "use strict";
   const trialRecords = typeof module !== "undefined" && module.exports
@@ -12,7 +12,8 @@
   const externalMean = x => 6.5 + 1.5 * x;
   const vInternal = 1;
   const vExternal = 1.5;
-  const rho = vInternal / vExternal;
+  const ratioAtX = vInternal / vExternal;
+  const workingRatio = 1 / 1.5;
 
   // Simple OLS with intercept. Used both for the pooled control regression
   // and for residualizing treatment on X in the ANCOVA coefficient.
@@ -28,29 +29,29 @@
     const {s, a, x, y} = row;
     const p = pH(x);
     const odds = p / (1 - p);
-    const lambda = p * (1 - e) / (p * (1 - e) + (1 - p) * rho);
+    const lambdaStar = p * (1 - e) / (p * (1 - e) + (1 - p) * ratioAtX);
     const m1 = treatedMean(x), m10 = internalMean(x), m0 = externalMean(x);
-    const c = (m10 - m0) * lambda * (1 - lambda);
+    const zetaStar = (m10 - m0) * lambdaStar * (1 - lambdaStar);
     return [
-      s * (m1 - (lambda * m10 + (1 - lambda) * m0)),
+      s * (m1 - (lambdaStar * m10 + (1 - lambdaStar) * m0)),
       a * (y - m1) / e,
-      -s * (1 - a) * lambda * (y - m10) / (1 - e),
-      -(1 - s) * odds * (1 - lambda) * (y - m0),
-      -c * (s - p) / (1 - p),
-      s * (1 - a) * c * ((y - m10) ** 2 / vInternal - 1) / (1 - e),
-      -(1 - s) * c * odds * ((y - m0) ** 2 / vExternal - 1)
+      -s * (1 - a) * lambdaStar * (y - m10) / (1 - e),
+      -(1 - s) * odds * (1 - lambdaStar) * (y - m0),
+      -zetaStar * (s - p) / (1 - p),
+      s * (1 - a) * zetaStar * ((y - m10) ** 2 / vInternal - 1) / (1 - e),
+      -(1 - s) * zetaStar * odds * ((y - m0) ** 2 / vExternal - 1)
     ];
   }
 
   function restricted(row, pooledMean) {
     const {s, a, x, y} = row;
     const p = pH(x);
-    const d = p * (1 - e) + (1 - p) * rho;
+    const d = p * (1 - e) + (1 - p) * workingRatio;
     const mp = pooledMean(x);
     return [
       s * (treatedMean(x) - mp),
       a * (y - treatedMean(x)) / e,
-      -p * (s * (1 - a) + (1 - s) * rho) * (y - mp) / d
+      -p * (s * (1 - a) + (1 - s) * workingRatio) * (y - mp) / d
     ];
   }
 
@@ -72,9 +73,9 @@
   }
 
   const notes = {
-    unrestricted: "Evaluate all seven terms at X = X₁. For this illustration, hold the nuisance predictions fixed as you vary the two external control outcomes: p(x) = 0.55 + 0.15x, e = 1/2, m₁(x) = 8 + 2x, m₁,₀(x) = 7 + 1.5x, m₀(x) = 6.5 + 1.5x, v₁,₀ = 1, and v₀ = 1.5. The two variance terms use the observed squared control residuals.",
-    transportable: "Fit one pooled control regression of Y on an intercept and X₁ using the four control records. This regression is refitted when the external control outcomes change. Hold the supplied predictions p(x) = 0.55 + 0.15x and m₁(x) = 8 + 2x fixed, with e = 1/2 and a supplied internal-to-external control variance ratio of 1/1.5.",
-    ect: "Keep the two treated and two external records. Holding the supplied external control mean m₀,E(x) = 6.5 + 1.5x fixed, evaluate their residuals at X = X₁. For this record restriction the ECT participation odds are q_E(x) = e q(x), where q(x) = p(x)/{1 − p(x)}, with e = 1/2 and p(x) = 0.55 + 0.15x.",
+    unrestricted: "Evaluate all seven terms at X = X₁. For this illustration, hold the nuisance predictions fixed as you vary the two external control outcomes: p(x) = 0.55 + 0.15x, e(x) = 1/2, m₁(x) = 8 + 2x, m₁,₀(x) = 7 + 1.5x, m₀(x) = 6.5 + 1.5x, v₁,₀(x) = 1, and v₀(x) = 1.5. The two variance terms use the observed squared control residuals.",
+    transportable: "Fit one pooled control regression of Y on an intercept and X₁ using the four control records. This regression is refitted when the external control outcomes change. Hold the supplied predictions p(x) = 0.55 + 0.15x and m₁(x) = 8 + 2x fixed, with e(x) = 1/2 and a supplied internal-to-external control variance ratio of 1/1.5.",
+    ect: "Keep the two treated and two external records. Holding the supplied external control mean m₀,E(x) = 6.5 + 1.5x fixed, evaluate their residuals at X = X₁. For this record restriction the ECT participation odds are q_E(x) = e(x) q(x), where q(x) = p(x)/{1 − p(x)}, with e(x) = 1/2 and p(x) = 0.55 + 0.15x.",
     anova: "There are two participants in each randomized arm. The treated outcomes receive weight +½ each and the control outcomes receive weight −½ each.",
     ancova: "Here the adjustment is for X₁. Fit a least-squares regression of treatment on an intercept and X₁ across the four trial records. The Frisch–Waugh–Lovell formula uses its treatment residuals to give the weights below."
   };

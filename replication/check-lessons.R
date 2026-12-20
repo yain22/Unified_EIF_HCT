@@ -47,10 +47,10 @@ stopifnot(file.exists(file.path("docs/downloads", package_file)),
           grepl(paste0('install.packages("', package_file, '"'), guide, fixed = TRUE),
           any(grepl(paste0('install.packages("', package_file, '"'), readme, fixed = TRUE)))
 # Protect subscripts from Markdown emphasis and keep each target with its estimator.
-targets <- c(RCT = "\\mathbb{E}_{R}[m_{1} - m_{1,0}]",
-             ECT = "\\theta_{E} = \\mathbb{E}_{R}[m_{1} - m_{0,E}]",
-             "HCT-R" = "\\mathbb{E}_{R}[m_{1} - m_{\\mathrm{pool}}]",
-             "HCT-U" = "\\widetilde{\\theta}_{\\lambda} = \\mathbb{E}_{R}[m_{1}(X) - \\widetilde m(X;\\lambda(X))]")
+targets <- c(RCT = "\\mathbb{E}_{R}[m_{1}(X) - m_{1,0}(X)]",
+             ECT = "\\theta_{E} = \\mathbb{E}_{R}[m_{1}(X) - m_{0,E}(X)]",
+             "HCT-R" = "\\mathbb{E}_{R}[m_{1}(X) - m_{\\mathrm{pool}}(X)]",
+             "HCT-U" = "\\widetilde{\\theta}_{\\lambda^\\ast} = \\mathbb{E}_{R}[m_{1}(X) - \\widetilde m(X;\\lambda^\\ast(X))]")
 calls <- c(RCT = "aipw_rct()", ECT = "aipw_ect()",
            "HCT-R" = 'aipw_hct()`<br>`control_mean = "restricted"',
            "HCT-U" = 'aipw_hct()`<br>`control_mean = "unrestricted"')

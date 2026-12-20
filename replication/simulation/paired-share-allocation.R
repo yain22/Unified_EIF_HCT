@@ -19,10 +19,10 @@ known_allocation_estimate <- function(d, p, e) {
   q <- p / (1-p)
   r_x <- (1 + 3*d$x) / (4 - 3*d$x)
   lambda_R <- q * (1-e) / (q * (1-e) + 1)
-  lambda_U <- q * (1-e) / (q * (1-e) + r_x)
+  lambda_star <- q * (1-e) / (q * (1-e) + r_x)
   internal <- d$R == 1L & d$A == 0L
   external <- d$R == 0L
-  h <- (lambda_R - lambda_U) * (internal/(1-e) - external*q) * (d$Y - 1 - d$x)
+  h <- (lambda_R - lambda_star) * (internal/(1-e) - external*q) * (d$Y - 1 - d$x)
   D <- sum(h) / sum(d$R)
   influence <- (h - d$R * D) / mean(d$R)
   c(D = D, se = sd(influence) / sqrt(nrow(d)))

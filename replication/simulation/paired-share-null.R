@@ -3,10 +3,10 @@
 
 true_nuisance_estimate <- function(d) {
   # Under the simulated common mean, only the two control residuals remain.
-  lambda_U <- c(0.8, 0.2)[d$x + 1L]
+  lambda_star <- c(0.8, 0.2)[d$x + 1L]
   internal <- d$R == 1L & d$A == 0L
   external <- d$R == 0L
-  h <- 2 * (0.5 - lambda_U) * (internal - external) * (d$Y - 1 - d$x)
+  h <- 2 * (0.5 - lambda_star) * (internal - external) * (d$Y - 1 - d$x)
   D <- sum(h) / sum(d$R)
   influence <- (h - d$R * D) / mean(d$R)
   c(D = D, se = sd(influence) / sqrt(nrow(d)))
