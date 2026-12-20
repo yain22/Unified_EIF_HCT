@@ -85,7 +85,7 @@
   const t = fittedAt('fittedContrast', 't', '', X, 'Fitted conditional contrast t̂(Xᵢ)',
     'The fitted treated mean minus the precision-weighted average of the two fitted control means.',
     'The trial participants supply the covariates at which this contrast is averaged.');
-  const mP = fittedAt('fittedPooled', 'm', roman('P'), X, 'Fitted pooled control mean m̂_P(Xᵢ)',
+  const mP = fittedAt('fittedPooled', 'm', roman('pool'), X, 'Fitted pooled control mean m̂_pool(Xᵢ)',
     'The predicted outcome from one control regression using both sources on shared support.',
     'Under conditional control-mean transportability it estimates the common control mean.');
   const ratio = symbol('fittedRatio', sub(hat(id('r')), roman('R')), 'Working control variance ratio r̂_R',

@@ -223,7 +223,7 @@
       <tbody>
         <tr><th scope="row">RCT &nbsp; <i>θ̂</i><sub>RCT</sub> <span>Randomized controlled trial</span></th><td>Randomized controls<br><span class="math"><i>m</i><sub>1,0</sub>(<i>x</i>)</span></td><td><code>aipw_rct()</code></td></tr>
         <tr><th scope="row">ECT &nbsp; <i>θ̂</i><sub>ECT</sub> <span>Externally controlled single-arm trial</span></th><td>External controls under the two-group ECT law<br><span class="math"><i>m</i><sub>0,E</sub>(<i>x</i>)</span></td><td><code>aipw_ect()</code></td></tr>
-        <tr><th scope="row">HCT-R &nbsp; <i>θ̂</i><sub>HCT-R</sub> <span>Common conditional control mean</span></th><td>Common mean on shared support<br><span class="math"><i>m</i><sub>P</sub>(<i>x</i>) = <i>m</i><sub>1,0</sub>(<i>x</i>) = <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_hct(&hellip;, control_mean = "restricted")</code></td></tr>
+        <tr><th scope="row">HCT-R &nbsp; <i>θ̂</i><sub>HCT-R</sub> <span>Common conditional control mean</span></th><td>Common mean on shared support<br><span class="math"><i>m</i><sub>pool</sub>(<i>x</i>) = <i>m</i><sub>1,0</sub>(<i>x</i>) = <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_hct(&hellip;, control_mean = "restricted")</code></td></tr>
         <tr><th scope="row">HCT-U &nbsp; <i>θ̂</i><sub>HCT-U</sub> <span>Unrestricted conditional control means</span></th><td>Precision-weighted controls<br><span class="math"><i>m̃</i>(<i>x</i>; λ(<i>x</i>)) = λ(<i>x</i>) <i>m</i><sub>1,0</sub>(<i>x</i>) + {1 − λ(<i>x</i>)} <i>m</i><sub>0</sub>(<i>x</i>)</span></td><td><code>aipw_hct(&hellip;, control_mean = "unrestricted")</code></td></tr>
       </tbody>
     </table></div>

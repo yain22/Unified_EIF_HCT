@@ -98,14 +98,14 @@ The statistical target is a population quantity. A hat marks the AIPW estimate c
 | --- | --- | --- | --- |
 | RCT | $`\mathbb{E}_{R}[m_{1} - m_{1,0}]`$ | $`\widehat{\theta}_{\mathrm{RCT}}`$ | `aipw_rct()` |
 | ECT | $`\theta_{E} = \mathbb{E}_{R}[m_{1} - m_{0,E}]`$ | $`\widehat{\theta}_{\mathrm{ECT}}`$ | `aipw_ect()` |
-| HCT-R | $`\mathbb{E}_{R}[m_{1} - m_{\mathrm{P}}]`$ | $`\widehat{\theta}_{\text{HCT-R}}`$ | `aipw_hct()`<br>`control_mean = "restricted"` |
+| HCT-R | $`\mathbb{E}_{R}[m_{1} - m_{\mathrm{pool}}]`$ | $`\widehat{\theta}_{\text{HCT-R}}`$ | `aipw_hct()`<br>`control_mean = "restricted"` |
 | HCT-U | $`\widetilde{\theta}_{\lambda} = \mathbb{E}_{R}[m_{1}(X) - \widetilde m(X;\lambda(X))]`$ | $`\widehat{\theta}_{\text{HCT-U}}`$ | `aipw_hct()`<br>`control_mean = "unrestricted"` |
 
 Under the identification assumptions in Table 1, the first three targets equal the trial effect $`\theta`$ in their respective trial populations. In $`\widetilde{\theta}_{\lambda}`$, the subscript $`\lambda`$ denotes the entire function $`x\mapsto\lambda(x)`$. At each profile $`x`$, $`\widetilde m(x;\lambda(x))`$ uses the share assigned at that profile.
 
 **ECT.** After selecting the trial treatment and external control groups, `p` and `m0` represent $`p_E`$ and $`m_{0,E}`$. The estimator uses the observed trial treatment outcomes directly.
 
-**HCT.** The columns `m1`, `m10` and `m0` represent $`m_1`$, $`m_{1,0}`$ and $`m_0`$. AIPW-R uses the pooled control mean `mP` ($`m_{\mathrm{P}}`$) and one working variance ratio `r_R` per training fold. AIPW-U uses the conditional ratio $`r(x)=v_{1,0}(x)/v_0(x)`$ from `v10` and `v0`.
+**HCT.** The columns `m1`, `m10` and `m0` represent $`m_1`$, $`m_{1,0}`$ and $`m_0`$. AIPW-R uses the pooled control mean `mP` ($`m_{\mathrm{pool}}`$) and one working variance ratio `r_R` per training fold. AIPW-U uses the conditional ratio $`r(x)=v_{1,0}(x)/v_0(x)`$ from `v10` and `v0`.
 
 ### How much weight should each control group receive?
 

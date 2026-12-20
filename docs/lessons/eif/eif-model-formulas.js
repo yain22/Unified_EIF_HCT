@@ -40,7 +40,7 @@
     hybridExternalTarget: entry('Hybrid target with a fixed external-only comparator', 'The trial mean under treatment minus the external control mean standardized to all trial covariates, with the internal control share fixed at zero.', 'This target requires external control support throughout the trial covariate distribution.'),
     hybridExternalEIF: entry('Hybrid EIF with a fixed external-only comparator', 'The efficient influence function for the external-only comparator target under the original hybrid sampling law.', 'All trial records contribute to standardization. The treated outcome residual still uses the trial randomization probability.'),
     causalGap: entry('Hybrid target minus trial effect', 'The HCT-U statistical target minus the trial effect.', 'This difference is expressed in outcome units.'),
-    pooledMean: entry('Common control mean m_P(X)', 'The mean of Y among all controls given X. Under control-mean transportability both source-specific control means equal it on shared support.', 'The HCT-R EIF can use both groups to estimate this one mean.'),
+    pooledMean: entry('Common control mean m_pool(X)', 'The mean of Y among all controls given X. Under control-mean transportability both source-specific control means equal it on shared support.', 'The HCT-R EIF can use both groups to estimate this one mean.'),
     trialExpectation: entry('Trial expectation E_R', 'An average over the covariate distribution among trial participants, R = 1.', 'It standardizes the treatment contrast to the trial population.'),
     eifU: entry('HCT-U efficient influence function', 'The efficient influence function for the hybrid borrowing target when the two conditional control means may differ.', 'It includes the effects of estimating source availability and both control variances.'),
     eifTrial: entry('Trial-effect EIF under hybrid sampling', 'The efficient influence function for the trial effect in HCT-U, using only randomized trial outcomes.', 'Subtracting it from the borrowing-target EIF gives the EIF for the difference between the hybrid target and the trial effect.'),
@@ -111,7 +111,7 @@
   const ttilde = '<mover>' + rawTheta + '<mo>~</mo></mover>';
   const target = mark('borrowingTarget', sub(ttilde, precisionShare));
   const gap = mark('causalGap', diff(sub(ttilde, precisionShare), rawTheta));
-  const pooled = mark('pooledMean', atX(sub(id('m'), roman('P'))));
+  const pooled = mark('pooledMean', atX(sub(id('m'), roman('pool'))));
   const expected = mark('trialExpectation', sub(roman('E'), roman('R')));
   const phiKeys = {'HCT-U': 'eifU', 'HCT-R': 'eifTransport', gap: 'eifGap', RCT: 'eifRCT', ECT: 'eifECT'};
   const phi = g => mark(phiKeys[g], sup(sub(id('φ'), roman(g)), roman('eff')) + wrap(rawO));
