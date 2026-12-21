@@ -42,3 +42,22 @@ d <- expand.grid(k = 1:5, fold = 1:2, id = 1:3)
 d <- transform(d, R = as.numeric(id != 3), A = as.numeric(id != 3),
                x = as.numeric(id != 1), Y = k + id)
 stopifnot(fails(aipw_ect(d, W = "x", os = ~1, ps = "GLM"), "Separation"))
+
+# An empirical boundary in a training fold does not establish structural support.
+d$A <- as.numeric(d$id == 1L)
+for (id in c(1L, 3L)) {
+  d$x <- as.numeric(d$id == id)
+  for (model in c("restricted", "unrestricted"))
+    stopifnot(fails(aipw_hct(d, W = "x", e = .5, os = ~1, ps = "empirical",
+                             control_mean = model),
+                    "Participation predictions must be strictly between zero and one"))
+}
+
+# Finite positive mean squares can give a zero or infinite working ratio.
+for (scale in c(1e100, 1e-100)) {
+  extreme <- data.frame(x = 0, fold = rep(1:2, each = 6),
+                        R = c(1, 1, 1, 1, 0, 0), A = c(1, 1, 0, 0, 0, 0),
+                        Y = c(-1, 1, -scale, scale, -1/scale, 1/scale))
+  stopifnot(fails(aipw_hct(extreme, W = "x", e = .5, control_mean = "restricted"),
+                  "The fitted working ratio must be finite and positive"))
+}

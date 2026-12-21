@@ -116,7 +116,10 @@ fit_nuisance_models <- function(train, test, W_train, W_test, e_test, design,
     v0 <- mean(residual_squares(train$Y[external], pooled$fitted[external[!treated]], "v0"))
     if (any(!is.finite(c(v10, v0)) | c(v10, v0) <= 0))
       stop("Each control source needs a positive finite mean squared residual.", call. = FALSE)
-    answer$r_R <- v10 / v0
+    ratio <- v10 / v0
+    if (!is.finite(ratio) || ratio <= 0)
+      stop("The fitted working ratio must be finite and positive on shared support.", call. = FALSE)
+    answer$r_R <- ratio
     return(answer)
   }
 

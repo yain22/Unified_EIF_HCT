@@ -87,3 +87,24 @@ for (k in unique(hybrid_trial$fold)) {
               max(abs(u$v0[at_x] - mse["0"])) < 1e-12)
   }
 }
+
+# Balanced groups with a mean gap and an omitted, independent baseline term z.
+d <- expand.grid(x = 0:1, group = 1:3, z = c(-1, 1), error = c(-1, 1), fold = 1:2)
+d$R <- as.integer(d$group != 3)
+d$A <- as.integer(d$group == 1)
+gap <- 2 * d$x - 1
+v <- with(d, ifelse(group == 2, 1 + 3*x, 4 - 3*x))
+d$Y <- with(d, 1 + x + A - (1 - R)*gap + z + sqrt(v)*error)
+u <- predict_fold(d, "x", "fold", .5, "HCT-U", os = "GLM", ps = "GLM")
+r <- predict_fold(d, "x", "fold", .5, "HCT-R", os = "GLM", ps = "GLM")
+for (g in 2:3) for (x in 0:1) {
+  rows <- d$group == g & d$x == x
+  separate <- d$Y[rows] - (if (g == 2) u$m10[rows] else u$m0[rows])
+  pooled <- d$Y[rows] - r$mP[rows]
+  expected <- (if (g == 2) 1 else -1) * (2*x - 1)/2
+  stopifnot(abs(mean(separate)) < 1e-10, abs(mean(pooled) - expected) < 1e-10,
+            all(abs(mean(separate^2) - (v[rows] + 1)) < 1e-10),
+            abs(mean(pooled^2) - mean(separate^2) - expected^2) < 1e-10)
+}
+stopifnot(max(abs(r$r_R - 1)) < 1e-10,
+          abs(aipw_u(d, u)$estimate - aipw_r(d, r)$estimate - 3/14) < 1e-10)

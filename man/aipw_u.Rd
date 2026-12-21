@@ -99,14 +99,22 @@ share is \eqn{\lambda_R(x)=\lambda(x;r_R)}{lambda_R(x) = lambda(x; r_R)}.
 Efficient weighting requires the true conditional variance ratio. With the same variance ratio,
 the restricted score equals the unrestricted score evaluated at
 \code{m10 = m0 = mP}. It contains only
-standardization and the three outcome-residual components. Unequal true control means violate this restriction; the
-restricted-model standard error then has no automatic trial-effect interpretation.
+standardization and the three outcome-residual components.
+If the two control means differ, residuals about the pooled mean generally
+have nonzero means within each source. Their conditional second moments
+include the squared distance from the source mean to the pooled mean.
+The restricted-model standard error then has no automatic trial-effect interpretation.
 HCT-U estimates
 \eqn{\widetilde\theta_{\lambda^{\ast}}=E_R[m_1(X)-\lambda^{\ast}(X)m_{1,0}(X)-\{1-\lambda^{\ast}(X)\}m_0(X)]}{theta_tilde_lambda* = E_R[m1(X) - lambda*(X)*m10(X) - (1-lambda*(X))*m0(X)]}.
 Here \eqn{\lambda^{\ast}(x)=\lambda(x;r(x))}{lambda*(x) = lambda(x; r(x))}. See \code{\link{precision_share}}.
 If the two control means differ, the HCT-U and ECT contrasts can differ from
 the treatment effect in the trial population.
 
+Prespecify which covariate profiles both sources can supply. On shared
+support, every fitted \code{p} must satisfy \code{0 < p < 1}. The built-in
+participation fits require this throughout. With supplied predictions,
+reserve the endpoints for structural boundaries. An empty training cell
+alone does not establish such a boundary.
 With trial-only HCT support (\code{p == 1}), the internal share is one
 and the external mean and control variances may be \code{NA_real_}.
 At external-only profiles (\code{p == 0}), HCT and ECT contributions are zero
@@ -114,7 +122,7 @@ and the nuisance columns other than \code{p} may be \code{NA_real_}.
 For HCT-R, \code{mP} is the internal control regression at trial-only profiles;
 \code{r_R} can be missing there and at external-only profiles.
 Where the two sources overlap, both HCT-U variances and the HCT-R ratio must be
-strictly positive.
+finite and strictly positive.
 HCT and RCT require \code{0 < e < 1} on trial support.
 
 The RCT uses separate treatment and internal control regressions. The ECT fits

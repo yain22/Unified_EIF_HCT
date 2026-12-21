@@ -179,7 +179,7 @@
       [trialFractionHat, eq + frac(nR, N)],
       [sU, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(phi)]
     ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The fitted influence values sum to zero. Under Theorem 3(ii), the 95% interval for the hybrid target uses the AIPW-U estimate plus or minus 1.96 times this standard error.') +
-    P('At trial-only covariate profiles, set the internal control share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The archived four-setting clinical analysis uses a joint sandwich variance with influence contributions centered within each group and fold.'));
+    P('On shared support, fitted trial probabilities must lie strictly between zero and one and both fitted control variances must be finite and positive. At prespecified trial-only profiles, set the internal control share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The archived four-setting clinical analysis uses a joint sandwich variance with influence contributions centered within each group and fold.'));
 
   const pooledCorrection = frac(p + braces(I10 + plus + I0 + ratio), denominator) + braces(diff(Y, mP));
   const HR = symbol('fittedHR', indexed('H', roman('R') + comma + i), 'Restricted numerator H_R,i',
@@ -197,7 +197,7 @@
       [trialFractionHat, eq + frac(nR, N)],
       [sR, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(phiR)]
     ]) + P('Under Theorem 2(ii), the 95% interval for the trial effect uses the AIPW-R estimate plus or minus 1.96 times this standard error. The fitted influence values sum to zero. The subscript r_R denotes the probability limit of the scalar working ratio. We omit the efficiency superscript because the influence function equals the HCT-R EIF only when r_R = r(X) almost surely on shared support.')) +
-    details('Interpretation and support', P('Under equal conditional control means, the efficient weights use the conditional variance ratio r(X). One working ratio per fold can preserve the target without attaining the efficiency bound. Trial-only profiles use the trial control regression. External-only profiles contribute zero.') +
+    details('Interpretation and support', P('Under equal conditional control means, the efficient weights use the conditional variance ratio r(X). One working ratio per fold can preserve the target without attaining the efficiency bound. On shared support, fitted trial probabilities must lie strictly between zero and one and the fitted working ratio must be finite and positive. Prespecified trial-only profiles use the trial control regression. External-only profiles contribute zero.') +
     P('If the conditional means differ, the conventional score with correct source and allocation probabilities targets the contrast induced by the working ratio. The archived four-setting clinical analysis accounts for estimating the ratio in its joint sandwich variance.'));
 
   const weightE = braces(diff(R, wrap(complement(R)) + oddsE));

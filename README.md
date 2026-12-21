@@ -47,17 +47,17 @@ The U–R difference compares two fitted analyses. The displacement $`\widetilde
 
 ## Installation
 
-For the archived replication, download the [0.2.11 source package](docs/downloads/UnifiedEIFHCT_0.2.11.tar.gz) and the [standalone worked example](docs/downloads/worked-example.R) to the same folder. In a fresh R session, run the installation commands from that folder. If you use a newer release, keep this archived version in a separate library.
+For the archived replication, download the [0.2.12 source package](docs/downloads/UnifiedEIFHCT_0.2.12.tar.gz) and the [standalone worked example](docs/downloads/worked-example.R) to the same folder. In a fresh R session, run the installation commands from that folder. If you use a newer release, keep this archived version in a separate library.
 
 ```r
-install.packages("UnifiedEIFHCT_0.2.11.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.2.12.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 ```
 
 <details>
 <summary>Earlier archived source packages</summary>
 
-Earlier source packages are available for [0.2.10](docs/downloads/UnifiedEIFHCT_0.2.10.tar.gz), [0.2.9](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz), [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
+Earlier source packages are available for [0.2.11](docs/downloads/UnifiedEIFHCT_0.2.11.tar.gz), [0.2.10](docs/downloads/UnifiedEIFHCT_0.2.10.tar.gz), [0.2.9](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz), [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
 </details>
 
@@ -209,7 +209,9 @@ For your own records, pass an outcome data frame and a nuisance-prediction data 
 
 In the RCT and HCT, `e` is the known treatment probability within the trial. In the clinical HCT analysis the reference allocation is 0.5.
 
-For HCT-R, the input column `r_R` gives one fitted ratio of mean squared residuals about the pooled regression per training fold. The earlier name `rho` is accepted for compatibility. Write $`r_R=\operatorname{plim}\widehat r_R`$ for its positive, finite population limit. Under a common mean and consistent residual moments, it equals the ratio of the two group averages of the conditional variances. If the means differ, each group’s mean squared residual also includes squared error from centering at the pooled regression.
+Prespecify which profiles both sources can supply. On shared support, require `0 < p < 1` for every prediction and finite, positive `v10` and `v0` for HCT-U or `r_R` for HCT-R. With supplied predictions, reserve `p = 1` for trial-only HCT profiles and `p = 0` for external-only profiles. A missing source in a training fold does not establish a structural boundary. The built-in participation fits require interior probabilities throughout.
+
+For HCT-R, the input column `r_R` gives one fitted ratio of mean squared residuals about the pooled regression per training fold. The earlier name `rho` is accepted for compatibility. Write $`r_R=\operatorname{plim}\widehat r_R`$ for its positive, finite population limit. With a correctly fitted common mean and consistent residual moments, it equals the ratio of the two group averages of the conditional variances. If the means differ, each group’s mean squared residual includes the squared gap between its own mean and the pooled regression, averaged over that source.
 
 The population shares are $`\lambda_R(x)=\lambda(x;r_R)`$ for AIPW-R and $`\lambda^\ast(x)=\lambda(x;r(x))`$ for AIPW-U. Their difference $`w(x)=\lambda_R(x)-\lambda^\ast(x)`$ is the change in external share from AIPW-R to AIPW-U. Set $`w(x)=0`$ outside shared support.
 
@@ -219,6 +221,6 @@ Each function returns `estimate`, `se`, `summary`, `influence`, and `components`
 
 ## Checking the implementation
 
-To check the archived 0.2.11 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.11.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+To check the archived 0.2.12 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.12.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
 The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.

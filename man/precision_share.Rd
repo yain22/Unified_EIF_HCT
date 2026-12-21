@@ -5,7 +5,9 @@
 precision_share(p, e, v10, v0)
 }
 \arguments{
-\item{p}{Trial membership probabilities conditional on covariates.}
+\item{p}{Trial membership probabilities conditional on covariates.
+Use \code{0 < p < 1} on shared support. Reserve zero and one for
+prespecified external-only and trial-only profiles, respectively.}
 \item{e}{Known treatment randomization probability within the trial.}
 \item{v10}{Conditional outcome variance among internal controls.}
 \item{v0}{Conditional outcome variance among external controls.}
