@@ -85,6 +85,12 @@
 </tbody></table>
 <p>The first row treats the share as fixed when taking the derivative. For the borrowing target, the remaining rows differentiate the share itself. At each stratum they enter the target derivative through −δ(<i>x</i>) <i>d</i>λ<sup>∗</sup>(<i>x</i>)/<i>d</i>ε. For the difference between targets, subtract the trial-effect EIF from the HCT-U target EIF. The trial effect itself has no borrowing-share terms.</p>
 </details>
+<details id="regular-paths"><summary>Which paths can be used in the proof?</summary>
+<p>The calculator has finitely many strata and outcome values. In the general model, regular paths preserve support and the known allocation. We assume differentiation under the integrals for the conditional moments and for both the numerator and denominator of the trial average.</p>
+<p>A bounded tilt of the external outcome density can still give an external mean that is not integrable over trial profiles. For the proof, first vary participation and outcome laws only where every observed group has conditional second moment at most <i>L</i>. The covariate distribution may vary everywhere. As <i>L</i> increases, the localized scores converge in mean square. This cutoff is used only to construct paths. It does not trim the data used for estimation.</p>
+<p>At equal control means, choose a shared subset of positive trial probability within this cutoff. Use the hyperbolic tangent of the external residual, centered within each profile, as the score there. A positive tilt raises the external mean if its variance is positive. The trial effect stays fixed while the hybrid contrast decreases. The two unrestricted gradients differ whenever both exist.</p>
+<p><a href="examples/localized-paths.R" download>Download the R checks for Sections S2.2 and S2.3</a>. With UnifiedEIFHCT installed, run <code>Rscript localized-paths.R</code>. The script compares finite differences with the EIF–score inner product and verifies that the two restricted control slopes agree.</p>
+</details>
 </section>
 
 <section id="bound">

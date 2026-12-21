@@ -223,4 +223,6 @@ Each function returns `estimate`, `se`, `summary`, `influence`, and `components`
 
 To check the archived 0.2.12 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.12.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
 
+The [localized path checks](tests/localized-paths.R) reproduce the derivative calculations in Sections S2.2 and S2.3 of the four-design review. With the package installed, run `Rscript tests/localized-paths.R`. They check the joint participation and outcome path, the external-only perturbation at equal control means, and matched shifts in the restricted model. The moment cutoff is used to construct paths and leaves the fitted estimators unchanged.
+
 The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.

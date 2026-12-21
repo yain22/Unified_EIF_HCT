@@ -92,3 +92,7 @@ stopifnot(nrow(at_half) == 1L, abs(contrast - at_half$difference) < 1e-12,
           abs(at_half$se_R^2 + at_half$se_U^2 - 2 * at_half$covariance_UR -
               at_half$paired_se^2) < 1e-12,
           identical(paired, read.csv("docs/downloads/cgm-hybrid-contrast.csv")))
+
+# The example offered in the derivative lesson is the tested package example.
+stopifnot(identical(readLines("tests/localized-paths.R", warn = FALSE),
+                    readLines("docs/lessons/eif/examples/localized-paths.R", warn = FALSE)))
