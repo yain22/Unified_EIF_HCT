@@ -1,0 +1,4 @@
+Copyright (c) 2026 Se Yoon Lee. All rights reserved.
+
+This notice applies to the accompanying research materials outside the R package.
+The UnifiedEIFHCT package is distributed under the MIT license as specified in DESCRIPTION and LICENSE.

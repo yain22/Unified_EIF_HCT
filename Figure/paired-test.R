@@ -1,4 +1,4 @@
-# Figure 7. Source this file for plot_ur(), or run it from the archive root
+# Optional paired comparison. Source this file for plot_ur(), or run it from the archive root
 # with Rscript Figure/paired-test.R to rebuild the two comparisons and PDF.
 # The two rows contain the fitted examples with equal and unequal means.
 figure7_labels <- function(x) {

@@ -1,6 +1,6 @@
 library(UnifiedEIFHCT)
 
-# Two-fold fits at a fixed expected enrollment of 500 randomized participants.
+# Five-fold fits at a fixed expected enrollment of 500 randomized participants.
 simulate_enrollment <- function(expected_external, reps, seed) {
   set.seed(seed, kind = "Mersenne-Twister", normal.kind = "Inversion",
            sample.kind = "Rejection")
@@ -25,21 +25,21 @@ simulate_enrollment <- function(expected_external, reps, seed) {
     x <- rbinom(n, 1, ifelse(R == 1, trial_mass[2], external_mass[2]))
     assignment <- runif(n)
     noise <- rnorm(n, sd = ifelse(R == 1, 1, 1.2 + 0.3*x))
-    fold <- sample(rep(1:2, length.out = n))
+    fold <- sample(rep(1:5, length.out = n))
     for (j in seq_along(probability)) {
       e <- probability[j]
       A <- R * (assignment < e)
       dat <- data.frame(x, R, A, Y = 1 + x + A + noise, fold)
       sizes[b, , j] <- c(sum(A), sum(R - A), sum(1 - R))
       # Trial records and their folds are identical across the two shifts.
-      randomized <- aipw_rct(dat[R == 1, ], W = x[R == 1], cross_fitting = TRUE, e = e)
+      randomized <- aipw_rct(dat[R == 1, ], W = x[R == 1], fold = "fold", cross_fitting = TRUE, e = e)
       for (k in seq_along(shift)) {
         dat$Y <- 1 + x + A + noise - (1 - R)*shift[k]
         fits <- list(
           randomized,
-          aipw_ect(dat[A == 1 | R == 0, ], W = x[A == 1 | R == 0], cross_fitting = TRUE),
-          aipw_hct(dat, W = dat["x"], cross_fitting = TRUE, e = e, control_mean = "restricted"),
-          aipw_hct(dat, W = dat["x"], cross_fitting = TRUE, e = e, control_mean = "unrestricted")
+          aipw_ect(dat[A == 1 | R == 0, ], W = x[A == 1 | R == 0], fold = "fold", cross_fitting = TRUE),
+          aipw_hct(dat, W = dat["x"], fold = "fold", cross_fitting = TRUE, e = e, control_mean = "restricted"),
+          aipw_hct(dat, W = dat["x"], fold = "fold", cross_fitting = TRUE, e = e, control_mean = "unrestricted")
         )
         estimates[b, , j, k] <- vapply(fits, function(fit) fit$estimate, numeric(1))
         standard_errors[b, , j, k] <- vapply(fits, function(fit) fit$se, numeric(1))

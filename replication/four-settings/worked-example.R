@@ -1,22 +1,24 @@
-# Sections 5.4 and 6. Paired U-R examples and the four AIPW estimates.
+# Section 6. Run with UnifiedEIFHCT 0.3.5 and its optional comparison packages.
 library(UnifiedEIFHCT)
 data("hybrid_trial")
+print(with(hybrid_trial, table(R, A)))
 trial <- subset(hybrid_trial, R == 1)
 rct <- aipw_rct(trial, W = trial["x"], cross_fitting = TRUE, e = 0.5,
       os = "GLM")
 
 if ("--rct-comparators" %in% commandArgs(trailingOnly = TRUE)) {
-  # Supporting Information S3.2. Randomized regression comparators with HC2 inference.
-  hc2 <- function(fit) {
-    D <- model.matrix(fit)
-    w <- solve(crossprod(D), t(D))["A", ]
-    se <- sqrt(sum((w * resid(fit))^2 / (1 - hatvalues(fit))))
+  # Supporting Information S3.2. Use the treatment coefficient's influence function.
+  regression_if <- function(fit) {
+    a <- trial$A
+    pi_hat <- mean(a)
+    phi <- (a - pi_hat) * resid(fit) / (pi_hat * (1 - pi_hat))
+    se <- sd(phi) / sqrt(length(phi))
     b <- unname(coef(fit)["A"])
     half <- qnorm(0.975) * se
     c(estimate = b, se = se, lower = b - half, upper = b + half)
   }
-  results <- rbind("RCT ANOVA" = hc2(lm(Y ~ A, data = trial)),
-                   "RCT ANCOVA" = hc2(lm(Y ~ A + x, data = trial)),
+  results <- rbind("RCT ANOVA" = regression_if(lm(Y ~ A, data = trial)),
+                   "RCT ANCOVA" = regression_if(lm(Y ~ A + x, data = trial)),
                    "RCT AIPW" = rct$summary)
   print(round(results, 3))
 } else {
@@ -27,20 +29,15 @@ if ("--rct-comparators" %in% commandArgs(trailingOnly = TRUE)) {
         os = "GLM", ps = "GLM")
   hct_u <- aipw_hct(hybrid_trial, W = hybrid_trial["x"], cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted",
         os = "GLM", ps = "GLM")
-  results <- rbind("RCT AIPW" = rct$summary, "ECT AIPW" = ect$summary,
-                   "HCT-R AIPW" = hct_r$summary, "HCT-U AIPW" = hct_u$summary)
+
+  # ACW and the pre-matching adaptive lasso use all shared records together.
+  extra <- gao_comparators(hybrid_trial, "x")
+  other <- extra[c("estimate", "analytic_se", "lower", "upper")]
+  names(other)[2] <- "se"
+  rownames(other) <- c("HCT-R ACW", "HCT-R Adaptive Lasso")
+  base <- rbind("RCT AIPW" = rct$summary, "ECT AIPW" = ect$summary,
+                "HCT-R AIPW" = hct_r$summary, "HCT-U AIPW" = hct_u$summary)
+  results <- rbind(base, as.matrix(other))
   print(round(results, 3))
-  source("Figure/paired-test.R")
-  data("hybrid_trial_gap")
-  compare <- function(d) {
-    fit <- function(model) aipw_hct(d, W = d["x"], e = 0.5, fold = "fold",
-                                  os = "GLM", ps = "GLM", control_mean = model)
-    test <- UR_test(d, W = d["x"], e = 0.5, fold = "fold", os = "GLM", ps = "GLM")
-    c(R = fit("restricted")$estimate, U = fit("unrestricted")$estimate,
-      test[c("difference", "se", "z", "p.value")])
-  }
-  results <- rbind("(a), (c)" = compare(hybrid_trial),
-                   "(b), (d)" = compare(hybrid_trial_gap))
-  print(figure7_labels(results))
-  if (interactive()) invisible(plot_ur(results))
+  print(extra[c("estimator", "retained", "external_n")], row.names = FALSE)
 }

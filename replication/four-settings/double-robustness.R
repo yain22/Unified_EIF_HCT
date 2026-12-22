@@ -20,11 +20,15 @@ simulate_double_robustness <- function(n_treatment = c(250L, 500L, 1000L),
   for (n1 in n_treatment) {
     n_internal <- n1
     n_external <- 2L * n1
-    stopifnot(n1 %% 2L == 0L)
-    folds <- lapply(1:2, function(fold) {
-      list(treatment = draw_group(n1 / 2L, .7, 1),
-           internal = draw_group(n_internal / 2L, .7, 0),
-           external = draw_group(n_external / 2L, .3, 0))
+    stopifnot(n1 %% 5L == 0L)
+    folds <- lapply(1:5, function(fold) {
+      list(treatment = draw_group(n1 / 5L, .7, 1),
+           internal = draw_group(n_internal / 5L, .7, 0),
+           external = draw_group(n_external / 5L, .3, 0))
+    })
+    # Pool counts and outcome sums over the four training folds.
+    training <- lapply(seq_along(folds), function(k) {
+      Reduce(function(a, b) Map(function(x, y) Map(`+`, x, y), a, b), folds[-k])
     })
     for (design in c("ECT", "HCT-R")) {
       hybrid <- design == "HCT-R"
@@ -33,8 +37,8 @@ simulate_double_robustness <- function(n_treatment = c(250L, 500L, 1000L),
       for (outcome_model in c("Correct", "Misspecified")) {
         for (odds_model in c("Correct", "Misspecified")) {
           estimate <- matrix(0, repetitions, 3L, dimnames = list(NULL, methods))
-          for (f in 1:2) {
-            train <- folds[[3L - f]]
+          for (f in seq_along(folds)) {
+            train <- training[[f]]
             test <- folds[[f]]
             train_trial <- train$treatment$n
             train_control <- train$external
@@ -49,7 +53,7 @@ simulate_double_robustness <- function(n_treatment = c(250L, 500L, 1000L),
               test_control$y <- test_control$y + test$internal$y
             }
             # Fit the control mean and trial participation separately in the
-            # training fold. An intercept-only fit omits the binary covariate.
+            # training sample. An intercept-only fit omits the binary covariate.
             if (outcome_model == "Correct") {
               control_mean <- train_control$y / train_control$n
             } else {

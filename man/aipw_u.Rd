@@ -1,201 +1,189 @@
 \name{aipw_hct}
+\alias{aipw_hct}
 \alias{aipw_rct}
 \alias{aipw_ect}
-\alias{aipw_hct}
 \alias{aipw_r}
 \alias{aipw_u}
-\title{Estimate a trial-standardized contrast under three sampling designs}
+\title{Estimate a treatment contrast in a trial population}
+\description{
+Compute augmented inverse probability weighted (AIPW) estimates for a
+randomized controlled trial (RCT), an externally controlled trial (ECT)
+or a hybrid controlled trial (HCT). The hybrid analyses can assume a
+common control mean (HCT-R) or allow separate means (HCT-U).
+}
 \usage{
 aipw_rct(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
          strata = NULL, cross_fitting = TRUE, os = "empirical")
+
 aipw_ect(data, nuisance = NULL, W = NULL, fold = NULL, strata = NULL,
          cross_fitting = TRUE, os = "empirical", ps = "empirical")
+
 aipw_hct(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
          control_mean = c("unrestricted", "restricted"), strata = NULL,
          cross_fitting = TRUE, os = "empirical", ps = "empirical")
+
+aipw_r(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
+       strata = NULL, cross_fitting = TRUE, os = "empirical",
+       ps = "empirical")
+
+aipw_u(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
+       strata = NULL, cross_fitting = TRUE, os = "empirical",
+       ps = "empirical")
 }
 \arguments{
-  \item{control_mean}{For hybrid trials, \code{"unrestricted"} fits HCT-U with separate
-  control means. Use \code{"restricted"} for HCT-R with a common conditional control mean.}
-  \item{data}{One row per participant. \code{Y} is the numeric outcome.
-  \code{A} equals one for active treatment and zero for control. \code{R} equals
-  one for trial participants and zero for external controls. The RCT function
-  accepts trial rows only and does not require the \code{R} column. The ECT
-  function requires \code{A == R}. External controls always have \code{A == 0}.}
-  \item{nuisance}{Optional data frame of numeric predictions, in exactly the same row
-  order as \code{data}. RCT requires \code{e, m1, m10}. ECT requires \code{p, m0}.
-  HCT-R requires \code{p, e, m1, mP, r_R}, with the pooled conditional control
-  mean \code{mP} and positive working variance ratio \code{r_R}.
-  Earlier prediction data frames can supply this ratio in \code{rho}.
-  HCT-U requires \code{p, e, m1, m10, m0, v10, v0}.
-  Within the retained design, \code{p} denotes the trial membership
-  probability given covariates and \code{e} the known trial randomization
-  probability. \code{m1}, \code{m10}, and \code{m0} are the respective
-  outcome means in trial treatment, trial control, and external control
-  conditional on the covariates. \code{v10} and \code{v0} are the conditional
-  outcome variances of the internal and external controls. When supplied,
-  do not also supply \code{W}, \code{fold}, or \code{e}.}
-  \item{W}{Baseline covariates in participant order. Supply a vector, matrix,
-  or data frame. For formulas, use the column names of the matrix or data frame.
-  A vector has the column name \code{W}. A single baseline column name is also accepted.}
-  \item{os}{Outcome mean learner. \code{"empirical"} (default) estimates a mean
-  at each observed discrete covariate profile. \code{"GLM"} uses a Gaussian
-  identity-link regression with main effects of all columns of \code{W}.
-  A one-sided formula specifies a different predictor, e.g., \code{~ x + I(x^2)}.}
-  \item{ps}{Trial participation learner for ECT and HCT. Choose a within-profile
-  participation proportion (\code{"empirical"}, default), logistic regression
-  (\code{"GLM"}), or a one-sided formula for its linear predictor.}
-  \item{strata}{Legacy argument naming one baseline column. Omit when supplying \code{W}.}
-  \item{fold}{Optional column name for user-defined evaluation folds.}
-  \item{cross_fitting}{Logical. With \code{TRUE} (default), each participant's
-  prediction uses other-fold records. Folds come from \code{fold}, then a data
-  column named \code{fold} if available. Otherwise the function creates two random
-  folds of nearly equal size using seed 1, independently of group membership
-  and participant outcomes. With \code{FALSE},
-  the built-in learner uses the full analysis sample. This argument only affects
-  the built-in learner. Supplied nuisance predictions are used as provided.}
-  \item{e}{For built-in fits, the known randomization probability
-  for HCT or RCT, supplied as a scalar or numeric vector of length
-  \code{nrow(data)}, strictly between zero and one. For fully empirical HCT fits,
-  it must be constant within each covariate level, but may differ across levels.
-  It is not estimated.
-  ECT does not use randomization probabilities.}
-}
-\description{
-Evaluate the design-specific augmented inverse probability weighted estimate
-with supplied nuisance predictions or built-in empirical and regression learners.
-For HCT-U the precision share is itself a
-function of the observed-data law. The unrestricted influence function accounts
-for its dependence on trial membership and both control-group variances.
+  \item{data}{A data frame with at least two participants, one row
+  per participant. Supply a finite numeric outcome \code{Y}, a
+  treatment indicator \code{A} (one for treatment) and a
+  trial indicator \code{R} (one for trial participants). External controls
+  have \code{R = A = 0}. For an RCT, retain only trial rows and optionally
+  omit \code{R}. For an ECT, retain only rows with \code{A == R}.}
+  \item{nuisance}{An optional data frame of numeric predictions in the same
+  row order as \code{data}. See Details for required columns. Supply either
+  predictions or arguments for fitting models. With predictions, leave
+  \code{W}, \code{fold}, \code{e}, \code{strata}, \code{os} and \code{ps}
+  at their defaults.}
+  \item{W}{Baseline covariates in participant order. Supply a complete
+  vector, matrix, data frame or the name of one column in \code{data}.
+  In formulas use the column names or \code{W} for a single vector.}
+  \item{fold}{Optional name of a column in \code{data} with at least two
+  distinct evaluation fold labels. Requires cross-fitting.}
+  \item{e}{Known probability of treatment in the trial. For built-in RCT
+  and HCT fits supply one number or one value per row, strictly between
+  zero and one. Fully empirical HCT fits require a constant probability
+  within each baseline profile.}
+  \item{control_mean}{Use \code{"unrestricted"} for HCT-U or
+  \code{"restricted"} for HCT-R. The functions \code{aipw_u} and
+  \code{aipw_r} select these options directly.}
+  \item{strata}{Legacy name of one baseline column. Omit when using \code{W}.}
+  \item{cross_fitting}{If true, fit models on the other folds. By default
+  the functions use the column named \code{fold} when available. Otherwise
+  they generate five nearly equal random folds with local seed 1. If false,
+  fit on the full sample. This option has no effect on supplied predictions.}
+  \item{os}{Outcome mean model. Use \code{"empirical"} for a mean at each
+  discrete profile or \code{"GLM"} for linear regression on all main effects.
+  A one-sided formula such as \code{~ x + I(x^2)} specifies other terms.}
+  \item{ps}{Trial participation model. Use \code{"empirical"} for a
+  proportion at each discrete profile, \code{"GLM"} for logistic regression
+  on all main effects or a one-sided formula for the logistic predictor.}
 }
 \details{
-The compatibility functions \code{aipw_r} and \code{aipw_u} select the
-restricted and unrestricted control means, respectively.
+\strong{Prediction columns.} The required columns depend on the design.
+\describe{
+  \item{RCT}{\code{e}, \code{m1} and \code{m10}.}
+  \item{ECT}{\code{p} and \code{m0}, both for the ECT sample.}
+  \item{HCT-R}{\code{p}, \code{e}, \code{m1}, \code{mP} and \code{r_R}.
+  The older name \code{rho} is also accepted for \code{r_R}.}
+  \item{HCT-U}{\code{p}, \code{e}, \code{m1}, \code{m10}, \code{m0},
+  \code{v10} and \code{v0}.}
+}
+At a given baseline profile, \code{p} is the trial participation probability
+and \code{e} is the known trial randomization probability. The outcome means
+for treated trial participants, internal controls and external controls are
+\code{m1}, \code{m10} and \code{m0}, respectively. The pooled control
+mean is \code{mP}. The conditional control variances are \code{v10}
+(internal) and \code{v0} (external). The positive working ratio \code{r_R}
+approximates the internal variance divided by the external variance.
 
-Let \eqn{n_1}, \eqn{n_{1,0}}, and \eqn{n_0} be the treated trial,
-internal-control, and external-control counts after any eligibility restriction.
-The total analyzed sizes are
-\eqn{n_{\mathrm{RCT}}=n_1+n_{1,0}}{n_RCT = n_1 + n_10},
-\eqn{n_{\mathrm{ECT}}=n_1+n_0}{n_ECT = n_1 + n_0}, and
-\eqn{n_{\mathrm{HCT}}=n_1+n_{1,0}+n_0}{n_HCT = n_1 + n_10 + n_0}.
-We divide the estimating-equation numerator by the trial count. This count is
-\eqn{n_{\mathrm{RCT}}}{n_RCT} in RCT, \eqn{n_1} in ECT, and \eqn{n_R=n_1+n_{1,0}}{n_R = n_1 + n_10} in HCT.
-Dividing the trial count by the design's total size gives the empirical trial fraction,
-which is already incorporated into \code{influence}.
+\strong{Targets.} Write \eqn{E_R} for an average over the trial
+covariate distribution in the selected design. The RCT contrast is
+\eqn{E_R(m_1-m_{1,0})}{E_R(m1 - m10)}. Under consistency, randomization
+given baseline covariates and positive assignment probabilities for both
+arms, this contrast identifies the trial average treatment effect.
 
-Write \eqn{E_R} for expectation over the trial covariates.
-RCT estimates \eqn{E_R[m_1(X)-m_{1,0}(X)]}{E_R[m1(X) - m10(X)]}.
-ECT estimates \eqn{E_R[m_1(X)-m_0(X)]}{E_R[m1(X) - m0(X)]} under the single-arm trial
-and external control sampling law. The \code{p} predictions must represent this
-law when internal trial controls are removed. External control support is
-required throughout the ECT trial population.
-HCT-R assumes equal conditional means for internal and external controls on
-shared support, and estimates the trial effect using their common regression
-\code{mP}. For the built-in fit, average the squared residuals about this
-pooled mean separately in each control source. The ratio of the internal to
-external averages gives one positive working ratio \code{r_R} per training fold.
-Write \eqn{r_R}{r_R} for its positive, finite probability limit. The population
-share is \eqn{\lambda_R(x)=\lambda(x;r_R)}{lambda_R(x) = lambda(x; r_R)}.
-Efficient weighting requires the true conditional variance ratio. With the same variance ratio,
-the restricted score equals the unrestricted score evaluated at
-\code{m10 = m0 = mP}. It contains only
-standardization and the three outcome-residual components.
-If the two control means differ, residuals about the pooled mean generally
-have nonzero means within each source. Their conditional second moments
-include the squared distance from the source mean to the pooled mean.
-The restricted-model standard error then has no automatic trial-effect interpretation.
+In an ECT, all trial participants receive treatment. The contrast is
+\eqn{E_R(m_1-m_{0,E})}{E_R(m1 - m0)}, where \eqn{m_{0,E}} is the
+external control mean for this design. The estimator uses observed
+trial outcomes directly. Identification requires consistency, external
+support at almost every trial profile and equality of the conditional
+mean outcome under control across sources. Refit participation
+probabilities for the retained sample if internal controls are removed.
+
+HCT-R assumes a common conditional control mean wherever both sources
+are represented. Under the trial assumptions above, subtracting that
+mean from the trial treatment mean and averaging over trial profiles
+identifies the trial effect. The efficient weighting rule for HCT-R in
+Li et al. (2023) uses the conditional control variance ratio. The
+built-in fit uses one working ratio per training fold. It
+divides the internal controls' mean squared residual about the pooled
+regression by the corresponding external average. This ratio can give
+a consistent estimate of the trial effect under the restriction without
+attaining the efficiency bound.
+
 HCT-U estimates
-\eqn{\widetilde\theta_{\lambda^{\ast}}=E_R[m_1(X)-\lambda^{\ast}(X)m_{1,0}(X)-\{1-\lambda^{\ast}(X)\}m_0(X)]}{theta_tilde_lambda* = E_R[m1(X) - lambda*(X)*m10(X) - (1-lambda*(X))*m0(X)]}.
-Here \eqn{\lambda^{\ast}(x)=\lambda(x;r(x))}{lambda*(x) = lambda(x; r(x))}. See \code{\link{precision_share}}.
-If the two control means differ, the HCT-U and ECT contrasts can differ from
-the treatment effect in the trial population.
+\eqn{E_R[m_1-\lambda m_{1,0}-(1-\lambda)m_0]}{E_R[m1 - lambda*m10 - (1-lambda)*m0]},
+where \code{\link{precision_share}} gives the internal share
+\eqn{\lambda}. When control means differ, this contrast can differ
+from the trial effect. The influence function accounts for the share's
+dependence on trial participation and both control variances.
+When the means agree and the two fits use the same variance ratio,
+their scores agree.
 
-Prespecify which covariate profiles both sources can supply. On shared
-support, every fitted \code{p} must satisfy \code{0 < p < 1}. The built-in
-participation fits require this throughout. With supplied predictions,
-reserve the endpoints for structural boundaries. An empty training cell
-alone does not establish such a boundary.
-With trial-only HCT support (\code{p == 1}), the internal share is one
-and the external mean and control variances may be \code{NA_real_}.
-At external-only profiles (\code{p == 0}), HCT and ECT contributions are zero
-and the nuisance columns other than \code{p} may be \code{NA_real_}.
-For HCT-R, \code{mP} is the internal control regression at trial-only profiles;
-\code{r_R} can be missing there and at external-only profiles.
-Where the two sources overlap, both HCT-U variances and the HCT-R ratio must be
-finite and strictly positive.
-HCT and RCT require \code{0 < e < 1} on trial support.
+\strong{Support and fitting.} Built-in participation fits require
+probabilities strictly between zero and one. Supply predictions for
+structural support boundaries. At trial-only profiles in an HCT
+(\code{p == 1}), the internal share is one. Use the internal control
+regression for \code{mP}. The external mean, control variances and
+working ratio can be missing there. At external-only profiles
+(\code{p == 0}), the HCT and ECT contributions are zero. Predictions
+other than \code{p} may be missing there. Use \code{NA_real_} for missing
+predictions. Both control variances and the working ratio must be
+strictly positive wherever required on shared support.
 
-The RCT uses separate treatment and internal control regressions. The ECT fits
-its external control mean and its own two-group trial participation probability.
-HCT-U fits the two control means separately. Within each control source it
-regresses raw squared residuals on the main effects of \code{W} using a log
-link and quasi-Gamma variance function. With one binary covariate, its fitted
-variance at each level equals the average squared residual at that level in
-that source. These two conditional variances enter the unrestricted score. The supplied
-treatment allocation probability \code{e} is known by design.
+Empirical fits require training observations from the relevant groups
+at each evaluated profile. Regression fits require full rank. To guard against
+separation, a logistic participation fit stops if any fitted training
+probability lies within \code{sqrt(.Machine$double.eps)} of zero or one.
 
-The empirical outcome and participation fits use training records at the same
-discrete profile. Each evaluated profile needs the relevant training groups.
-A GLM or a specified formula uses the training records for that component
-across covariate profiles. Supply held-out nuisance predictions to use other learners.
+HCT-U models squared training residuals separately in each control group
+using a log link, a quasi-Gamma variance function and the main effects
+of \code{W}. With one binary covariate this gives the mean squared
+residual within each level and source. Supply held-out predictions
+to use other models.
 
-The reported standard error treats participants as independent draws under the
-corresponding observation law. Its validity requires appropriate moments, nuisance
-convergence rates, and control of the empirical process. Full-sample learning
-requires conditions appropriate to the chosen learner.
-For fixed finite strata with positive cell probabilities, adequate moments,
-and positive control variances, the cell fits are regular parametric estimates.
-Cross-fitting alone does not guarantee interval coverage. Fixed arm or source counts, clustering, or a different
-sampling law may call for a design-specific variance calculation. For HCT-R,
-a correct common-mean restriction and negligible weighted product of the source
-and common-mean estimation errors are needed in addition to score convergence.
-A positive working ratio need not equal the true ratio for consistency under
-these conditions, but its interval need not attain the efficiency bound.
-The runnable installed example fits all nuisance functions on synthetic data:
-\code{source(system.file("examples", "three-designs.R", package = "UnifiedEIFHCT"))}.
+\strong{Inference.} The standard error assumes independent draws from
+the same design distribution. It requires finite influence variance,
+consistent scores and negligible first-order bias from nuisance fitting.
+For HCT-R the weighted product of the participation and common-mean
+estimation errors must be negligible on the inverse square root sample
+size scale. Cross-fitting alone cannot guarantee coverage. Full-sample
+fitting requires additional control of the empirical process. Fixed group
+sizes and clustering can require different variance calculations.
 }
 \value{
-A list with scalar \code{estimate} and \code{se}, a named numeric
-\code{summary} vector with \code{estimate}, \code{se}, \code{lower}, and
-\code{upper} for the normal 95\% Wald interval, the vector \code{influence}
-of estimated centered influence values, and a data frame \code{components}
-whose row sums equal \code{influence}. \code{se} is the sample standard
-deviation of \code{influence} divided by \eqn{\sqrt{n_d}}{sqrt(n_d)},
-where \eqn{n_d=\mathrm{nrow}(data)}{n_d = nrow(data)} is the total analyzed
-size for that function's design (\code{NA} for a single observation).
-In HCT the denominator is \eqn{\sqrt{n_{\mathrm{HCT}}}}{sqrt(n_HCT)}.
-Both hybrid options also return the fitted internal control
-share \code{lambda}. It is \eqn{\widehat\lambda_R(X_i)}{lambda_R_hat(X_i)} for AIPW-R
-and \eqn{\widehat\lambda^{\ast}(X_i)}{lambda_star_hat(X_i)} for AIPW-U.
-Under HCT-U, \code{source_probability},
-\code{internal_variance}, and \code{external_variance} are the corrections
-for the estimated borrowing weight.
+A list with the point estimate \code{estimate}, its standard error
+\code{se} and a named vector \code{summary} containing both plus
+\code{lower} and \code{upper} for a normal 95\% Wald interval.
+The estimating equation uses the trial count as denominator. The
+vector \code{influence} contains centered participant contributions
+scaled by the inverse trial fraction. The rows of the data frame
+\code{components} sum to those contributions. The standard error is
+\code{sd(influence) / sqrt(nrow(data))}, using all analyzed records.
+
+Hybrid fits also return \code{lambda}, the internal control share.
+For HCT-U, the last three component columns give corrections for
+participation and the two control variances.
+}
+\references{
+Li, X., Miao, W., Lu, F. and Zhou, X. H. (2023).
+Improving efficiency of inference in clinical trials with external
+control data. \emph{Biometrics}, 79, 394--403.
+\doi{10.1111/biom.13583}
 }
 \examples{
-data("hybrid_trial", package = "UnifiedEIFHCT")
-randomized <- subset(hybrid_trial, R == 1)
-external_comparison <- subset(hybrid_trial, A == 1 | R == 0)
-rct <- aipw_rct(randomized, W = randomized["x"],
-      cross_fitting = TRUE, e = 0.5, os = "GLM")
-ect <- aipw_ect(external_comparison, W = external_comparison["x"],
-      cross_fitting = TRUE, os = "GLM", ps = "GLM")
-hct_r <- aipw_hct(hybrid_trial, W = hybrid_trial["x"],
-      cross_fitting = TRUE, e = 0.5, control_mean = "restricted", os = "GLM", ps = "GLM")
-hct_u <- aipw_hct(hybrid_trial, W = hybrid_trial["x"],
-      cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted", os = "GLM", ps = "GLM")
-rbind(RCT = rct$summary, ECT = ect$summary,
-      "HCT-R" = hct_r$summary, "HCT-U" = hct_u$summary)
+data("hybrid_trial")
+trial <- subset(hybrid_trial, R == 1)
+ect <- subset(hybrid_trial, A == R)
+fit_rct <- aipw_rct(trial, W = "x", e = 0.5)
+fit_ect <- aipw_ect(ect, W = "x")
+fit_r <- aipw_hct(hybrid_trial, W = "x", e = 0.5,
+                  control_mean = "restricted")
+fit_u <- aipw_hct(hybrid_trial, W = "x", e = 0.5)
+rbind(RCT = fit_rct$summary, ECT = fit_ect$summary,
+      "HCT-R" = fit_r$summary, "HCT-U" = fit_u$summary)
 
-# Supplied nuisance predictions remain supported.
-d <- data.frame(R = c(1, 1, 1, 1, 0, 0), A = c(1, 1, 0, 0, 0, 0),
-                Y = c(3, 5, 2, 4, 1, 3))
-eta <- data.frame(p = rep(2/3, 6), e = 0.5, m1 = 4, m10 = 3, m0 = 2,
-                  v10 = 1, v0 = 1)
-common <- data.frame(p = eta$p, e = eta$e, m1 = eta$m1, mP = 2.5, rho = 1)
-aipw_rct(d[d$R == 1, ], eta[d$R == 1, ])$estimate
-keep <- d$A == d$R
-aipw_ect(d[keep, ], data.frame(p = rep(0.5, 4), m0 = 2))$estimate
-aipw_hct(d, common, control_mean = "restricted")$estimate
-aipw_hct(d, eta, control_mean = "unrestricted")$estimate
+# Predictions from the known outcome models for this simulated trial.
+eta <- with(trial, data.frame(e = 0.5, m1 = 2 + x, m10 = 1 + x))
+aipw_rct(trial, nuisance = eta)$summary
 }
-\seealso{\code{\link{precision_share}}}
+\seealso{\code{\link{precision_share}}, \code{\link{UR_test}},
+\code{\link{hybrid_trial}}}

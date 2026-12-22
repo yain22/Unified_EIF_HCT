@@ -99,7 +99,7 @@
     'Predictions at the treated patients’ covariates standardize the comparator to the treated group.');
   const oddsE = fittedAt('fittedOddsECT', 'q', roman('E'), X, 'Fitted ECT participation odds q̂_E(Xᵢ)',
     'The ratio p̂_E(Xᵢ)/{1 − p̂_E(Xᵢ)} under the ECT sampling law.',
-    'External control residuals receive these weights. The archived four-setting clinical analysis clips the source probability to [0.01, 0.99] before forming the odds.');
+    'External control residuals receive these weights. In the CGM example, the fitted ECT probabilities ranged from 0.026 to 0.855, so the bounds [0.01, 0.99] were inactive.');
   const resE = fittedAt('fittedResidualECT', 'ε', zero + comma + roman('E'), O, 'ECT residual ε̂₀,E(Oᵢ)',
     'The observed outcome Yᵢ minus m̂₀,E(Xᵢ), evaluated for either source.',
     'The treated records supply the standardized contrast and the external records correct its comparator.');
@@ -178,8 +178,8 @@
       [phi, eq + frac(diff(H, R + thetaU), trialFractionHat)],
       [trialFractionHat, eq + frac(nR, N)],
       [sU, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(phi)]
-    ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The fitted influence values sum to zero. Under Theorem 3(ii), the 95% interval for the hybrid target uses the AIPW-U estimate plus or minus 1.96 times this standard error.') +
-    P('On shared support, fitted trial probabilities must lie strictly between zero and one and both fitted control variances must be finite and positive. At prespecified trial-only profiles, set the internal control share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. The archived four-setting clinical analysis uses a joint sandwich variance with influence contributions centered within each group and fold.'));
+    ]) + P('With cross-fitting, the fitted quantities for participant i come from folds that exclude that participant. This variance formula assumes independent mixture sampling and requires score convergence and negligible first-order bias from nuisance fitting. The fitted influence values sum to zero. Under the conditions of Theorem 3 and Section 4.6 of the review, the 95% interval for the hybrid target uses the AIPW-U estimate plus or minus 1.96 times this standard error.') +
+    P('On shared support, fitted trial probabilities must lie strictly between zero and one and both fitted control variances must be finite and positive. At prespecified trial-only profiles, set the internal control share to one, use only trial terms, and set the share correction to zero. External-only profiles contribute zero. In the CGM application, equation (35) pools 715 held-out influence contributions across five folds for each hybrid AIPW analysis.'));
 
   const pooledCorrection = frac(p + braces(I10 + plus + I0 + ratio), denominator) + braces(diff(Y, mP));
   const HR = symbol('fittedHR', indexed('H', roman('R') + comma + i), 'Restricted numerator H_R,i',
@@ -196,9 +196,9 @@
       [phiR, eq + frac(diff(HR, R + thetaR), trialFractionHat)],
       [trialFractionHat, eq + frac(nR, N)],
       [sR, eq + frac(one, N + wrap(diff(N, one))) + sum(N) + bracesSq(phiR)]
-    ]) + P('Under Theorem 2(ii), the 95% interval for the trial effect uses the AIPW-R estimate plus or minus 1.96 times this standard error. The fitted influence values sum to zero. The subscript r_R denotes the probability limit of the scalar working ratio. We omit the efficiency superscript because the influence function equals the HCT-R EIF only when r_R = r(X) almost surely on shared support.')) +
+    ]) + P('Under the conditions in Sections 4.4 and 4.6 of the review, the 95% interval for the trial effect uses the AIPW-R estimate plus or minus 1.96 times this standard error. The fitted influence values sum to zero. The subscript r_R denotes the probability limit of the scalar working ratio. We omit the efficiency superscript because the influence function equals the HCT-R EIF only when r_R = r(X) almost surely on shared support.')) +
     details('Interpretation and support', P('Under equal conditional control means, the efficient weights use the conditional variance ratio r(X). One working ratio per fold can preserve the target without attaining the efficiency bound. On shared support, fitted trial probabilities must lie strictly between zero and one and the fitted working ratio must be finite and positive. Prespecified trial-only profiles use the trial control regression. External-only profiles contribute zero.') +
-    P('If the conditional means differ, the conventional score with correct source and allocation probabilities targets the contrast induced by the working ratio. The archived four-setting clinical analysis accounts for estimating the ratio in its joint sandwich variance.'));
+    P('If the conditional means differ, the conventional score with correct source and allocation probabilities targets the contrast induced by the working ratio. For AIPW-R, equation (35) uses the influence contributions evaluated at the fitted working ratio.'));
 
   const weightE = braces(diff(R, wrap(complement(R)) + oddsE));
   const ect = P('To estimate ' + math(window.EifMath.thetaE) + ', fit the outcome regression among external controls and the participation probability ' + math(window.EifMath.pE) + ' in both ECT groups. The treated mean enters through the observed trial outcomes. Divide by the number of retained trial participants.') +
@@ -212,7 +212,7 @@
       [sE, eq + frac(nE, wrap(diff(nE, one)) + sq(n1)) + sum(nE) + op('[') + R + bracesSq(diff(resE, thetaE))],
       ['', plus + wrap(complement(R)) + sq(oddsE) + sq(resE) + op(']')]
     ]) + P('Under consistency, mean transportability of the control outcome and external support, ' + math(window.EifMath.thetaE + eq + window.EifMath.theta) + '. The variance formula uses independent mixture sampling.') +
-    P('The archived four-setting clinical analysis bounds fitted ECT participation probabilities to [0.01, 0.99]. All fitted values fell inside these limits. If clipping changes the limiting odds, the usual protection against outcome-regression misspecification can fail. The plug-in variance requires convergence of the fitted score and a negligible remainder.'));
+    P('The CGM analysis bounds fitted ECT participation probabilities to [0.01, 0.99]. All fitted values fell inside these limits. If clipping changes the limiting odds, the usual protection against outcome-regression misspecification can fail. The plug-in variance requires convergence of the fitted score and a negligible remainder.'));
 
   const betaA = symbol('fittedBetaA', sub(hat(id('β')), id('A')), 'Treatment coefficient β̂_A',
     'The coefficient of randomized treatment in the fitted trial-only regression.', 'The selected design matrix determines whether baseline covariates adjust the estimate.');

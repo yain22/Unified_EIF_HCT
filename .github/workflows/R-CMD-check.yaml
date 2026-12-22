@@ -12,10 +12,15 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: release
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: 'all'
       - name: Build source package
         run: R CMD build --no-manual .
       - name: Check examples and tests
         run: R CMD check --no-manual UnifiedEIFHCT_*.tar.gz
+      - name: Install the package for the six-estimator walkthrough
+        run: R CMD INSTALL UnifiedEIFHCT_*.tar.gz
       - name: Run the standalone fixed-target simulation
         run: Rscript --vanilla replication/simulation/refit.R 2
       - name: Compare the worked examples and clinical table with the guide

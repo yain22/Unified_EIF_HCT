@@ -1,18 +1,21 @@
 Package: UnifiedEIFHCT
-Type: Package
-Title: Efficient Influence Functions for Randomized, Externally Controlled,
-    and Hybrid Trials
-Version: 0.2.12
+Title: Efficient Inference for Trials with External Controls
+Version: 0.3.5
 Authors@R: person("Se Yoon", "Lee", email = "seyoonlee.stat.math@gmail.com",
-    role = c("aut", "cre"))
-Description: Compute design-specific augmented inverse probability weighted
-    estimates and empirical influence functions using supplied nuisance
-    predictions, empirical estimates within discrete baseline profiles, or
-    generalized linear models, with optional cross-fitting. Hybrid control means may
-    differ, and the borrowing weights depend on source probabilities and
-    conditional variances. Includes cohort preparation from authorized CGM
-    study files, four EIF-based clinical analyses with analytic intervals, and
-    supplementary randomized regression comparisons.
-License: file LICENSE
+    role = c("aut", "cre", "cph"))
+Description: Estimates treatment contrasts in randomized, externally
+    controlled, and hybrid trials using augmented inverse probability
+    weighting. Provides efficient influence functions, cross-fitting,
+    and standard errors. Hybrid analyses can assume a common conditional
+    control mean as in Li and colleagues (2023) <doi:10.1111/biom.13583> or
+    combine separate control means using precision weights. A paired
+    test compares the restricted and unrestricted estimates. Includes
+    simulated trial data and tools for analyzing continuous glucose
+    monitoring studies. Additional comparisons use augmented calibration
+    weighting and the pre-matching adaptive lasso calculation based on
+    Gao and colleagues (2025) <doi:10.1093/biomet/asae069>.
+License: MIT + file LICENSE
 Encoding: UTF-8
-Imports: stats, utils
+Depends: R (>= 4.0.0)
+Imports: grDevices, grid, stats, utils, withr (>= 2.5.0)
+Suggests: glmnet, MASS, nleqslv

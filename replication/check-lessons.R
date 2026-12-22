@@ -26,10 +26,16 @@ for (shift in c(-1, 0, 0.5, 1)) {
                              tolerance = 1e-10, check.attributes = FALSE)))
 }
 
-# Check the four estimates and eight interval endpoints printed in the guide.
+# Match all six estimates and twelve nominal interval endpoints to the guide.
 clinical <- read.csv("replication/clinical/cgm-analytic-estimates.csv")
 download <- read.csv("docs/downloads/cgm-analytic-estimates.csv")
 stopifnot(identical(clinical, download))
+extra <- read.csv("replication/cgm-comparators.csv")
+stopifnot(identical(extra, read.csv("docs/downloads/cgm-comparators.csv")),
+          identical(extra$retained, c(273L, 5L)), all(extra$shared_trial_n == 440L))
+extra$design <- "HCT-R"
+cols <- c("design", "estimator", "estimate", "analytic_se", "lower", "upper")
+clinical <- rbind(clinical[cols], extra[cols])
 guide <- paste(readLines("docs/index.html", encoding = "UTF-8"), collapse = " ")
 guide <- trimws(gsub("[[:space:]]+", " ", gsub("<[^>]+>", " ", guide)))
 for (i in seq_len(nrow(clinical))) {
@@ -68,6 +74,7 @@ for (setting in names(targets)) {
 # Check the standalone clinical download against the files used by the guide.
 archive <- "docs/downloads/clinical-code.zip"
 members <- c(list.files("replication/clinical", full.names = TRUE),
+             "replication/gao-comparators.R", "replication/cgm-comparators.csv",
              "Figure/Figure3.R", "Figure/Figure3.pdf", package_file)
 entries <- unzip(archive, list = TRUE)$Name
 stopifnot(!anyDuplicated(entries), setequal(entries, members))
@@ -96,3 +103,18 @@ stopifnot(nrow(at_half) == 1L, abs(contrast - at_half$difference) < 1e-12,
 # The example offered in the derivative lesson is the tested package example.
 stopifnot(identical(readLines("tests/localized-paths.R", warn = FALSE),
                     readLines("docs/lessons/eif/examples/localized-paths.R", warn = FALSE)))
+
+# Verify the installed interface, the downloaded example and the stand-alone source.
+library(UnifiedEIFHCT)
+stopifnot(as.character(packageVersion("UnifiedEIFHCT")) == version)
+example_env <- new.env()
+sys.source("docs/downloads/worked-example.R", envir = example_env)
+reference <- read.csv("replication/hybrid-comparators.csv")
+standalone <- new.env()
+sys.source("docs/downloads/gao-comparators.R", envir = standalone)
+again <- standalone$gao_comparators(hybrid_trial, "x")
+stopifnot(nrow(example_env$results) == 6L,
+          identical(again$retained, c(1925L, 38L)),
+          isTRUE(all.equal(example_env$extra, again, tolerance = 1e-10)),
+          isTRUE(all.equal(reference, again, tolerance = 1e-10)))
+cat("ACW and adaptive lasso results match the release.\n")

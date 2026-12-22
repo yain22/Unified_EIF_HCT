@@ -2,62 +2,36 @@
 
 # UnifiedEIFHCT
 
-**UnifiedEIFHCT** is an R package that estimates treatment contrasts in randomized, externally controlled and hybrid trials using augmented inverse probability weighting (AIPW). In a hybrid trial, the **paired U–R test** asks whether the data are compatible with a common mean outcome for internal and external controls at the same baseline profile.
+**UnifiedEIFHCT** estimates treatment contrasts in randomized (RCT), externally controlled (ECT) and hybrid (HCT) trials with continuous outcomes. Version 0.3.5 provides four augmented inverse probability weighting (AIPW) analyses. It also implements **augmented calibration weighting (ACW)** and **adaptive lasso** for hybrid trials.
 
-**[Explore the paired U–R test](https://yain22.github.io/Unified_EIF_HCT/#lessons)** · [Run the example in R](#installation) · [Browse the lessons](#interactive-lessons) · [Match notation to R](#from-the-paper-to-r) · [Find code and results](#reproduce-the-sim-review)
+[Guide](docs/index.html) · [Installation](#installation) · [Six estimates](#four-estimator-quickstart) · [Clinical application](#clinical-application) · [Interactive lessons](#interactive-lessons) · [Notation](#from-the-paper-to-r) · [Code and results](#reproduce-the-sim-review)
 
-<a id="paired-example"></a>
+## Calibration and selective borrowing
 
-## Paired U–R test
+Section 5 asks two questions. Can external controls reproduce the trial's baseline covariate totals? After weighting, do the two control sources have comparable outcomes at the same covariate values?
 
-In Figure 7 of the four-design review, we fit the same 4,000 participants twice, keeping both cross-fitting folds fixed. The restricted analysis (**HCT-R**) pools the control means. The unrestricted analysis (**HCT-U**) fits a separate mean for each source and combines them using precision weights. Each arrow runs from the restricted estimate to the unrestricted estimate.
+- **HCT-R ACW** balances the specified baseline functions, including an intercept. It fits the control regression to internal controls and uses that prediction to center both sources' residuals. With a common conditional control mean, known allocation, overlap and the stated regularity conditions, correct participation odds or a correct control regression suffices for consistency. Balance alone cannot establish the common mean.
+- **HCT-R Adaptive Lasso** uses all external records for calibration and initial fits, then keeps selected residuals for the final correction. A zero penalized coefficient **includes** the record in that correction. HCT-R indicates the common control mean assumed for borrowing.
 
-[![Paired U–R test. With equal means the difference is −0.0066 and Z is −1.61. Changing only the external outcomes gives a difference of 0.0668 and Z of 4.39.](docs/assets/paired-comparison.svg)](Figure/paired-test.pdf)
-
-The first example gives **p = 0.108**. In the second, subtracting one unit from each external outcome at `x = 0` and adding one at `x = 1` changes the external mean from 1 + x to 3x. The paired test now gives **p = 0.0000114**, evidence against a common conditional control mean. The dashed lines mark the two-sided 5% cutoffs. All calculations use unrounded fits.
-
-**Why pair the estimates?** In the first example, each estimate has a standard error near 0.038. Their influence values have correlation 0.994. Subtracting the influence values participant by participant gives a paired standard error of 0.00411.
-
-**What can the test miss?** Differences can cancel across profiles. A large p-value cannot establish that the conditional means agree. The interactive example shows how this can happen even when the means differ at every profile.
-
-[Figure 7 (PDF)](Figure/paired-test.pdf) · [Both examples in R](replication/four-settings/worked-example.R) · [`UR_test()` reference](man/UR_test.Rd) · [Null simulations](replication/simulation/README.md#type-i-error-of-the-paired-hct-u-versus-hct-r-test-section-s35-table-s10) · [Clinical example](#clinical-application)
-
-<details>
-<summary>Test statistic, assumptions and interpretation</summary>
-
-The null hypothesis is $`m_{1,0}(x)=m_0(x)`$ at almost every baseline profile shared by the two control sources. Theorem 4 of the hybrid-trial paper tests an implication of this restriction using the signed difference
-
-$$
-\widehat{D} = \widehat{\theta}_{\text{HCT-U}} - \widehat{\theta}_{\text{HCT-R}},
-\qquad Z = \frac{\widehat{D}}{\widehat{\mathrm{SE}}(\widehat{D})}.
-$$
-
-Under independent mixture sampling, pair the fitted contributions from AIPW-U (23) and AIPW-R (20) by participant. For $`n_{\mathrm{HCT}}`$ observations the standard error in (25) uses the sample standard deviation of these differences.
-
-$$
-\widehat{\psi}_D(O_i)=\widehat{\phi}_{\mathrm{HCT-U}}^{\mathrm{eff}}(O_i)-\widehat{\phi}_{\mathrm{HCT-R},r_R}(O_i),\qquad
-\widehat{\mathrm{SE}}(\widehat D)=\frac{\operatorname{sd}_i\{\widehat{\psi}_D(O_i)\}}{\sqrt{n_{\mathrm{HCT}}}}.
-$$
-
-Under the assumptions of Theorem 4, the paired Wald statistic is asymptotically standard normal when $`r_R\ne r(X)`$ with positive probability on shared support. AIPW-U is efficient for the hybrid contrast under Theorem 3. The AIPW-R influence function attains the HCT-R bound only when $`r_R=r(X)`$ almost surely on shared support. In that case the first-order difference vanishes, so the usual Wald calibration does not follow.
-
-The U–R difference compares two fitted analyses. The displacement $`\widetilde{\theta}_{\lambda^\ast} - \theta`$ compares the HCT-U target with the trial effect. These can differ because HCT-R can also depart from the trial effect when the common-mean assumption fails. The clinical example uses a joint sandwich variance for fixed group counts.
-
-</details>
+The distinction between a fitted mean difference and an individual residual matters here. [Gao et al. (2025)](https://doi.org/10.1093/biomet/asae069) shrink the estimated conditional differences and account for retention in the control weight. The examples in Sections 6 and 7 reproduce the pre-matching calculation in `SelectiveIntegrative` 0.5. It uses those differences to set the penalties, shrinks individual residuals, and changes the variance ratio and omits the retention probability in the control weight. Supporting Information S2.11 describes the calculation.
 
 ## Installation
 
-For the archived replication, download the [0.2.12 source package](docs/downloads/UnifiedEIFHCT_0.2.12.tar.gz) and the [standalone worked example](docs/downloads/worked-example.R) to the same folder. In a fresh R session, run the installation commands from that folder. If you use a newer release, keep this archived version in a separate library.
+Download the [0.3.5 source package](docs/downloads/UnifiedEIFHCT_0.3.5.tar.gz) and [worked example](docs/downloads/worked-example.R) to the same folder. Start R there. The package requires `withr` (at least 2.5.0). The additional hybrid comparisons require the optional packages `glmnet`, `MASS` and `nleqslv`.
 
 ```r
-install.packages("UnifiedEIFHCT_0.2.12.tar.gz", repos = NULL, type = "source")
+install.packages(c("withr", "glmnet", "MASS", "nleqslv"))
+install.packages("UnifiedEIFHCT_0.3.5.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
+demo(six_estimators, ask = FALSE)
 ```
+
+Alternatively, run `source("worked-example.R")` with the installed package. See the [reference manual](docs/downloads/reference.pdf) and the [comparison functions](docs/downloads/gao-comparators.R).
 
 <details>
 <summary>Earlier archived source packages</summary>
 
-Earlier source packages are available for [0.2.11](docs/downloads/UnifiedEIFHCT_0.2.11.tar.gz), [0.2.10](docs/downloads/UnifiedEIFHCT_0.2.10.tar.gz), [0.2.9](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz), [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
+Earlier source packages are available for [0.2.12](docs/downloads/UnifiedEIFHCT_0.2.12.tar.gz), [0.2.11](docs/downloads/UnifiedEIFHCT_0.2.11.tar.gz), [0.2.10](docs/downloads/UnifiedEIFHCT_0.2.10.tar.gz), [0.2.9](docs/downloads/UnifiedEIFHCT_0.2.9.tar.gz), [0.2.6](docs/downloads/UnifiedEIFHCT_0.2.6.tar.gz), [0.2.5](docs/downloads/UnifiedEIFHCT_0.2.5.tar.gz), [0.2.4](docs/downloads/UnifiedEIFHCT_0.2.4.tar.gz), [0.2.3](docs/downloads/UnifiedEIFHCT_0.2.3.tar.gz), [0.2.2](docs/downloads/UnifiedEIFHCT_0.2.2.tar.gz), [0.2.1](docs/downloads/UnifiedEIFHCT_0.2.1.tar.gz), [0.2.0](docs/downloads/UnifiedEIFHCT_0.2.0.tar.gz), and [0.1.0](docs/downloads/UnifiedEIFHCT_0.1.0.tar.gz).
 
 </details>
 
@@ -65,41 +39,45 @@ Earlier source packages are available for [0.2.11](docs/downloads/UnifiedEIFHCT_
 
 ## Worked example across four settings
 
-The [worked example for Sections 5.4 and 6 of the four-design review](replication/four-settings/worked-example.R) runs the four AIPW estimators and both U–R comparisons. The RCT uses the 2,075 randomized participants, the ECT uses 3,005 treated-trial and external records, and both HCTs use all 4,000 records.
-
-With the standalone download, open `worked-example.R` and source it in an interactive R session to draw Figure 7. With a full checkout, run the following command from the repository root.
+Section 6 uses `hybrid_trial` with 1,080 treated participants, 995 internal controls and 1,925 external controls. The RCT uses 2,075 randomized participants. The ECT compares the treated participants with external controls, using 3,005 records. Each hybrid analysis starts from all 4,000 records and standardizes to the randomized participants.
 
 ```r
-source("replication/four-settings/worked-example.R")
+data("hybrid_trial")
+extra <- gao_comparators(hybrid_trial, "x")
+extra[c("estimator", "estimate", "analytic_se", "lower", "upper", "retained")]
 ```
 
 | Analysis | Estimate | SE | Lower 95% limit | Upper 95% limit |
 | --- | ---: | ---: | ---: | ---: |
 | RCT AIPW | 0.935 | 0.044 | 0.850 | 1.021 |
-| ECT AIPW | 0.987 | 0.043 | 0.903 | 1.072 |
-| HCT-R AIPW | 0.963 | 0.038 | 0.888 | 1.038 |
+| ECT AIPW | 0.980 | 0.043 | 0.896 | 1.065 |
+| HCT-R AIPW | 0.961 | 0.038 | 0.886 | 1.036 |
 | HCT-U AIPW | 0.956 | 0.038 | 0.881 | 1.031 |
+| HCT-R ACW | 0.961 | 0.038 | 0.886 | 1.036 |
+| HCT-R Adaptive Lasso | 0.935 | 0.032 | 0.874 | 0.997 |
 
-The four AIPW fits reuse the fold labels supplied with the data. Each analysis trains on one fold and evaluates the other. The 95% Wald intervals use influence-function standard errors. The [simulated trial data](docs/downloads/hybrid-trial.csv) are also available as a CSV. To reproduce the randomized ANOVA and ANCOVA comparisons in Supporting Information S3.2, run `Rscript replication/four-settings/worked-example.R --rct-comparators`.
+The four AIPW fits use the five supplied folds and influence-function SEs. ACW and the selective fit use the full shared sample and working SEs. In this simulation both conditional control means equal 1 + x. ACW uses all 1,925 external residuals. Adaptive lasso keeps 38, all at `x = 0`. The other 1,887 records also come from profiles with equal population means. The narrower adaptive lasso interval misses the true effect of 1 and omits selection uncertainty.
 
-For regression fits, supply baseline predictors in `W` and, for randomized participants in the RCT and HCT analyses, the known treatment probability in `e`. The example uses `os = "GLM"` for linear outcome regressions and `ps = "GLM"` for logistic trial participation. With `cross_fitting = TRUE`, each observation is scored using models fitted on the other folds. The HCT-U fit models squared residuals separately in the two control groups.
+[Simulated records (CSV)](docs/downloads/hybrid-trial.csv) · [Full replication script](replication/four-settings/worked-example.R)
+
+For the four AIPW fits, supply baseline predictors in `W` and, for randomized participants in the RCT and HCT analyses, the known treatment probability in `e`. The example uses `os = "GLM"` for linear outcome regressions and `ps = "GLM"` for logistic trial participation. With `cross_fitting = TRUE`, each observation is scored using models fitted on the other folds. The HCT-U fit models squared residuals separately in the two control groups.
 
 ## Interactive lessons
 
 | Question | Explore in the browser | Reproduce in R |
 | --- | --- | --- |
-| What does the paired U–R test detect? | [Figure 7 and interpretation](#paired-example) | [Both paired comparisons](replication/four-settings/worked-example.R) |
-| How does adjustment change the randomized comparison? | [RCT ANOVA and ANCOVA](https://yain22.github.io/Unified_EIF_HCT/lessons/designs/rct.html) | [Randomized comparison](docs/lessons/designs/examples/rct.R) |
-| Who supplies the control outcomes in a single-arm trial? | [ECT comparison and source odds](https://yain22.github.io/Unified_EIF_HCT/lessons/designs/ect.html) | [External comparison](docs/lessons/designs/examples/ect.R) |
-| How do the control means and variances affect borrowing? | [HCT-R and HCT-U side by side](https://yain22.github.io/Unified_EIF_HCT/lessons/designs/hct.html) | [Hybrid borrowing](docs/lessons/designs/examples/hct.R) |
-| How do the target and its uncertainty change across models? | [Four observed-data models](https://yain22.github.io/Unified_EIF_HCT/lessons/eif/eif-models.html) · [Efficiency bounds](https://yain22.github.io/Unified_EIF_HCT/lessons/eif/efficiency-bounds.html) · [Check an influence function](https://yain22.github.io/Unified_EIF_HCT/lessons/eif/eif-lab.html) | [Model reductions](docs/lessons/eif/examples/model-reductions.R) · [Bounds](docs/lessons/eif/examples/efficiency-bounds.R) |
-| What happens to power and false-positive rates at a planned enrollment? | [Planning calculator](https://yain22.github.io/Unified_EIF_HCT/lessons/planning/design-lab.html) · [Protocol-to-analysis walkthrough](https://yain22.github.io/Unified_EIF_HCT/lessons/planning/trial-workflow.html) | [Fixed-weight planning calculation](docs/lessons/planning/planning.Rmd) |
+| How do calibration and selection affect borrowing? | [Compare two external records](docs/index.html#borrowing) | [Six fits](docs/downloads/worked-example.R) |
+| How does adjustment change the randomized comparison? | [RCT ANOVA and ANCOVA](docs/lessons/designs/rct.html) | [Randomized comparison](docs/lessons/designs/examples/rct.R) |
+| Who supplies the control outcomes in a single-arm trial? | [ECT comparison and source odds](docs/lessons/designs/ect.html) | [External comparison](docs/lessons/designs/examples/ect.R) |
+| How do the control means and variances affect borrowing? | [HCT-R and HCT-U side by side](docs/lessons/designs/hct.html) | [Hybrid borrowing](docs/lessons/designs/examples/hct.R) |
+| How do the target and its uncertainty change across models? | [Four observed-data models](docs/lessons/eif/eif-models.html) · [Efficiency bounds](docs/lessons/eif/efficiency-bounds.html) · [Check an influence function](docs/lessons/eif/eif-lab.html) | [Model reductions](docs/lessons/eif/examples/model-reductions.R) · [Bounds](docs/lessons/eif/examples/efficiency-bounds.R) |
+| What happens to power and false-positive rates at a planned enrollment? | [Planning calculator](docs/lessons/planning/design-lab.html) · [Protocol-to-analysis walkthrough](docs/lessons/planning/trial-workflow.html) | [Fixed-weight planning calculation](docs/lessons/planning/planning.Rmd) |
 
-These lessons adapt teaching materials from the [companion project on prospective causal-gap sensitivity analysis](https://github.com/yain22/Unified_Semiparametric_HCT). The planning calculator illustrates a prespecified borrowing weight. The simulation studies evaluate the review's estimators.
+The planning calculator uses a prespecified borrowing weight. The simulation studies evaluate the review's four AIPW estimators.
 
 ## From the paper to R
 
-The statistical target is a population quantity. A hat marks the AIPW estimate computed from the data. In each row, $`\mathbb{E}_R`$ averages over the trial participants in that analysis. For the hybrid designs, see Supporting Information Table S1 of the hybrid-trial paper. The four-design comparison appears in Table 1 of the review.
+The statistical target is a population quantity. A hat marks the estimate computed from the data. In each row, $`\mathbb{E}_R`$ averages over the trial participants in that analysis. Table 1 of the review compares these four settings.
 
 | Setting | Statistical target | AIPW estimate | R function and option |
 | --- | --- | --- | --- |
@@ -147,42 +125,52 @@ This repository accompanies *A Review of a Unified Semiparametric Framework for 
 
 | Where in the review | Code and results |
 | --- | --- |
-| Section 5.4 · Paired U–R test | [Test implementation](R/UR_test.R) · [Both examples](replication/four-settings/worked-example.R) · [Plotting code](Figure/paired-test.R) · [Figure 7](Figure/paired-test.pdf) |
-| Section 6 · Worked example | [Four EIF-based AIPW estimates](replication/four-settings/worked-example.R) |
+| Section 5 · Calibration and selection | [ACW and adaptive lasso code](docs/downloads/gao-comparators.R) · [Guide](docs/index.html#borrowing) |
+| Section 6 · Worked example | [Six estimates](replication/four-settings/worked-example.R) · [Two additional fits](replication/hybrid-comparators.csv) |
+| Section 7 · CGM | [Clinical guide](replication/clinical/README.md) · [Four AIPW rows](replication/clinical/cgm-analytic-estimates.csv) · [Two hybrid comparisons](replication/cgm-comparators.csv) · [Allocation sensitivity](replication/clinical/allocation-sensitivity.R) |
 | Supporting Information S3.1 · Four-estimator comparison | [Simulation settings, allocation experiments and aggregate results](replication/four-settings/README.md) |
 | S3.2 · Covariate adjustment in the RCT | [RCT covariate-adjustment simulation](replication/four-settings/rct-adjustment.R) · [Results](replication/four-settings/rct-adjustment-results.csv) |
 | S3.3 · Double robustness in ECT and HCT-R | [Nuisance-model experiments](replication/four-settings/double-robustness.R) · [Results](replication/four-settings/double-robustness-results.csv) |
 | S3.4 · Coverage and local robustness in HCT-U | [Fixed-target coverage](replication/simulation/README.md) · [Local robustness experiment](replication/four-settings/local-robustness.R) · [Local robustness results](replication/four-settings/local-robustness-results.csv) |
-| S3.5 · Size of the paired U–R test | [Simulation settings](replication/simulation/README.md) · [Three equally likely groups](replication/simulation/paired-share-null.csv) · [Allocation sensitivity](replication/simulation/paired-share-allocation.csv) |
-| Clinical application · Continuous glucose monitoring | [Cohorts and refitting instructions](replication/clinical/README.md) · [Four AIPW estimates and intervals](replication/clinical/cgm-analytic-estimates.csv) · [Reference-allocation sensitivity](replication/clinical/allocation-sensitivity.R) |
 
 ## Clinical application
 
-The installed package prepares the six-month CGM cohort and fits the four EIF-based AIPW estimators for RCT, ECT, HCT-R, and HCT-U. The AIPW analyses share a two-fold split. Each participant's predictions come from regressions trained on the opposite fold. Their analytic standard errors account for the fitted regressions and the fixed group counts within each fold.
+Figure 10 reports six-month changes in HbA1c, in percentage points, as continuous glucose monitoring (CGM) minus standard monitoring. Negative estimates favor CGM. The randomized and hybrid analyses average over all 442 trial participants. The ECT averages over the 228 eligible participants assigned to CGM.
 
-Download these two datasets through their Jaeb access pages. The filenames are listed in the [official diabetes catalog](https://public.jaeb.org/datasets/diabetes).
+| Analysis | Estimate | SE | Nominal 95% interval |
+| --- | ---: | ---: | ---: |
+| RCT AIPW | −0.232 | 0.055 | −0.339 to −0.124 |
+| ECT AIPW | −0.360 | 0.061 | −0.480 to −0.240 |
+| HCT-R AIPW | −0.275 | 0.052 | −0.376 to −0.174 |
+| HCT-U AIPW | −0.295 | 0.055 | −0.402 to −0.188 |
+| HCT-R ACW | −0.264 | 0.050 | −0.363 to −0.166 |
+| HCT-R Adaptive Lasso | −0.230 | 0.046 | −0.321 to −0.140 |
+
+The AIPW fits use five folds. The two additional analyses calibrate 273 registry controls to 440 trial participants on shared support and add randomized AIPW contributions for two trial-only participants. ACW uses all 273 registry residuals. Adaptive lasso retains five. Both use working SEs. The selective interval holds the chosen set fixed. All six clinical intervals are exploratory.
+
+[Four AIPW estimates](docs/downloads/cgm-analytic-estimates.csv) · [Two additional estimates](docs/downloads/cgm-comparators.csv) · [Clinical code](docs/downloads/clinical-code.zip)
+
+To refit the comparisons, obtain authorized access to the two datasets through the [Jaeb diabetes catalog](https://public.jaeb.org/datasets/diabetes). The package contains no clinical participant records.
 
 | Source | Dataset ZIP |
 | --- | --- |
 | [JDRF CGM randomized trial](https://public.jaeb.org/dataset/563) | `RT_CGM_Randomized_Clinical_Trial.zip` |
 | [T1D Exchange Registry](https://public.jaeb.org/dataset/536) | `T1DXRegistry_2025-03-28.zip` |
 
-Complete each access form with your name, email, institution (or "none"), and planned use of at most 500 characters. Review and accept its terms, and use the dataset-specific attribution in its Read Me file when reporting results. The package does not include participant records.
-
-Select the trial ZIP first and the registry ZIP second:
+Choose the trial ZIP first, then the registry ZIP. Extracted directories also work.
 
 ```r
-trial_source <- file.choose()     # RT_CGM_Randomized_Clinical_Trial.zip
-registry_source <- file.choose()  # T1DXRegistry_2025-03-28.zip
+library(UnifiedEIFHCT)
+trial_source <- file.choose()
+registry_source <- file.choose()
 cohort <- prepare_cgm_cohort(trial_source, registry_source)
-results <- analyze_cgm(cohort)
-print(results, row.names = FALSE, digits = 4)
+aipw <- analyze_cgm(cohort)
+extra <- gao_cgm(cohort)
+print(aipw, row.names = FALSE, digits = 5)
+print(extra, row.names = FALSE, digits = 5)
 ```
 
-These commands work from any working directory. Each source can also be a path to its extracted study directory. No additional R scripts need to be sourced.
-
-The cross-fitted HCT-R and HCT-U estimates are −0.270 (95% interval −0.371 to −0.168) and −0.296 (−0.412 to −0.180) HbA1c percentage points. Their [paired difference](replication/clinical/cgm-hybrid-contrast.csv) is −0.026 (SE 0.026, p = 0.315) at the reference allocation of 0.5. This calculation uses a joint sandwich variance for fixed group counts. Supporting Information Section S3.2 gives randomized ANOVA and ANCOVA comparisons with HC2 intervals. See the [clinical guide](replication/clinical/README.md) for eligibility, fitted models, variance assumptions, and prepared-data input. The [four-row aggregate file](replication/clinical/cgm-analytic-estimates.csv) and [four originally published JDRF intervals](replication/clinical/cgm-published-rct.csv) can be read separately without participant records.
-
+The optional `include_comparators = TRUE` argument in `analyze_cgm()` adds the randomized ANOVA and ANCOVA fits. Use `gao_cgm()` for ACW and adaptive lasso.
 
 ## Sample sizes and trial standardization
 
@@ -194,16 +182,16 @@ Write `n_1`, `n_{1,0}`, and `n_0` for the treated trial, internal-control, and e
 | ECT | `n_ECT = n_1 + n_0` | `n_1` |
 | HCT-R or HCT-U | `n_HCT = n_1 + n_{1,0} + n_0` | `n_R = n_1 + n_{1,0}` |
 
-Each scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` counts all records analyzed under that design. The influence values already include division by the observed trial fraction. For the ECT this fraction is $`\widehat{\pi}_{R,E}=n_1/(n_1+n_0)`$, where $`n_1`$ counts trial participants and $`n_0`$ counts external controls. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_RCT = 442`, `n_ECT = 501`, and `n_HCT = 715`. The HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is an alias for the generated `n_HCT`.
+Each AIPW scorer's `se` is `sd(influence) / sqrt(n_d)`, where `n_d` counts all records analyzed under that design. The influence values already include division by the observed trial fraction. For the ECT this fraction is $`\widehat{\pi}_{R,E}=n_1/(n_1+n_0)`$, where $`n_1`$ counts trial participants and $`n_0`$ counts external controls. Recompute counts after any design-specific eligibility restriction. In the clinical example, `n_RCT = 442`, `n_ECT = 501`, and `n_HCT = 715`. The HCT trial count is 442 and the ECT trial count is 228. The simulation CSV column `N` is an alias for the generated `n_HCT`.
 
 ## Nuisance-prediction inputs
 
-For your own records, pass an outcome data frame and a nuisance-prediction data frame in the same row order:
+For your own records, pass an outcome data frame and a nuisance-prediction data frame in the same row order.
 
 | Function | Nuisance columns |
 | --- | --- |
-| `aipw_rct(data, nuisance)` | `e, m1, m10`; trial records only |
-| `aipw_ect(data, nuisance)` | `p, m0`; treated trial and external records only |
+| `aipw_rct(data, nuisance)` | `e, m1, m10` for trial records only |
+| `aipw_ect(data, nuisance)` | `p, m0` for treated trial and external records only |
 | `aipw_hct(data, nuisance, control_mean = "restricted")` | `p, e, m1, mP, r_R` |
 | `aipw_hct(data, nuisance, control_mean = "unrestricted")` | `p, e, m1, m10, m0, v10, v0` |
 
@@ -217,12 +205,36 @@ The population shares are $`\lambda_R(x)=\lambda(x;r_R)`$ for AIPW-R and $`\lamb
 
 For **HCT-U**, the estimator uses separate means and both variances. The fitted variance ratio, trial participation probability and treatment allocation determine the internal control share. The two variances also enter separate corrections for estimating that share. The difference between the statistical target and the trial effect is $`\widetilde{\theta}_{\lambda^\ast}-\theta=\mathbb{E}_R[\{1-\lambda^\ast(X)\}\{m_{1,0}(X)-m_0(X)\}]`$, with zero contribution at trial-only profiles.
 
-Each function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both options of `aipw_hct()` also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. For fixed group counts, see the [clinical variance calculation](replication/clinical/README.md).
+Each AIPW function returns `estimate`, `se`, `summary`, `influence`, and `components`. Both options of `aipw_hct()` also return `lambda`. Fit any external nuisance predictions before calling the estimator. Mixture-sampling intervals require positivity, suitable nuisance convergence and finite influence-function variance. See the [clinical guide](replication/clinical/README.md) for limitations with fixed group counts.
+
+<a id="paired-example"></a>
+
+## Optional paired U–R analysis
+
+`UR_test()` and `plot_ur()` provide a separate comparison of the restricted and unrestricted AIPW fits. They are optional package tools outside the six review estimates. The paired statistic uses the difference of influence contributions on the same participants and folds. A large p-value cannot establish equality of conditional means because differences can cancel across profiles.
+
+$$
+\widehat{D} = \widehat{\theta}_{\text{HCT-U}} - \widehat{\theta}_{\text{HCT-R}},
+\qquad Z = \frac{\widehat{D}}{\widehat{\mathrm{SE}}(\widehat{D})}.
+$$
+
+Under independent mixture sampling, define the paired contribution and its estimated standard error as follows.
+
+$$
+\widehat{\psi}_D(O_i)=\widehat{\phi}_{\mathrm{HCT-U}}^{\mathrm{eff}}(O_i)-\widehat{\phi}_{\mathrm{HCT-R},r_R}(O_i),\qquad
+\widehat{\mathrm{SE}}(\widehat D)=\frac{\operatorname{sd}_i\{\widehat{\psi}_D(O_i)\}}{\sqrt{n_{\mathrm{HCT}}}}.
+$$
+
+For the paired Wald calibration, the fitted contributions must consistently estimate their population limits in empirical mean square and the paired difference must have a nonzero first-order variance. This requires the working ratio and the true conditional ratio to differ with positive probability on shared support, along with the nuisance convergence, overlap and moment assumptions. See the [function reference](man/UR_test.Rd).
 
 ## Checking the implementation
 
-To check the archived 0.2.12 source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.2.12.tar.gz`. The [package reference (PDF)](docs/downloads/reference.pdf) documents the inputs and return values. The package includes numerical and support checks under [tests](tests/). The estimators return empirical influence-function standard errors for independent mixture sampling. The clinical walkthrough uses the design-specific analytic variances. Participant bootstrap refitting remains available as an option.
+To check the source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.3.5.tar.gz`. See the [package reference](docs/downloads/reference.pdf) and [tests](tests/).
 
 The [localized path checks](tests/localized-paths.R) reproduce the derivative calculations in Sections S2.2 and S2.3 of the four-design review. With the package installed, run `Rscript tests/localized-paths.R`. They check the joint participation and outcome path, the external-only perturbation at equal control means, and matched shifts in the restricted model. The moment cutoff is used to construct paths and leaves the fitted estimators unchanged.
 
-The [lesson checks](replication/check-lessons.R) compare the design-specific R examples with the influence-function walkthrough and verify the clinical table against its downloadable results. GitHub runs these checks with the package tests.
+The [lesson checks](replication/check-lessons.R) compare the R examples and the clinical estimates with the downloadable results.
+
+## License
+
+The R package uses the MIT license specified in [DESCRIPTION](DESCRIPTION) and [LICENSE](LICENSE). The [research materials notice](LICENSE-replication.txt) covers the accompanying material outside the package.

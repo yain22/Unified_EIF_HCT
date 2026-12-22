@@ -9,3 +9,5 @@
 ^\.Rproj\.user$
 
 ^Figure$
+^LICENSE-replication[.]txt$
+^UnifiedEIFHCT_.*[.]tar[.]gz$

@@ -11,7 +11,7 @@ stopifnot(!is.na(B), B >= 2L, B <= 5000L, is.finite(workers), workers >= 1L,
 source("R/precision_share.R")
 source("R/fit_strata.R")
 source("R/estimators.R")
-source("replication/simulation/joint-sandwich.R")
+source("replication/simulation/fit-aipw-u.R")
 target <- .15
 
 simulate_one <- function(b, nt, nc, ne, a, seed_base) {
@@ -33,8 +33,8 @@ simulate_one <- function(b, nt, nc, ne, a, seed_base) {
   error <- c(err_t, exp(.2 * xc[, 1]) * err_c, exp(-.2 * xe[, 1]) * err_e)
   d$Y <- f + error - (1 - d$R) * x1 - (1 - d$R) * a
 
-  group <- factor(rep(c("T", "C", "E"), c(nt, nc, ne)), levels = c("T", "C", "E"))
-  fitted <- fit_hybrid_sandwich(d, group)
+  fitted <- tryCatch(fit_aipw_u(d), error = function(err)
+    stop("Fit failed for seed ", seed_base + b, ". ", conditionMessage(err)))
   data.frame(estimate = unname(fitted$estimate), se = unname(fitted$se))
 }
 
@@ -51,7 +51,7 @@ if (workers > 1L) {
     source("R/precision_share.R")
     source("R/fit_strata.R")
     source("R/estimators.R")
-    source("replication/simulation/joint-sandwich.R")
+    source("replication/simulation/fit-aipw-u.R")
     NULL
   })
 }
@@ -77,7 +77,7 @@ for (i in seq_len(nrow(grid))) {
   stopifnot(nrow(draws) == B, all(is.finite(draws$estimate)), all(is.finite(draws$se)), all(draws$se > 0))
   half_width <- qnorm(.975) * draws$se
   covered <- sum(abs(draws$estimate - target) <= half_width)
-  result[[i]] <- data.frame(n_RCT = nr, n_treated = nt, n_internal = nc, n_external = ne,
+  result[[i]] <- data.frame(folds = 5L, n_RCT = nr, n_treated = nt, n_internal = nc, n_external = ne,
                             n_HCT = nr + ne, intercept = a, target = target,
                             repetitions = B, bias = mean(draws$estimate) - target,
                             empirical_SD = sd(draws$estimate), mean_SE = mean(draws$se),
@@ -86,19 +86,7 @@ for (i in seq_len(nrow(grid))) {
   print(result[[i]], row.names = FALSE)
 }
 if (workers > 1L) parallel::stopCluster(cluster)
-if (additional && B == 1000L)
-  write.csv(do.call(rbind, result), "replication/simulation/fixed-target-additional.csv", row.names = FALSE)
-if (!additional && B == 5000L) {
-  path <- "replication/simulation/fixed-target-aggregates.csv"
-  aggregates <- read.csv(path)
-  updated <- do.call(rbind, result)
-  rows <- which(aggregates$nuisance == "Estimated")
-  updated <- updated[match(aggregates$n_RCT[rows], updated$n_RCT), ]
-  stopifnot(length(rows) == nrow(grid), all(updated$repetitions == B),
-            all(aggregates$n_external[rows] == updated$n_external))
-  aggregates$mean_estimate[rows] <- updated$target + updated$bias
-  aggregates$empirical_variance[rows] <- updated$empirical_SD^2
-  aggregates$mean_interval_width[rows] <- 2 * qnorm(.975) * updated$mean_SE
-  aggregates$covered_target[rows] <- updated$covered_target
-  write.csv(aggregates, path, row.names = FALSE)
+if ((additional && B == 1000L) || (!additional && B == 5000L)) {
+  filename <- if (additional) "fixed-target-additional.csv" else "fixed-target-aggregates.csv"
+  write.csv(do.call(rbind, result), file.path("replication", "simulation", filename), row.names = FALSE)
 }

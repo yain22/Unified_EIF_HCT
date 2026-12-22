@@ -185,7 +185,7 @@
         [trial, eq + frac(R, piR) + braces(m(1) + minus + m('10') + minus + theta)],
         ['', plus + trialResidual + minus + frac(I('10'), piR + braces(complement(e))) + res('10')]
       ]) +
-      para('This comparison uses the randomized trial effect as its reference. The paired U–R test in Section 5 compares the two fitted hybrid estimates. When the control means differ, the AIPW-R limit can itself differ from the trial effect.'));
+      para('This comparison uses the randomized trial effect as its reference. The optional paired U–R test compares the two fitted hybrid estimates. When the control means differ, the AIPW-R limit can itself differ from the trial effect.'));
 
   const transport = para('Retain the three groups and impose equal conditional control means on shared support, ' +
     math(m('10') + eq + m(0) + eq + pooled) + '. The control variances may differ.') +

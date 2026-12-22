@@ -8,12 +8,12 @@ fits <- list(RCT = aipw_rct(randomized, W = "x", fold = "fold", e = .5),
              "HCT-R" = aipw_hct(d, W = "x", fold = "fold", e = .5, control_mean = "restricted"),
              "HCT-U" = aipw_hct(d, W = "x", fold = "fold", e = .5, control_mean = "unrestricted"))
 observed <- do.call(rbind, lapply(fits, function(fit) fit$summary))
-# Reference values for the four estimators on the fixed two-fold example.
+# Reference values for the four estimators on the fixed five-fold example.
 expected <- matrix(c(
-  .935249509918513, .0435179679679042, .849955860021053, 1.02054315981597,
-  .987477643912359, .0431634113294570, .902878912256735, 1.07207637556798,
-  .962557240151148, .0382946901915196, .887501026576650, 1.03761345372565,
-  .955953947454565, .0381961637515218, .881090842153988, 1.03081705275514),
+  0.93536562055358596, 0.04354671167855109, 0.85001563401847613, 1.02071560708869580,
+  0.98014052212670633, 0.04306930633923545, 0.89572623286268227, 1.06455481139073038,
+  0.96086857914004187, 0.03828757730491193, 0.88582630656712136, 1.03591085171296249,
+  0.95609206673766400, 0.03818440960178741, 0.88125199914723529, 1.03093213432809283),
   nrow = 4, byrow = TRUE, dimnames = dimnames(observed))
 stopifnot(identical(rownames(observed), c("RCT", "ECT", "HCT-R", "HCT-U")),
           max(abs(observed - expected)) < 1e-12)

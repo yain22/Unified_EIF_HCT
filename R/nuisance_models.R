@@ -63,6 +63,11 @@ fit_nuisance_models <- function(train, test, W_train, W_test, e_test, design,
           stop("Separation in a saturated training participation regression. Check source support.",
                call. = FALSE)
       }
+      # Quasi-separation can yield finite logits and extreme inverse odds.
+      prob <- stats::fitted(fitted)
+      if (any(pmin(prob, 1 - prob) <= sqrt(.Machine$double.eps)))
+        stop("Training participation probabilities are too close to zero or one. ",
+             "Check for separation and insufficient overlap.", call. = FALSE)
     }
     if (fitted$rank < length(stats::coef(fitted)) || any(!is.finite(stats::coef(fitted))) ||
         identical(fitted$converged, FALSE) || isTRUE(fitted$boundary))
@@ -116,10 +121,7 @@ fit_nuisance_models <- function(train, test, W_train, W_test, e_test, design,
     v0 <- mean(residual_squares(train$Y[external], pooled$fitted[external[!treated]], "v0"))
     if (any(!is.finite(c(v10, v0)) | c(v10, v0) <= 0))
       stop("Each control source needs a positive finite mean squared residual.", call. = FALSE)
-    ratio <- v10 / v0
-    if (!is.finite(ratio) || ratio <= 0)
-      stop("The fitted working ratio must be finite and positive on shared support.", call. = FALSE)
-    answer$r_R <- ratio
+    answer$r_R <- v10 / v0
     return(answer)
   }
 

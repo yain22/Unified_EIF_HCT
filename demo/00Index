@@ -1,1 +1,2 @@
-four_settings   Fit the four trial estimators to simulated continuous outcomes
+four_settings   Four treatment contrasts and paired tests in a hybrid trial
+six_estimators  Four AIPW estimates, calibration weighting and adaptive lasso

@@ -18,7 +18,7 @@ predict_means <- function(basis, y, train, test) {
 rct_fit <- function(x, y, a, fold, e) {
   basis <- cbind(1, x, x^2 - 1)
   score <- matrix(0, nrow = length(y), ncol = 3L)
-  for (k in 1:2) {
+  for (k in 1:5) {
     test <- fold == k
     m1 <- predict_means(basis, y, !test & a == 1L, test)
     m0 <- predict_means(basis, y, !test & a == 0L, test)
@@ -35,10 +35,11 @@ for (ratio in 1:2) {
   e <- ratio / (1 + ratio)
   n1 <- as.integer(n * e)
   n0 <- n - n1
-  # Permuting these paired labels gives complete randomization and two
-  # folds with the same allocation ratio, independent of baseline prognosis.
+  # Assign whole allocation blocks to five folds, then randomly permute
+  # the paired labels. Each fold retains the exact treatment ratio.
   treatment <- rep(c(1L, 0L), c(n1, n0))
-  fold_id <- rep(c(1L, 2L, 1L, 2L), c(n1, n1, n0, n0) / 2L)
+  control_fold <- rep_len(1:5, n0)
+  fold_id <- c(rep(control_fold, each = ratio), control_fold)
   estimates <- errors <- matrix(0, nrow = B, ncol = length(methods))
   for (b in seq_len(B)) {
     x <- rnorm(n)

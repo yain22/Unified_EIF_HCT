@@ -4,6 +4,7 @@ baseline_values <- function(data, W, fold) {
   if (is.matrix(W)) W <- as.data.frame(W)
   if (is.atomic(W) && is.null(dim(W)) && !is.null(W)) W <- data.frame(W = W)
   if (!is.data.frame(W) || !ncol(W) || nrow(W) != nrow(data) ||
+      anyNA(names(W)) || any(!nzchar(names(W))) || anyDuplicated(names(W)) ||
       any(names(W) %in% reserved))
     stop("W must supply baseline covariate values for each participant.", call. = FALSE)
   valid <- function(z) is.atomic(z) && is.null(dim(z)) && !anyNA(z) &&
@@ -25,12 +26,10 @@ evaluation_folds <- function(data, fold, design) {
     return(match(z, unique(z)))
   }
   # The iid expansions use a split independent of outcomes and group membership.
-  had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-  if (had_seed) old_seed <- get(".Random.seed", envir = .GlobalEnv)
-  on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = .GlobalEnv)
-          else rm(".Random.seed", envir = .GlobalEnv))
-  set.seed(1L)
-  sample(rep_len(1:2, nrow(data)))
+  if (nrow(data) < 5L)
+    stop("Five-fold cross-fitting requires at least five records.", call. = FALSE)
+  withr::with_seed(1L, sample(rep_len(1:5, nrow(data))),
+                   .rng_kind = "Mersenne-Twister", .rng_sample_kind = "Rejection")
 }
 
 fit_strata <- function(data, W, fold, e, design, cross_fitting = TRUE,
@@ -54,7 +53,7 @@ fit_strata <- function(data, W, fold, e, design, cross_fitting = TRUE,
   }
 
   hybrid <- design %in% c("HCT-R", "HCT-U")
-  empirical <- function(spec) is.character(spec) && length(spec) == 1L && identical(tolower(spec), "empirical")
+  empirical <- function(spec) is.character(spec) && length(spec) == 1L && isTRUE(tolower(spec) == "empirical")
   if (hybrid && all(vapply(list(os, ps), empirical, logical(1)))) {
     cell <- nuisance_cells(W, W[FALSE, , drop = FALSE])$train
     if (any(vapply(split(e, cell), function(z) length(unique(z)) != 1L, logical(1))))

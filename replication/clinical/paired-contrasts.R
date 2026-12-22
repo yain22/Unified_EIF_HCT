@@ -1,4 +1,4 @@
-# Optional paired bootstrap comparisons in HbA1c percentage points.
+# Optional earlier bootstrap example. For the six current analyses use table.R or analytic-se.R.
 # No arguments uses published aggregates. For a refit, supply both the cohort and B.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 0L) {
@@ -8,7 +8,7 @@ if (length(args) == 0L) {
                                    row.names = 1L, check.names = FALSE))
 } else {
   if (length(args) != 2L) stop("Usage: paired-contrasts.R [cohort.csv bootstrap_reps]")
-  source("replication/clinical/refit.R")
+  source("replication/clinical/optional-bootstrap.R")
   B <- as.numeric(args[2L])
   if (B < 2 || !is.finite(B)) stop("At least two paired bootstrap draws are needed.")
   fit <- refit_cgm(read_cohort(args[1L]), B, return_covariance = TRUE)

@@ -1,81 +1,88 @@
 \name{UR_test}
 \alias{UR_test}
-\title{U-R test for equal conditional control means in a hybrid trial}
+\title{Paired test of conditional control means in a hybrid trial}
 \description{
-Compare the unrestricted (HCT-U) and restricted (HCT-R) AIPW estimates
-on the same participants using the paired Wald test in Theorem 4.
+Compare two augmented inverse probability weighted estimates computed
+on the same participants. The unrestricted analysis (HCT-U) fits
+separate control means. The restricted analysis (HCT-R) fits a common
+control mean. The U-R test uses the difference between the estimates
+and accounts for their covariance.
 }
 \usage{
 UR_test(data, nuisance = NULL, W = NULL, fold = NULL, e = NULL,
         os = "empirical", ps = "empirical", conf.level = 0.95)
 }
 \arguments{
-  \item{data}{Participant data frame with outcome \code{Y}, trial indicator
-  \code{R}, and treatment indicator \code{A}, as in \code{\link{aipw_hct}}.}
-  \item{nuisance}{Optional data frame of predictions for both models, in
-  participant order. Supply the shared columns \code{p}, \code{e}, and
-  \code{m1}, the restricted columns \code{mP} and \code{r_R}, and the
-  unrestricted columns \code{m10}, \code{m0}, \code{v10}, and \code{v0}.
-  See \code{\link{aipw_hct}} for their definitions and support conventions.
-  Supply predictions from the same training folds for both models. When
-  using this argument, omit the fitting arguments.}
-  \item{W}{Baseline covariates for the built-in learners. Accepts the same
-  inputs as \code{\link{aipw_hct}}.}
-  \item{fold}{Optional column name for the evaluation folds. Both estimators
-  use the same folds. The default uses a column named \code{fold} when
-  available and otherwise generates two folds.}
-  \item{e}{Known trial randomization probability for the built-in fits,
-  supplied as a scalar or one value per participant.}
-  \item{os}{Outcome mean learner, as in \code{\link{aipw_hct}}.}
-  \item{ps}{Trial participation learner, as in \code{\link{aipw_hct}}.}
-  \item{conf.level}{Level of the two-sided Wald limits, strictly between zero and one.}
+  \item{data}{A participant data frame with outcome \code{Y}, trial
+  indicator \code{R} and treatment indicator \code{A}. See
+  \code{\link{aipw_hct}} for coding and support requirements.}
+  \item{nuisance}{A data frame of predictions, if supplied.
+  Match the row order of the participant data. Include the shared fields \code{p}, \code{e} and \code{m1}, the restricted
+  columns \code{mP} and \code{r_R}, and the unrestricted columns \code{m10},
+  \code{m0}, \code{v10} and \code{v0}. Use the same training folds for
+  both models and omit the fitting arguments.}
+  \item{W}{Baseline covariates or the name of one covariate column.}
+  \item{fold}{Optional name of a column containing evaluation fold labels.
+  Both fits use the same folds. The default uses the column \code{fold}
+  if present and otherwise creates five random folds with local seed 1.}
+  \item{e}{Known treatment probability in the trial. For built-in fits,
+  supply one value or one per participant.}
+  \item{os}{Outcome mean model, as in \code{\link{aipw_hct}}.}
+  \item{ps}{Trial participation model, as in \code{\link{aipw_hct}}.}
+  \item{conf.level}{Level of the two-sided Wald limits, strictly between
+  zero and one.}
 }
 \details{
-The null hypothesis is that internal and external controls have the same
-conditional mean outcome at almost every shared baseline profile. Under
-this restriction the two analyses target the same trial effect. For
-\eqn{n_{\mathrm{HCT}}}{n_HCT} independent participants sampled from the trial and external
-mixture, form the paired contribution from Theorems 3 and 2, in that order,
-\deqn{\widehat\psi_D(O_i)=\widehat\phi^{\mathrm{eff}}_{\mathrm{HCT-U}}(O_i)-
-\widehat\phi_{\mathrm{HCT-R},r_R}(O_i).}{
-psi_D_hat(O_i) = phi_eff_HCT-U_hat(O_i) - phi_HCT-R,r_R_hat(O_i).}
-The paired standard error in Theorem 4 is
-\deqn{\widehat{\mathrm{SE}}(\widehat D)=
-\frac{\mathrm{sd}_i\{\widehat\psi_D(O_i)\}}{\sqrt{n_{\mathrm{HCT}}}}.}{
-SE_hat(D_hat) = sd(psi_D_hat(O_i)) / sqrt(n_HCT).}
-Each subtraction uses contributions from the same participant. The CGM
-analysis with fixed group counts uses a separate joint sandwich calculation.
+Under the null hypothesis, the conditional mean outcomes of internal
+and external controls agree at almost every baseline profile shared by
+the two groups. The alternative is a difference on a set of shared
+profiles with positive trial probability.
 
-The normal approximation requires the regularity conditions of Theorem 4,
-including different limiting internal-control shares on a set of positive
-probability on shared support. With one observed covariate profile, the
-built-in fits have equal limiting shares under the null, so the function
-withholds Wald inference. With supplied predictions the user must assess
-this condition. When both fitted shares coincide throughout
-shared support, or the paired standard error is numerically zero, the
-function issues a warning and returns \code{NA} for the Wald interval,
-statistic, and p-value. Nearly coincident shares can also make calibration
-unreliable. Differences in conditional control means can cancel across
-profiles, so a large p-value cannot establish equality.
+With correct participation and treatment probabilities and consistent
+fits for the respective estimating equations, the limiting difference
+between the two estimates is
+\deqn{D = E_R[(\lambda_R-\lambda_U)(m_{1,0}-m_0)].}{
+D = E_R[(lambda_R - lambda_U) * (m10 - m0)].}
+Here \eqn{E_R} averages over the trial covariates, the two shares are
+the limiting weights on internal controls and \eqn{m_{1,0}-m_0} is
+the internal minus external control mean. The product is zero outside
+shared support. The null implies \eqn{D=0}. Weighted differences can
+cancel, so a large p-value cannot establish equality across profiles.
 
-The standard error and Wald limits use the null expansion. Comparing
-zero with these limits gives the two-sided test. Coverage for the
-population difference under a fixed alternative generally requires
-a joint calculation that includes estimation of the restricted weights.
+For \eqn{N} independent draws from the trial and external mixture,
+the standard error is the sample standard deviation of the paired
+influence differences divided by \eqn{\sqrt{N}}{sqrt(N)}. The normal
+approximation requires valid first-order expansions of both estimators,
+consistent fitted influence contributions in mean square and a finite
+positive variance of their difference. Under the null with positive
+control variances, the limiting shares must differ with positive
+probability on shared support. The pooled standard error assumes iid
+sampling. Its calibration need not hold conditional on fixed group counts.
+
+With one observed baseline profile the built-in fits have equal
+limiting shares under the null. In this case, or when the fitted
+shares coincide throughout shared support or the standard error is
+numerically zero or nonfinite, the function warns and withholds Wald
+inference. With supplied predictions, check the limiting shares
+separately. Nearly coincident shares can make calibration unreliable.
+
+The two-sided test rejects when the Wald limits exclude zero. Coverage for
+\eqn{D} under a fixed alternative generally requires accounting for
+estimation of the restricted weights as well.
 }
 \value{
-A named numeric vector with the HCT-U minus HCT-R contrast
-(\code{difference}), paired analytic standard error (\code{se}), lower
-and upper Wald limits (\code{lower}, \code{upper}), standardized contrast
-(\code{z}), and two-sided p-value (\code{p.value}).
+A named numeric vector. The entry \code{difference} is the HCT-U
+estimate minus the HCT-R estimate and \code{se} is its paired
+standard error. The Wald limits \code{lower} and \code{upper}, the
+standardized difference \code{z} and the two-sided \code{p.value}
+are \code{NA} when Wald inference is unavailable.
 }
 \examples{
-# Internal and external controls have the same conditional mean.
 data("hybrid_trial")
 UR_test(hybrid_trial, W = "x", e = 0.5)
 
-# The internal minus external control mean is 1 at x = 0 and -1 at x = 1.
+# The control means differ in opposite directions at the two profiles.
 data("hybrid_trial_gap")
 UR_test(hybrid_trial_gap, W = "x", e = 0.5)
 }
-\seealso{\code{\link{aipw_hct}}}
+\seealso{\code{\link{plot_ur}}, \code{\link{aipw_hct}}, \code{\link{hybrid_trial}}}

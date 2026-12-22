@@ -1,5 +1,7 @@
 # Four-estimator simulation
 
+For the six-estimator example in Section 6, install UnifiedEIFHCT 0.3.5 with glmnet, MASS and nleqslv. From the archive root, run Rscript replication/four-settings/worked-example.R. That example adds ACW and pre-matching adaptive lasso. The simulations below evaluate the four AIPW estimators.
+
 This experiment generates 500 independent datasets at each generated hybrid sample size `n_HCT = 500, 1000`. Each dataset is analyzed by RCT, ECT, HCT-R, and HCT-U using the installed package. All four population contrasts equal one outcome unit. The script generates fresh data and nuisance fits; it does not read precomputed results. Only aggregate tables are saved.
 
 ## Run
@@ -18,7 +20,7 @@ The default experiment uses 500 repetitions at each generated hybrid sample size
 
 For each participant, generate `x ~ Bernoulli(0.5)`, `R ~ Bernoulli(plogis(0.3 - 0.5*x))`, and `A = R * Bernoulli(0.5)`. Conditional outcomes are normal with mean `1 + x + A`. The standard deviation is 1 in the trial and `1.2 + 0.3*x` externally. Thus the control means agree conditional on `x`, although their variances differ. Records are iid; source and arm counts are random.
 
-A random balanced two-fold split is shared across all four methods in each repetition. Each training fold supplies the conditional means and trial participation probabilities at each covariate level. HCT-R centers both groups' control outcomes at the fitted pooled mean for their covariate value. Its working ratio divides the internal group's average squared residual by the external group's average squared residual, using all training controls from each source. HCT-U centers controls at their own fitted source means and averages squared residuals separately within each source and covariate level. The allocation probability `e = 0.5` is known. For ECT, the source proportion is re-estimated among treated trial participants and external controls. The code follows `demo("four_settings", package = "UnifiedEIFHCT")` and computes analytic influence-function standard errors.
+For each repetition, we randomly divide the hybrid sample into five equal folds. All four methods retain the fold labels of the participants in their design. For each held-out fold, the other four folds supply the conditional means and trial participation probabilities at each covariate level. HCT-R centers both groups' control outcomes at the fitted pooled mean for their covariate value. Its working ratio divides the internal group's average squared residual by the external group's average squared residual, using all training controls from each source. HCT-U centers controls at their own fitted source means and averages squared residuals separately within each source and covariate level. The allocation probability `e = 0.5` is known. For ECT, the source proportion is re-estimated among treated trial participants and external controls. The code follows `demo("four_settings", package = "UnifiedEIFHCT")` and computes each standard error from the pooled held-out influence contributions.
 
 ## Metrics and denominators
 
@@ -38,14 +40,14 @@ Write `n_1`, `n_{1,0}`, and `n_0` for the realized trial-treated, internal-contr
 
 | Generated n_HCT | Estimator | Bias | RMSE | Coverage (covered/500) | Coverage MCSE | Mean width |
 | ---: | :--- | ---: | ---: | :--- | ---: | ---: |
-| 500 | RCT | -0.00818 | 0.12825 | 0.946 (473/500) | 0.01011 | 0.49530 |
-| 500 | ECT | -0.01119 | 0.13640 | 0.934 (467/500) | 0.01110 | 0.49837 |
-| 500 | HCT-R | -0.00869 | 0.11418 | 0.938 (469/500) | 0.01078 | 0.42811 |
-| 500 | HCT-U | -0.00959 | 0.11922 | 0.936 (468/500) | 0.01095 | 0.43525 |
-| 1000 | RCT | -0.00735 | 0.09186 | 0.952 (476/500) | 0.00956 | 0.34708 |
-| 1000 | ECT | -0.00919 | 0.09022 | 0.942 (471/500) | 0.01045 | 0.34620 |
-| 1000 | HCT-R | -0.00845 | 0.07952 | 0.942 (471/500) | 0.01045 | 0.30019 |
-| 1000 | HCT-U | -0.00831 | 0.08061 | 0.952 (476/500) | 0.00956 | 0.30210 |
+| 500 | RCT | -0.00802 | 0.12730 | 0.942 (471/500) | 0.01045 | 0.49377 |
+| 500 | ECT | -0.01039 | 0.12898 | 0.950 (475/500) | 0.00975 | 0.49225 |
+| 500 | HCT-R | -0.00937 | 0.11156 | 0.942 (471/500) | 0.01045 | 0.42640 |
+| 500 | HCT-U | -0.01052 | 0.11233 | 0.942 (471/500) | 0.01045 | 0.42998 |
+| 1000 | RCT | -0.00688 | 0.09161 | 0.950 (475/500) | 0.00975 | 0.34660 |
+| 1000 | ECT | -0.00951 | 0.08788 | 0.956 (478/500) | 0.00917 | 0.34426 |
+| 1000 | HCT-R | -0.00844 | 0.07922 | 0.938 (469/500) | 0.01078 | 0.29966 |
+| 1000 | HCT-U | -0.00842 | 0.07929 | 0.926 (463/500) | 0.01171 | 0.30046 |
 
 There were 500 successful fits and zero failures in every row (4,000 fits across 1,000 datasets). The coverage Monte Carlo SEs are about 0.01, so small differences between coverage estimates should not be overinterpreted.
 
@@ -76,7 +78,7 @@ All four enrollment settings use treatment-to-control allocations of 1:1 and 2:1
 Rscript replication/four-settings/original-allocation-simulation.R
 ~~~
 
-At generated totals of 500 and 1,000, the original source probability is `plogis(0.3 - 0.5*x)`. Each total uses 500 independent repetitions with the original random-number stream (seed `20261206`). Each repetition shares the same patients, allocation uniforms, outcome noise, and two folds across both ratios and mean shifts. A participant assigned to treatment at 1:1 remains assigned to treatment at 2:1. The 1:1 equal-mean cells reproduce the original experiment. `original-allocation-results.csv` contains 32 estimator rows. `original-allocation-sample-counts.csv` gives group counts for each total and allocation. Both mean shifts use the same counts.
+At generated totals of 500 and 1,000, the original source probability is `plogis(0.3 - 0.5*x)`. Each total uses 500 independent repetitions with the original random-number stream (seed `20261206`). Each repetition shares the same patients, allocation uniforms, outcome noise, and five folds across both ratios and mean shifts. A participant assigned to treatment at 1:1 remains assigned to treatment at 2:1. The 1:1 equal-mean cells reproduce the original experiment. `original-allocation-results.csv` contains 32 estimator rows. `original-allocation-sample-counts.csv` gives group counts for each total and allocation. Both mean shifts use the same counts.
 
 ### Expanded external enrollment
 
@@ -86,7 +88,7 @@ Rscript replication/four-settings/allocation-simulation.R
 
 The script writes the 32 rows of `allocation-results.csv` beside the script. Each enrollment setting uses 1,000 independent repetitions. Expected enrollment is 500 randomized participants and either 1,000 or 2,000 external controls (seeds `20261209` and `20261210`, respectively). For each of the 1,500 or 2,500 records, source membership is sampled independently with trial probability `500 / n_HCT`. Conditional on source, the binary covariate follows the distribution from the original experiment. Observed trial and external group counts fluctuate across repetitions.
 
-Within each repetition, the four combinations of allocation and mean shift share baseline covariates, source membership, allocation uniforms, outcome noise, and two folds.
+Within each repetition, the four combinations of allocation and mean shift share baseline covariates, source membership, allocation uniforms, outcome noise, and five folds.
 
 ### Interval targets
 
@@ -99,7 +101,7 @@ Rscript replication/four-settings/worked-example.R --rct-comparators
 Rscript replication/four-settings/rct-adjustment.R
 ~~~
 
-The first command prints the simulated-trial rows of Table S7. The second writes the six rows of Table S8 to `rct-adjustment-results.csv` using 5,000 repetitions per allocation.
+The first command prints the simulated-trial rows of Table S7. The second writes the six rows of Table S8 to `rct-adjustment-results.csv` using 5,000 repetitions per allocation. To preserve the allocation ratio in every fold, we distribute complete allocation blocks across five folds before randomly assigning the paired treatment and fold labels. The five fold sizes are 102, 102, 100, 100, 100 at 1:1 allocation and 102, 102, 102, 99, 99 at 2:1 allocation. We fit the outcome regressions in the other four folds and pool the held-out scores over all 504 participants.
 
 ## Double robustness in ECT and HCT-R (Section S3.3, Figure S8)
 
@@ -108,7 +110,7 @@ Rscript replication/four-settings/double-robustness.R
 Rscript Figure/double-robustness.R
 ~~~
 
-The simulation uses 5,000 repetitions at each treatment group size. In both `double-robustness-results.csv` and `double-robustness-replicates.csv.gz`, `n_trial` counts treated trial participants ($`n_1`$). HCT-R also includes `n_internal` randomized controls. The figure script reads the supplied compressed draws at $`n_1=500`$ and can run independently.
+The simulation uses 5,000 repetitions at each treatment group size. In both `double-robustness-results.csv` and `double-robustness-replicates.csv.gz`, `n_trial` counts treated trial participants ($`n_1`$). HCT-R also includes `n_internal` randomized controls. Each group is divided equally among five folds. We fit the control regression and the participation odds on four folds and evaluate them on the remaining fold, rotating through all five. HCT-R uses a variance ratio of one and equal treatment allocation. The figure script reads the supplied compressed draws at $`n_1=500`$ and can run independently.
 
 ## Local robustness of AIPW-U (Section S3.4, Figure S9)
 
@@ -117,4 +119,4 @@ Rscript replication/four-settings/local-robustness.R
 Rscript Figure/local-robustness.R
 ~~~
 
-The first command compares the exact population bias with paired estimates from 200,000 Gaussian datasets. The second can regenerate Figure S9 directly from `local-robustness-results.csv`. See the [fixed-count and U–R experiments](../simulation/README.md) for Tables S9 and S10.
+The first command compares the exact population bias with paired estimates from 200,000 Gaussian datasets. The nuisance inputs are specified directly along each perturbation path, so no regression is fitted. The second command can regenerate Figure S9 directly from `local-robustness-results.csv`. See the [fixed-count AIPW-U experiment](../simulation/README.md) for Table S9.

@@ -1,6 +1,6 @@
 library(UnifiedEIFHCT)
 
-# Fresh iid records and two-fold nuisance fits, as in demo("four_settings").
+# Fresh iid records and five-fold nuisance fits, as in demo("four_settings").
 # sizes supplies n_HCT, the generated total. CSV N is its compatibility alias.
 simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
                                   seed = 20261206L, output = ".") {
@@ -20,16 +20,16 @@ simulate_four_settings <- function(reps = 500L, sizes = c(500L, 1000L),
       R <- rbinom(N, 1, plogis(.3 - .5 * x))
       A <- R * rbinom(N, 1, .5)
       Y <- rnorm(N, 1 + x + A, ifelse(R == 1, 1, 1.2 + .3 * x))
-      d <- data.frame(x, R, A, Y, fold = sample(rep(1:2, length.out = N)))
+      d <- data.frame(x, R, A, Y, fold = sample(rep(1:5, length.out = N)))
       group_n[b, ] <- c(sum(A), sum(R - A), sum(1 - R))
 
       trial <- subset(d, R == 1)
       external_comparison <- subset(d, A == 1 | R == 0)
       fits <- list(
-        RCT = aipw_rct(trial, W = trial["x"], cross_fitting = TRUE, e = 0.5),
-        ECT = aipw_ect(external_comparison, W = external_comparison["x"], cross_fitting = TRUE),
-        "HCT-R" = aipw_hct(d, W = d["x"], cross_fitting = TRUE, e = 0.5, control_mean = "restricted"),
-        "HCT-U" = aipw_hct(d, W = d["x"], cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted")
+        RCT = aipw_rct(trial, W = trial["x"], fold = "fold", cross_fitting = TRUE, e = 0.5),
+        ECT = aipw_ect(external_comparison, W = external_comparison["x"], fold = "fold", cross_fitting = TRUE),
+        "HCT-R" = aipw_hct(d, W = d["x"], fold = "fold", cross_fitting = TRUE, e = 0.5, control_mean = "restricted"),
+        "HCT-U" = aipw_hct(d, W = d["x"], fold = "fold", cross_fitting = TRUE, e = 0.5, control_mean = "unrestricted")
       )
       estimates[b, ] <- vapply(fits, function(fit) fit$estimate, numeric(1))
       ses[b, ] <- vapply(fits, function(fit) fit$se, numeric(1))
