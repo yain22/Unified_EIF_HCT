@@ -14,7 +14,7 @@ jobs:
           r-version: release
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          dependencies: 'all'
+          extra-packages: any::glmnet, any::MASS, any::nleqslv
       - name: Build source package
         run: R CMD build --no-manual .
       - name: Check examples and tests
