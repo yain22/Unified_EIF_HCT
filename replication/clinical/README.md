@@ -4,7 +4,7 @@ Section 7 compares six estimates of six-month HbA1c change with CGM versus stand
 
 ## Installation
 
-Install UnifiedEIFHCT 0.3.5 with withr, glmnet, MASS and nleqslv. The clinical ZIP includes the package source. Start R from the extracted archive root. Reading aggregate results requires no study files. Refitting the analyses requires authorized access to both studies.
+Install UnifiedEIFHCT 0.3.6 with withr, glmnet, MASS and nleqslv. The clinical ZIP includes the package source. Start R from the extracted archive root. Reading aggregate results requires no study files. Refitting the analyses requires authorized access to both studies.
 
 ```r
 library(UnifiedEIFHCT)
@@ -75,7 +75,7 @@ The pooled SE uses an independent-mixture approximation. The clinical analysis c
 
 ## ACW and adaptive lasso
 
-With UnifiedEIFHCT 0.3.5, use the same prepared cohort to fit the two additional hybrid comparisons.
+With UnifiedEIFHCT 0.3.6, use the same prepared cohort to fit the two additional hybrid comparisons.
 
 ```r
 extra <- gao_cgm(cohort)

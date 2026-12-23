@@ -1,6 +1,6 @@
 Package: UnifiedEIFHCT
 Title: Efficient Inference for Trials with External Controls
-Version: 0.3.5
+Version: 0.3.6
 Authors@R: person("Se Yoon", "Lee", email = "seyoonlee.stat.math@gmail.com",
     role = c("aut", "cre", "cph"))
 Description: Estimates treatment contrasts in randomized, externally

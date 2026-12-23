@@ -1,6 +1,6 @@
 # Four-estimator simulation
 
-For the six-estimator example in Section 6, install UnifiedEIFHCT 0.3.5 with glmnet, MASS and nleqslv. From the archive root, run Rscript replication/four-settings/worked-example.R. That example adds ACW and pre-matching adaptive lasso. The simulations below evaluate the four AIPW estimators.
+For the six-estimator example in Section 6, install UnifiedEIFHCT 0.3.6 with glmnet, MASS and nleqslv. From the archive root, run Rscript replication/four-settings/worked-example.R. That example adds ACW and pre-matching adaptive lasso. The simulations below evaluate the four AIPW estimators.
 
 This experiment generates 500 independent datasets at each generated hybrid sample size `n_HCT = 500, 1000`. Each dataset is analyzed by RCT, ECT, HCT-R, and HCT-U using the installed package. All four population contrasts equal one outcome unit. The script generates fresh data and nuisance fits; it does not read precomputed results. Only aggregate tables are saved.
 

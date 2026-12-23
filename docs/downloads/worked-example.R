@@ -1,4 +1,4 @@
-# Section 6. Run with UnifiedEIFHCT 0.3.5 and its optional comparison packages.
+# Section 6. Run with UnifiedEIFHCT 0.3.6 and its optional comparison packages.
 library(UnifiedEIFHCT)
 data("hybrid_trial")
 print(with(hybrid_trial, table(R, A)))

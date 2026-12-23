@@ -93,7 +93,7 @@ arms, this contrast identifies the trial average treatment effect.
 In an ECT, all trial participants receive treatment. The contrast is
 \eqn{E_R(m_1-m_{0,E})}{E_R(m1 - m0)}, where \eqn{m_{0,E}} is the
 external control mean for this design. The estimator uses observed
-trial outcomes directly. Identification requires consistency, external
+trial outcomes directly. The contrast identifies the trial effect under consistency, external
 support at almost every trial profile and equality of the conditional
 mean outcome under control across sources. Refit participation
 probabilities for the retained sample if internal controls are removed.

@@ -18,7 +18,7 @@
 <main id="main" class="shell">
   <section id="lessons" aria-labelledby="question">
     <div id="borrowing" class="ur">
-      <div class="ur-kicker">Review · Section 5 &nbsp; / &nbsp; UnifiedEIFHCT 0.3.5</div>
+      <div class="ur-kicker">Review · Section 5 &nbsp; / &nbsp; UnifiedEIFHCT 0.3.6</div>
       <h1 id="question">Which external controls contribute?</h1>
       <p class="ur-intro">A hybrid trial supplements randomized controls with an external cohort. Calibration gives external patients weights that reproduce selected trial characteristics. Selective borrowing adds a second decision. Which external outcomes should enter the final correction?</p>
       <fieldset class="cases">
@@ -100,9 +100,9 @@
   <section id="use" class="chapter">
     <h2>Fit the six estimators in R</h2>
     <p class="context">Download the source package and start R in its folder. The package requires <code>withr</code> version 2.5.0 or later. Install the optional packages <code>glmnet</code>, <code>MASS</code> and <code>nleqslv</code> for the two additional hybrid comparisons.</p>
-    <div class="resource-links install-links"><a href="downloads/UnifiedEIFHCT_0.3.5.tar.gz" download>Package source <span>(0.3.5)</span></a><a href="downloads/worked-example.R" download>Standalone worked example <span>(R)</span></a><a href="downloads/gao-comparators.R" download>Comparison functions <span>(R)</span></a><a href="downloads/hybrid-trial.csv" download>Simulated trial <span>(CSV)</span></a><a href="downloads/reference.pdf">Reference manual <span>(PDF)</span></a></div>
+    <div class="resource-links install-links"><a href="downloads/UnifiedEIFHCT_0.3.6.tar.gz" download>Package source <span>(0.3.6)</span></a><a href="downloads/worked-example.R" download>Standalone worked example <span>(R)</span></a><a href="downloads/gao-comparators.R" download>Comparison functions <span>(R)</span></a><a href="downloads/hybrid-trial.csv" download>Simulated trial <span>(CSV)</span></a><a href="downloads/reference.pdf">Reference manual <span>(PDF)</span></a></div>
     <pre><code>install.packages(c("withr", "glmnet", "MASS", "nleqslv"))
-install.packages("UnifiedEIFHCT_0.3.5.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.3.6.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 demo(six_estimators, ask = FALSE)</code></pre>
     <p class="context">Alternatively, save the worked example in the same folder and run <code>source("worked-example.R")</code> after installation. To inspect the two hybrid comparisons directly, run the following lines.</p>

@@ -2,7 +2,7 @@
 
 # UnifiedEIFHCT
 
-**UnifiedEIFHCT** estimates treatment contrasts in randomized (RCT), externally controlled (ECT) and hybrid (HCT) trials with continuous outcomes. Version 0.3.5 provides four augmented inverse probability weighting (AIPW) analyses. It also implements **augmented calibration weighting (ACW)** and **adaptive lasso** for hybrid trials.
+**UnifiedEIFHCT** estimates treatment contrasts in randomized (RCT), externally controlled (ECT) and hybrid (HCT) trials with continuous outcomes. Version 0.3.6 provides four augmented inverse probability weighting (AIPW) analyses. It also implements **augmented calibration weighting (ACW)** and **adaptive lasso** for hybrid trials.
 
 [Guide](docs/index.html) · [Installation](#installation) · [Six estimates](#four-estimator-quickstart) · [Clinical application](#clinical-application) · [Interactive lessons](#interactive-lessons) · [Notation](#from-the-paper-to-r) · [Code and results](#reproduce-the-sim-review)
 
@@ -17,11 +17,11 @@ The distinction between a fitted mean difference and an individual residual matt
 
 ## Installation
 
-Download the [0.3.5 source package](docs/downloads/UnifiedEIFHCT_0.3.5.tar.gz) and [worked example](docs/downloads/worked-example.R) to the same folder. Start R there. The package requires `withr` (at least 2.5.0). The additional hybrid comparisons require the optional packages `glmnet`, `MASS` and `nleqslv`.
+Download the [0.3.6 source package](docs/downloads/UnifiedEIFHCT_0.3.6.tar.gz) and [worked example](docs/downloads/worked-example.R) to the same folder. Start R there. The package requires `withr` (at least 2.5.0). The additional hybrid comparisons require the optional packages `glmnet`, `MASS` and `nleqslv`.
 
 ```r
 install.packages(c("withr", "glmnet", "MASS", "nleqslv"))
-install.packages("UnifiedEIFHCT_0.3.5.tar.gz", repos = NULL, type = "source")
+install.packages("UnifiedEIFHCT_0.3.6.tar.gz", repos = NULL, type = "source")
 library(UnifiedEIFHCT)
 demo(six_estimators, ask = FALSE)
 ```
@@ -229,7 +229,7 @@ For the paired Wald calibration, the fitted contributions must consistently esti
 
 ## Checking the implementation
 
-To check the source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.3.5.tar.gz`. See the [package reference](docs/downloads/reference.pdf) and [tests](tests/).
+To check the source tree, run `R CMD build .` followed by `R CMD check --no-manual UnifiedEIFHCT_0.3.6.tar.gz`. See the [package reference](docs/downloads/reference.pdf) and [tests](tests/).
 
 The [localized path checks](tests/localized-paths.R) reproduce the derivative calculations in Sections S2.2 and S2.3 of the four-design review. With the package installed, run `Rscript tests/localized-paths.R`. They check the joint participation and outcome path, the external-only perturbation at equal control means, and matched shifts in the restricted model. The moment cutoff is used to construct paths and leaves the fitted estimators unchanged.
 
